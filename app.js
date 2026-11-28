@@ -374,7 +374,9 @@
     s.setProperty('--hs', num(v.baslikBoyut, 100) / 100);
     s.setProperty('--w', num(v.sayfaGenisligi, 1280) + 'px');
     s.setProperty('--name', num(v.isimBoyut, 76) + 'px');
-    s.setProperty('--stage-y', num(v.isimKonum, 0) + 'px');
+    s.setProperty('--stage-y', num(v.kartKonum, 0) + 'px');
+    s.setProperty('--name-y', num(v.isimKonum, 0) + 'px');
+    s.setProperty('--glow-y', num(v.pembeKonum, 0) + 'px');
     const f = v.yaziTipi && FONTS[v.yaziTipi];
     if (f && v.yaziTipi !== 'Instrument Serif') {
       const l = document.createElement('link');

@@ -76,9 +76,9 @@ h1 i{display:block}
 .btns{display:flex;justify-content:center;gap:10px;margin-top:26px}
 
 .stage{position:absolute;left:0;right:0;bottom:115px;height:420px;z-index:2;transform:translateY(var(--stage-y,0px))}
-.glow{position:absolute;left:50%;top:215px;width:620px;height:300px;transform:translate(-50%,-50%);border-radius:50%;opacity:.55;
+.glow{position:absolute;left:50%;top:215px;width:620px;height:300px;transform:translate(-50%,calc(-50% + var(--glow-y,0px) - var(--stage-y,0px)));border-radius:50%;opacity:.55;
   background:radial-gradient(closest-side,var(--rose),rgba(244,223,228,0) 100%)}
-.core{position:absolute;left:50%;top:240px;transform:translate(-50%,-50%);text-align:center;z-index:2;white-space:nowrap}
+.core{position:absolute;left:50%;top:240px;transform:translate(-50%,calc(-50% + var(--name-y,0px) - var(--stage-y,0px)));text-align:center;z-index:2;white-space:nowrap}
 .core b{display:block;font:400 var(--name,76px)/1 var(--serif);letter-spacing:-.02em}
 .core b em{font-style:italic}
 .core>span{display:block;margin-top:6px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose-ink);font-weight:500}

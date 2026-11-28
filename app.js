@@ -1,0 +1,416 @@
+/* Zümra Ataçer — site motoru
+   Bütün içerik data/site.json dosyasından gelir; yönetim paneli (/admin) bu dosyayı düzenler. */
+(function () {
+  'use strict';
+
+  // ---------- Yardımcılar ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // *yıldızlı* kelimeler italik olur
+  const fmt = s => esc(s).replace(/\*(.+?)\*/g, '<i>$1</i>');
+  const isVideo = p => /\.(mp4|webm|mov)$/i.test(p || '');
+  const ext = u => /^(https?:|mailto:|tel:)/i.test(u || '');
+
+  // Panelden açılan önizlemede taslak veriyi ve henüz yüklenmemiş dosyaları kullan
+  let parentWin = null;
+  try { if (window.parent !== window && window.parent.__ZA_DRAFT__) parentWin = window.parent; } catch (e) {}
+  const media = p => (parentWin && parentWin.__ZA_MEDIA__ && parentWin.__ZA_MEDIA__[p]) || p;
+  // Düzenleme modu: panel siteyi açtığında yazılar tıklanıp değiştirilebilir
+  const EDIT = !!(parentWin && parentWin.__ZA_EDIT__);
+  const K = p => (EDIT ? ` data-k="${p}"` : '');
+  const L = p => (EDIT ? ` data-list="${p}"` : '');
+  const LI = i => (EDIT ? ` data-li="${i}"` : '');
+
+  const page = document.body.dataset.page;
+  let D;
+
+  // ---------- Tema ----------
+  const root = document.documentElement;
+  function storedTheme() { try { return localStorage.getItem('tema'); } catch (e) { return null; } }
+  function applyTheme(t) { root.dataset.tema = t; }
+  function toggleTheme() {
+    const t = root.dataset.tema === 'koyu' ? 'acik' : 'koyu';
+    applyTheme(t);
+    try { localStorage.setItem('tema', t); } catch (e) {}
+  }
+
+  // ---------- Ortak parçalar ----------
+  const NAV = [['index.html', 'Ana Sayfa', 'anasayfa'], ['projeler.html', 'Projeler', 'projeler'], ['hakkimda.html', 'Hakkımda', 'hakkimda'], ['iletisim.html', 'İletişim', 'iletisim']];
+  const sun = '<svg class="gunes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>';
+  const moon = '<svg class="ay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
+
+  function navHTML() {
+    const g = D.genel;
+    const cur = page === 'proje' ? 'projeler' : page;
+    const cta = page === 'iletisim' ? `<a class="cta" href="mailto:${esc(g.eposta)}">E-posta gönder ↗</a>` : `<a class="cta" href="iletisim.html"${K('genel.ctaMetin')}>${esc(g.ctaMetin)}</a>`;
+    return `<a class="skip" href="#icerik">İçeriğe geç</a>
+    <header class="nav">
+      <a class="brand" href="index.html">${esc(g.ad)} ${esc(g.soyad)}<sup>®</sup></a>
+      <nav class="pills" aria-label="Ana menü">${NAV.map(([h, t, k]) => `<a href="${h}"${k === cur ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+      <div class="nav-r"><button class="tema-btn" type="button" aria-label="Açık / koyu tema">${sun}${moon}</button>${cta}</div>
+    </header>`;
+  }
+
+  function footHTML() {
+    const g = D.genel;
+    const links = NAV.filter(n => n[2] !== page).map(([h, t]) => `<a href="${h}">${t}</a>`);
+    if (g.instagram) links.push(`<a href="${esc(g.instagram)}" target="_blank" rel="noopener">Instagram ↗</a>`);
+    if (g.behance) links.push(`<a href="${esc(g.behance)}" target="_blank" rel="noopener">Behance ↗</a>`);
+    return `<footer class="foot">
+      ${g.musait ? `<span class="avail"${K('genel.musaitMetin')}>${esc(g.musaitMetin)}</span>` : '<span></span>'}
+      <nav>${links.join('')}</nav>
+      <span>© ${esc(g.yil)} ${esc(g.ad)} ${esc(g.soyad)} · ${esc(g.konum)}</span>
+    </footer>`;
+  }
+
+  // b: veri yolu öneki (ör. 'hakkimda') — baslik1 / baslik2 / leadKey alanları düzenlenebilir olur
+  const head = (kicker, b1, b2, lead, extra = '', b = '', leadKey = 'aciklama') => `<section class="page-head">
+      ${extra}<p class="kicker">✦ ${esc(kicker)}</p>
+      <h1><span${b ? K(b + '.baslik1') : ''}>${fmt(b1)}</span><i${b ? K(b + '.baslik2') : ''}>${fmt(b2)}</i></h1>
+      ${lead || (EDIT && b && leadKey) ? `<p class="lead"${b ? K(b + '.' + leadKey) : ''}>${fmt(lead)}</p>` : ''}
+    </section>`;
+
+  const lightbox = '<dialog class="lightbox" id="lightbox" aria-label="Görsel büyütme"><button class="lb-close" type="button">Kapat ✕</button><button class="lb-nav l" type="button" aria-label="Önceki görsel">←</button><img alt=""><button class="lb-nav r" type="button" aria-label="Sonraki görsel">→</button></dialog>';
+
+  function setMeta(title, desc) {
+    document.title = title;
+    let m = $('meta[name="description"]');
+    if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m); }
+    m.content = desc || D.seo.aciklama || '';
+    const og = (p, v) => { if (!v) return; let t = $(`meta[property="${p}"]`); if (!t) { t = document.createElement('meta'); t.setAttribute('property', p); document.head.appendChild(t); } t.content = v; };
+    og('og:title', title);
+    og('og:description', m.content);
+    og('og:type', 'website');
+    if (D.seo.paylasimGorseli) og('og:image', (D.seo.siteAdresi ? D.seo.siteAdresi.replace(/\/$/, '') + '/' : '') + D.seo.paylasimGorseli);
+  }
+  const fullName = () => `${D.genel.ad} ${D.genel.soyad}`;
+  const visibleProjects = () => (EDIT ? D.projeler : D.projeler.filter(p => !p.gizli));
+  const pIdx = p => D.projeler.indexOf(p);
+
+  // ---------- Ana sayfa ----------
+  function renderHome() {
+    const a = D.anasayfa, g = D.genel;
+    setMeta(`${fullName()} | ${g.unvan}`, D.seo.aciklama);
+    const wave = [6, 14, 20, 10, 16, 7].map(h => `<i style="height:${h}px"></i>`).join('');
+    document.body.innerHTML = `<div class="frame">${navHTML()}
+      <main id="icerik">
+      <section class="head">
+        <h1><span${K('anasayfa.baslik1')}>${fmt(a.baslik1)}</span><i${K('anasayfa.baslik2')}>${fmt(a.baslik2)}</i></h1>
+        <p class="lead"${K('anasayfa.aciklama')}>${fmt(a.aciklama)}</p>
+        <div class="btns">
+          <a class="btn pink" href="projeler.html"${K('anasayfa.buton1')}>${esc(a.buton1)}</a>
+          ${a.buton2 ? `<a class="btn light" href="hakkimda.html"><span class="dot">✦</span><span${K('anasayfa.buton2')}>${esc(a.buton2)}</span></a>` : ''}
+        </div>
+      </section>
+      <div class="badge${D.gorunum.rozetGoster === false ? ' hide' : ''}" aria-hidden="true"${EDIT ? ' data-prompt="anasayfa.rozet" title="Dönen yazıyı değiştirmek için tıkla"' : ''}>
+        <svg viewBox="0 0 100 100"><defs><path id="circ" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>
+        <text><textPath href="#circ" textLength="234" lengthAdjust="spacingAndGlyphs">${esc(a.rozet)}</textPath></text></svg>
+        <span class="star">✦</span>
+      </div>
+      <div class="side left${D.gorunum.yanKartlar === false ? ' hide' : ''}"><div class="wave" aria-hidden="true">${wave}</div><h3${K('anasayfa.solKart.baslik')}>${fmt(a.solKart.baslik)}</h3><p${K('anasayfa.solKart.metin')}>${fmt(a.solKart.metin)}</p></div>
+      <div class="side right${D.gorunum.yanKartlar === false ? ' hide' : ''}"><div class="tags"${L('anasayfa.sagKart.etiketler')}>${(a.sagKart.etiketler || []).map((t, i) => `<span${LI(i)}${K('anasayfa.sagKart.etiketler.' + i)}>${esc(t)}</span>`).join('')}</div><h3${K('anasayfa.sagKart.baslik')}>${fmt(a.sagKart.baslik)}</h3><p${K('anasayfa.sagKart.metin')}>${fmt(a.sagKart.metin)}</p></div>
+      <div class="stage">
+        <div class="glow"></div>
+        <div class="core"><b><span${K('genel.ad')}>${esc(g.ad)}</span> <em${K('genel.soyad')}>${esc(g.soyad)}</em></b><span${K('genel.unvan')}>${esc(g.unvan)}</span></div>
+        <div class="ring"><div id="spin"></div></div>
+        ${[0, 1].map(r => {
+          const half = D.hizmetler.map((s, i) => [s, i]).filter((_, i) => i % 2 === r);
+          const chips = half.map(([s, i]) => `<span class="mchip"><i class="num">${String(i + 1).padStart(2, '0')}</i>${esc(s.ad)}</span>`).join('');
+          return `<div class="marquee${r ? ' rev' : ''}" aria-hidden="true"><div class="track">${chips}${chips}</div></div>`;
+        }).join('')}
+      </div>
+      </main>
+      ${g.musait ? `<div class="foot-l"><span class="avail"${K('genel.musaitMetin')}>${esc(g.musaitMetin)}</span></div>` : ''}
+      <div class="foot-r"><span class="sp">✦</span><span${K('anasayfa.sagAlt1')}>${esc(a.sagAlt1)}</span><br><span${K('anasayfa.sagAlt2')}>${esc(a.sagAlt2)}</span></div>
+    </div>`;
+    startRing();
+  }
+
+  function startRing() {
+    const spin = $('#spin');
+    if (!spin) return;
+    const els = D.hizmetler.map((h, i) => {
+      const el = document.createElement('div');
+      el.className = 'chip';
+      el.innerHTML = EDIT
+        ? `<b><i class="num">${String(i + 1).padStart(2, '0')}</i><span${K('hizmetler.' + i + '.ad')}>${esc(h.ad)}</span></b><small${K('hizmetler.' + i + '.aciklama')}>${esc(h.aciklama)}</small>`
+        : `<b><i class="num">${String(i + 1).padStart(2, '0')}</i>${esc(h.ad)}</b><small>${esc(String(h.aciklama || '').replace(/\.$/, ''))}</small>`;
+      spin.appendChild(el);
+      return el;
+    });
+    if (!els.length) return;
+    const g = D.gorunum || {};
+    const speed = num(g.donmeHizi, 100) / 100, RX = num(g.yorungeGenislik, 470), RY = num(g.yorungeYukseklik, 135);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || speed === 0;
+    let a = 0, last = performance.now(), hold = false;
+    // düzenlerken kartın üstüne gelince dönme durur, rahatça tıklanır
+    if (EDIT) { spin.addEventListener('mouseover', () => { hold = true; }); spin.addEventListener('mouseout', () => { hold = !!spin.querySelector('[contenteditable="true"]'); }); spin.addEventListener('focusout', () => { hold = false; }); }
+    const draw = now => {
+      if (!still && !hold) a += (now - last) * 0.00012 * speed;
+      last = now;
+      if (!spin.offsetParent) { requestAnimationFrame(draw); return; } // telefonda yörünge gizli
+      const rx = Math.min(RX, innerWidth * 0.38);
+      const ry = Math.min(RY, innerWidth * 0.1);
+      els.forEach((el, i) => {
+        const t = a + i * (Math.PI * 2 / els.length);
+        const depth = Math.cos(t);
+        const s = 0.72 + 0.28 * (depth + 1) / 2;
+        el.style.transform = `translate(${Math.sin(t) * rx}px, ${depth * ry}px) scale(${s})`;
+        el.style.opacity = (0.25 + 0.75 * (depth + 1) / 2).toFixed(2);
+        el.style.zIndex = depth > 0 ? 3 : 0;
+        el.style.filter = depth < -0.2 ? `blur(${(-depth * 1.5).toFixed(1)}px)` : 'none';
+      });
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
+
+  // ---------- Projeler ----------
+  function renderProjects() {
+    const P = D.projelerSayfasi, list = visibleProjects();
+    setMeta(`Projeler | ${fullName()}`, P.aciklama);
+    const used = new Set(list.flatMap(p => p.kategoriler || []));
+    const cats = D.kategoriler.filter(k => used.has(k.kod));
+    const grid = D.gorunum.projeDuzeni === 'izgara';
+    const card = (p, i) => {
+      const x = 'projeler.' + pIdx(p);
+      return `<a class="pcard card${i % 2 && !grid ? ' flip' : ''}${p.gizli ? ' gizli' : ''}" href="proje.html?p=${encodeURIComponent(p.kod)}" data-cat="${esc((p.kategoriler || []).join(' '))}"${EDIT ? ` data-p="${pIdx(p)}"` : ''}>
+        <div class="pimg"${EDIT ? ` data-img="${x}.kapak"` : ''}>${p.kapak ? `<img src="${esc(media(p.kapak))}" alt="${esc(p.baslik1 + ' ' + p.baslik2)}"${p.kapakKonum ? ` style="object-position:${esc(p.kapakKonum)}"` : ''}${i ? ' loading="lazy"' : ''}>` : ''}</div>
+        <div class="pinfo">
+          <span class="num">${String(i + 1).padStart(2, '0')}</span>
+          <h2><span${K(x + '.baslik1')}>${esc(p.baslik1)}</span> <i${K(x + '.baslik2')}>${esc(p.baslik2)}</i></h2>
+          <p${K(x + '.ozet')}>${fmt(p.ozet)}</p>
+          <div class="tags"${L(x + '.etiketler')}>${(p.etiketler || []).map((t, j) => `<span${LI(j)}${K(x + '.etiketler.' + j)}>${esc(t)}</span>`).join('')}</div>
+          <span class="more">Projeyi incele</span>
+        </div></a>`;
+    };
+    document.body.innerHTML = `<div class="wrap">${navHTML()}<main id="icerik">
+      ${head('Projeler', P.baslik1, P.baslik2, P.aciklama, '', 'projelerSayfasi')}
+      ${cats.length > 1 ? `<nav class="filters" id="filters" aria-label="Kategoriler"><button class="on" type="button" data-f="hepsi">Tümü</button>${cats.map(k => `<button type="button" data-f="${esc(k.kod)}"${K('kategoriler.' + D.kategoriler.indexOf(k) + '.ad')}>${esc(k.ad)}</button>`).join('')}</nav>` : ''}
+      <div class="plist${grid ? ' izgara' : ''}">${list.map(card).join('') || '<p class="empty">Henüz proje eklenmedi.</p>'}</div>
+      </main>${footHTML()}</div>`;
+
+    const filters = $('#filters');
+    if (filters) {
+      const cards = $$('.pcard[data-cat]');
+      filters.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        $$('button', filters).forEach(x => x.classList.toggle('on', x === b));
+        const f = b.dataset.f;
+        let n = 0;
+        cards.forEach(c => {
+          const show = f === 'hepsi' || c.dataset.cat.split(' ').includes(f);
+          c.hidden = !show;
+          if (show) c.classList.toggle('flip', !grid && n++ % 2 === 1);
+        });
+      });
+    }
+  }
+
+  // ---------- Proje detay ----------
+  const LAYOUT = { logo: 'g-2', kare: 'g-kimlik', gonderi: 'g-post', video: 'g-reels', 'logo-varyasyon': 'g-pmlogo', kitap: 'g-kitap', foto: 'g-foto' };
+
+  function mediaEl(o, eager) {
+    const src = esc(media(o.src));
+    if (!o.src) return EDIT ? '<span class="bos">Görsel seç</span>' : '';
+    if (isVideo(o.src)) {
+      return `<video src="${src}"${o.kapak ? ` poster="${esc(media(o.kapak))}"` : ''} muted loop playsinline ${o.buyuk ? '' : 'autoplay '}${EDIT ? '' : 'controls '}preload="metadata" aria-label="${esc(o.alt)}"></video>`;
+    }
+    return `<img src="${src}" alt="${esc(o.alt)}"${eager ? '' : ' loading="lazy"'}>`;
+  }
+
+  function sectionHTML(b, n, x) {
+    // x: 'projeler.i.bolumler.j' veri yolu
+    const items = b.ogeler || [];
+    const S = EDIT ? ` data-s="${x}"` : '';
+    const M = k => (EDIT ? ` data-m="${x}.ogeler.${k}"` : '');
+    const note = b.not || EDIT ? `<p class="hint"${K(x + '.not')}>${fmt(b.not)}</p>` : '';
+    const h = `<div class="block-h"><span class="num">${String(n).padStart(2, '0')}</span><h2><span${K(x + '.baslik1')}>${fmt(b.baslik1)}</span> <i${K(x + '.baslik2')}>${fmt(b.baslik2)}</i></h2></div>`;
+    if (b.tur === 'web') {
+      const [desk, mob] = items;
+      return `<section class="block card"${S}>${h}<div class="web">
+        ${desk ? `<div class="browser"${M(0)}><div class="browser-bar"><i></i><i></i><i></i><span${K(x + '.url')}>${esc(b.url)}</span></div>
+          <div class="browser-view" tabindex="0" aria-label="${esc(desk.alt)}, kaydırılabilir"><img src="${esc(media(desk.src))}" alt="${esc(desk.alt)}" loading="lazy"></div></div>` : ''}
+        ${mob ? `<div class="phone"${M(1)}><img src="${esc(media(mob.src))}" alt="${esc(mob.alt)}" loading="lazy"></div>` : ''}
+        </div>${note}</section>`;
+    }
+    let cls = LAYOUT[b.tur] || 'g-post';
+    if (b.tur === 'video' && items.length === 2 && !items.some(o => o.buyuk)) cls += ' g-reels-2';
+    const zoom = b.tur !== 'video' && b.tur !== 'logo-varyasyon' ? ' zoom' : '';
+    const figs = items.map((o, i) => {
+      const c = [];
+      if (o.buyuk) c.push(b.tur === 'video' ? 'film' : (b.tur === 'foto' ? 'wide' : 'big'));
+      if (o.logo) c.push('g-logo');
+      if (o.koyu) c.push('dark');
+      if (b.tur === 'logo-varyasyon') { if (i === 0) c.push('wide'); if (i === 3 && items.length === 4) c.push('span2'); }
+      return `<figure${c.length ? ` class="${c.join(' ')}"` : ''}${M(i)}>${mediaEl(o, n === 1 && i < 3)}</figure>`;
+    }).join('');
+    const cols = +b.sutun > 0 ? ` cols" style="--cols:${+b.sutun}` : '';
+    return `<section class="block card"${S}>${h}<div class="g ${cls}${EDIT ? '' : zoom}${cols}">${figs}</div>${note}</section>`;
+  }
+
+  function renderProject() {
+    const list = visibleProjects();
+    const kod = new URLSearchParams(location.search).get('p');
+    const i = list.findIndex(p => p.kod === kod);
+    const p = list[i];
+    if (!p) {
+      setMeta(`Proje bulunamadı | ${fullName()}`);
+      document.body.innerHTML = `<div class="wrap">${navHTML()}<main id="icerik">${head('Projeler', 'Bu proje', 'bulunamadı.', 'Aradığınız proje kaldırılmış ya da adı değişmiş olabilir.')}
+        <p style="text-align:center"><a class="btn dark" href="projeler.html">Tüm projeler →</a></p></main>${footHTML()}</div>`;
+      return;
+    }
+    setMeta(`${p.baslik1} ${p.baslik2} | ${fullName()}`, p.ozet);
+    const x = 'projeler.' + pIdx(p);
+    const meta = (p.bilgiler || []).map((m, j) => (m.deger || EDIT) ? `<div${LI(j)}${EDIT ? ` data-link="${x}.bilgiler.${j}.link"` : ''}><dt${K(`${x}.bilgiler.${j}.etiket`)}>${esc(m.etiket)}</dt><dd>${m.link && !EDIT ? `<a href="${esc(m.link)}"${ext(m.link) ? ' target="_blank" rel="noopener"' : ''}>${esc(m.deger)}</a>` : `<span${K(`${x}.bilgiler.${j}.deger`)}>${esc(m.deger)}</span>`}</dd></div>` : '').join('');
+    const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
+    const link = (q, cls, label) => `<a class="next card ${cls}" href="proje.html?p=${encodeURIComponent(q.kod)}"><span><small>${label}</small><b>${esc(q.baslik1)} ${esc(q.baslik2)}</b></span><span class="arrow">${cls === 'prev' ? '←' : '→'}</span></a>`;
+    document.body.innerHTML = `<div class="wrap">${navHTML()}<main id="icerik">
+      ${head(`Proje ${String(i + 1).padStart(2, '0')}`, p.baslik1, p.baslik2, p.aciklama, '<a class="back" href="projeler.html">← Tüm projeler</a>', x).replace('</section>', `${meta || EDIT ? `<dl class="meta"${L(x + '.bilgiler')}>${meta}</dl>` : ''}</section>`)}
+      <div${EDIT ? ` data-sections="${x}.bolumler"` : ''}>${(p.bolumler || []).map((b, n) => sectionHTML(b, n + 1, `${x}.bolumler.${n}`)).join('')}</div>
+      ${list.length > 1 ? `<nav class="pnav" aria-label="Diğer projeler">${list.length > 2 ? link(prev, 'prev', 'Önceki proje') : ''}${link(next, '', 'Sonraki proje')}</nav>` : ''}
+      </main>${footHTML()}</div>${lightbox}`;
+    if (list.length === 2) $('.pnav').style.gridTemplateColumns = '1fr';
+  }
+
+  // ---------- Hakkımda ----------
+  function renderAbout() {
+    const H = D.hakkimda;
+    setMeta(`Hakkımda | ${fullName()}`, `${fullName()} hakkında: eğitim, deneyim, hizmetler ve kullandığı araçlar.`);
+    document.body.innerHTML = `<div class="wrap">${navHTML()}<main id="icerik">
+      ${head('Hakkımda', H.baslik1, H.baslik2, '', '', 'hakkimda', '')}
+      <div class="about-grid">
+        <div class="about-text card"><p class="big"${K('hakkimda.giris')}>${fmt(H.giris)}</p><div${L('hakkimda.paragraflar')}>${(H.paragraflar || []).map((t, i) => `<p${LI(i)}${K('hakkimda.paragraflar.' + i)}>${fmt(t)}</p>`).join('')}</div></div>
+        <dl class="facts card"${L('hakkimda.bilgiler')}>${(H.bilgiler || []).map((b, i) => `<div${LI(i)}><dt${K(`hakkimda.bilgiler.${i}.etiket`)}>${esc(b.etiket)}</dt><dd><span${K(`hakkimda.bilgiler.${i}.deger`)}>${esc(b.deger)}</span>${b.alt || EDIT ? `<small${K(`hakkimda.bilgiler.${i}.alt`)}>${esc(b.alt)}</small>` : ''}</dd></div>`).join('')}</dl>
+      </div>
+      <div class="sec-h"><p class="kicker">✦ Hizmetler</p><h2${K('hakkimda.hizmetBaslik')}>${fmt(H.hizmetBaslik)}</h2></div>
+      <ul class="svc"${L('hizmetler')}>${D.hizmetler.map((s, i) => `<li class="card"${LI(i)}><h3><span class="num">${String(i + 1).padStart(2, '0')}</span><span${K(`hizmetler.${i}.ad`)}>${esc(s.ad)}</span></h3><p${K(`hizmetler.${i}.aciklama`)}>${fmt(s.aciklama)}</p></li>`).join('')}</ul>
+      <div class="sec-h"><p class="kicker">✦ Araçlar</p><h2${K('hakkimda.aracBaslik')}>${fmt(H.aracBaslik)}</h2></div>
+      <div class="tools"${L('hakkimda.araclar')}>${(H.araclar || []).map((t, i) => `<span${LI(i)}${K('hakkimda.araclar.' + i)}>${esc(t)}</span>`).join('')}</div>
+      </main>${footHTML()}</div>`;
+  }
+
+  // ---------- İletişim ----------
+  function renderContact() {
+    const C = D.iletisim, g = D.genel;
+    setMeta(`İletişim | ${fullName()}`, `${fullName()} ile iletişime geçin.`);
+    document.body.innerHTML = `<div class="wrap">${navHTML()}<main id="icerik">
+      ${head('İletişim', C.baslik1, C.baslik2, C.aciklama, '', 'iletisim')}
+      <div class="contact-card card">
+        <a class="mail" href="mailto:${esc(g.eposta)}"${K('genel.eposta')}>${esc(g.eposta)}</a>
+        <div><button class="copy" type="button" data-copy="${esc(g.eposta)}">Adresi kopyala</button></div>
+        ${g.musait ? `<div><span class="avail"${K('genel.musaitMetin')}>${esc(g.musaitMetin)}</span></div>` : ''}
+      </div>
+      <div class="cgrid"${L('iletisim.kartlar')}>${(C.kartlar || []).map((k, i) => {
+        const p = `iletisim.kartlar.${i}`;
+        const inner = `<small${K(p + '.etiket')}>${esc(k.etiket)}</small><b${K(p + '.baslik')}>${esc(k.baslik)}</b><p${K(p + '.metin')}>${fmt(k.metin)}</p>`;
+        if (EDIT) return `<div class="card"${LI(i)} data-link="${p}.link">${inner}</div>`;
+        return k.link ? `<a class="card" href="${esc(k.link)}"${/^https?:/i.test(k.link) ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>` : `<div class="card">${inner}</div>`;
+      }).join('')}</div>
+      </main>${footHTML()}</div>`;
+  }
+
+  // ---------- Ortak davranışlar ----------
+  function behaviours() {
+    // tema düğmesi
+    $$('.tema-btn').forEach(b => b.addEventListener('click', toggleTheme));
+
+    // e-posta kopyala
+    $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Kopyalandı ✓'; }
+      catch (e) { b.textContent = b.dataset.copy; }
+      setTimeout(() => { b.textContent = 'Adresi kopyala'; }, 1800);
+    }));
+
+    // yukarı çık
+    if (page !== 'anasayfa') {
+      const t = document.createElement('button');
+      t.className = 'totop'; t.type = 'button'; t.setAttribute('aria-label', 'Sayfanın başına dön'); t.textContent = '↑';
+      document.body.appendChild(t);
+      t.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+      const on = () => t.classList.toggle('on', scrollY > 600);
+      addEventListener('scroll', on, { passive: true }); on();
+    }
+
+    // kaydırınca beliren kartlar
+    if ('IntersectionObserver' in window && page !== 'anasayfa' && !EDIT) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+      $$('.block, .pcard, .svc li, .cgrid > *, .about-grid > *, .contact-card, .pnav').forEach(el => {
+        if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('reveal'); io.observe(el); }
+      });
+    }
+
+    // görsel büyütme (oklarla gezinilebilir)
+    const lb = $('#lightbox');
+    if (lb) {
+      const img = $('img', lb);
+      let list = [], idx = 0;
+      const show = i => { idx = (i + list.length) % list.length; const t = list[idx]; img.src = t.currentSrc || t.src; img.alt = t.alt; };
+      document.addEventListener('click', e => {
+        const t = e.target.closest('.zoom img');
+        if (!t) return;
+        list = $$('.zoom img'); show(list.indexOf(t)); lb.showModal();
+      });
+      $('.lb-nav.l', lb).addEventListener('click', e => { e.stopPropagation(); show(idx - 1); });
+      $('.lb-nav.r', lb).addEventListener('click', e => { e.stopPropagation(); show(idx + 1); });
+      lb.addEventListener('click', e => { if (!e.target.closest('.lb-nav')) lb.close(); });
+      lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(idx - 1); if (e.key === 'ArrowRight') show(idx + 1); });
+    }
+
+    // önizlemede bağlantılar panelin içinde kalsın
+    if (parentWin) $$('a[target="_blank"]').forEach(a => a.removeAttribute('target'));
+  }
+
+  // ---------- Tasarım ayarları (panelden) ----------
+  const FONTS = { 'Instrument Serif': 'Instrument+Serif', 'Playfair Display': 'Playfair+Display', 'Fraunces': 'Fraunces', 'Cormorant Garamond': 'Cormorant+Garamond', 'DM Serif Display': 'DM+Serif+Display' };
+  const num = (x, d) => (x === '' || x == null || isNaN(+x) ? d : +x);
+  function applyDesign(v) {
+    const s = root.style;
+    if (v.vurgu) s.setProperty('--accent', v.vurgu);
+    s.setProperty('--r', num(v.koseler, 22) + 'px');
+    s.setProperty('--gk', num(v.golge, 100) / 100);
+    s.setProperty('--hs', num(v.baslikBoyut, 100) / 100);
+    s.setProperty('--w', num(v.sayfaGenisligi, 1280) + 'px');
+    s.setProperty('--name', num(v.isimBoyut, 76) + 'px');
+    s.setProperty('--stage-y', num(v.isimKonum, 0) + 'px');
+    const f = v.yaziTipi && FONTS[v.yaziTipi];
+    if (f && v.yaziTipi !== 'Instrument Serif') {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = `https://fonts.googleapis.com/css2?family=${f}:ital@0;1&display=swap`;
+      document.head.appendChild(l);
+      s.setProperty('--serif', `"${v.yaziTipi}",Georgia,serif`);
+    }
+  }
+
+  window.__zaDesign = v => applyDesign(v || {}); // panel önizlemesi için
+
+  // ---------- Başlat ----------
+  async function load() {
+    if (parentWin) return JSON.parse(JSON.stringify(parentWin.__ZA_DRAFT__));
+    const r = await fetch('data/site.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('site.json okunamadı');
+    return r.json();
+  }
+
+  load().then(data => {
+    D = data;
+    const v = D.gorunum = D.gorunum || {};
+    applyDesign(v);
+    if (!storedTheme() && (v.tema === 'acik' || v.tema === 'koyu')) applyTheme(v.tema);
+    ({ anasayfa: renderHome, projeler: renderProjects, proje: renderProject, hakkimda: renderAbout, iletisim: renderContact }[page] || renderHome)();
+    behaviours();
+    document.body.classList.add('ready');
+    if (EDIT) {
+      window.__ZA = { D, page, parent: parentWin };
+      const s = document.createElement('script');
+      s.src = 'edit.js?v=' + Date.now();
+      document.body.appendChild(s);
+    }
+  }).catch(err => {
+    document.body.innerHTML = '<p style="padding:40px;font-family:sans-serif">Sayfa yüklenemedi. Lütfen yenileyin.</p>';
+    console.error(err);
+  });
+})();

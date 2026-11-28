@@ -26,10 +26,10 @@
     "baslikBoyut": 100,
     "koseler": 22,
     "golge": 100,
-    "sayfaGenisligi": 1280,
+    "sayfaGenisligi": 1600,
     "isimBoyut": 76,
-    "isimKonum": 0,
-    "yorungeGenislik": 470,
+    "isimKonum": -20,
+    "yorungeGenislik": 450,
     "yorungeYukseklik": 135,
     "donmeHizi": 100,
     "yanKartlar": true,
@@ -48,7 +48,11 @@
       "metin": "Aklınızdakini birlikte netleştirip ekrana taşıyorum."
     },
     "sagKart": {
-      "etiketler": ["Tasarım", "Fotoğraf", "Video"],
+      "etiketler": [
+        "Tasarım",
+        "Fotoğraf",
+        "Video"
+      ],
       "baslik": "Tasarlar, çeker, kurgular.",
       "metin": "Masa başında da sahada da aynı göz."
     },
@@ -56,14 +60,38 @@
     "sagAlt2": "çok görüntü."
   },
   "hizmetler": [
-    { "ad": "Logo", "aciklama": "Bir bakışta akılda kalan işaret." },
-    { "ad": "Marka kimliği", "aciklama": "Markanın karakteri, her yerde aynı ses." },
-    { "ad": "Görsel tasarım", "aciklama": "Fikri göze dönüştüren yaratıcı dil." },
-    { "ad": "Sosyal medya", "aciklama": "Kaydırırken durduran paylaşımlar." },
-    { "ad": "Fotoğraf", "aciklama": "Işığı, anı ve hikâyeyi yakalamak." },
-    { "ad": "Video", "aciklama": "Hareketle anlatılan hikâyeler." },
-    { "ad": "Yapay zekâ", "aciklama": "Hayal edileni görüntüye çevirmek." },
-    { "ad": "Web arayüzü", "aciklama": "Sade, okunur, akılda kalan sayfalar." }
+    {
+      "ad": "Logo",
+      "aciklama": "Bir bakışta akılda kalan işaret."
+    },
+    {
+      "ad": "Marka kimliği",
+      "aciklama": "Markanın karakteri, her yerde aynı ses."
+    },
+    {
+      "ad": "Görsel tasarım",
+      "aciklama": "Fikri göze dönüştüren yaratıcı dil."
+    },
+    {
+      "ad": "Sosyal medya",
+      "aciklama": "Kaydırırken durduran paylaşımlar."
+    },
+    {
+      "ad": "Fotoğraf",
+      "aciklama": "Işığı, anı ve hikâyeyi yakalamak."
+    },
+    {
+      "ad": "Video",
+      "aciklama": "Hareketle anlatılan hikâyeler."
+    },
+    {
+      "ad": "Yapay zekâ",
+      "aciklama": "Hayal edileni görüntüye çevirmek."
+    },
+    {
+      "ad": "Web arayüzü",
+      "aciklama": "Sade, okunur, akılda kalan sayfalar."
+    }
   ],
   "projelerSayfasi": {
     "baslik1": "Seçili",
@@ -71,12 +99,30 @@
     "aciklama": "Her biri farklı bir dünya: bir mühendislik firması, bir şehir dergisi ve bir çocuk kitabı."
   },
   "kategoriler": [
-    { "kod": "marka", "ad": "Marka kimliği" },
-    { "kod": "grafik", "ad": "Görsel tasarım" },
-    { "kod": "sosyal", "ad": "Sosyal medya" },
-    { "kod": "video", "ad": "Video" },
-    { "kod": "web", "ad": "Web" },
-    { "kod": "foto", "ad": "Fotoğraf" }
+    {
+      "kod": "marka",
+      "ad": "Marka kimliği"
+    },
+    {
+      "kod": "grafik",
+      "ad": "Görsel tasarım"
+    },
+    {
+      "kod": "sosyal",
+      "ad": "Sosyal medya"
+    },
+    {
+      "kod": "video",
+      "ad": "Video"
+    },
+    {
+      "kod": "web",
+      "ad": "Web"
+    },
+    {
+      "kod": "foto",
+      "ad": "Fotoğraf"
+    }
   ],
   "projeler": [
     {
@@ -87,47 +133,186 @@
       "kapak": "img/ozupak/kimlik-baret.jpg",
       "kapakKonum": "",
       "ozet": "İnşaat ve hafriyat alanında çalışan bir firma için logodan reels videolarına kadar bütün görsel dil.",
-      "kategoriler": ["marka", "grafik", "sosyal", "video"],
-      "etiketler": ["Logo", "Marka kimliği", "Sosyal medya", "Video"],
+      "kategoriler": [
+        "marka",
+        "grafik",
+        "sosyal",
+        "video"
+      ],
+      "etiketler": [
+        "Logo",
+        "Marka kimliği",
+        "Sosyal medya",
+        "Video"
+      ],
       "aciklama": "İnşaat ve hafriyat alanında çalışan bir mühendislik firması. Logodan iş kıyafetine, sosyal medya gönderilerinden reels videolarına kadar markanın bütün görsel dilini tek elden kurdum.",
       "bilgiler": [
-        { "etiket": "Müşteri", "deger": "Özüpak Mühendislik", "link": "" },
-        { "etiket": "Yaptıklarım", "deger": "Logo, kurumsal kimlik, sosyal medya, fotoğraf ve video", "link": "" }
+        {
+          "etiket": "Müşteri",
+          "deger": "Özüpak Mühendislik",
+          "link": ""
+        },
+        {
+          "etiket": "Yaptıklarım",
+          "deger": "Logo, kurumsal kimlik, sosyal medya, fotoğraf ve video",
+          "link": ""
+        }
       ],
       "bolumler": [
         {
-          "tur": "logo", "baslik1": "Logo", "baslik2": "", "url": "", "not": "",
+          "tur": "logo",
+          "baslik1": "Logo",
+          "baslik2": "",
+          "url": "",
+          "not": "",
           "ogeler": [
-            { "src": "img/ozupak/logo.jpg", "alt": "Özüpak Mühendislik logosu", "kapak": "", "buyuk": false, "koyu": false, "logo": true },
-            { "src": "img/ozupak/kimlik-kartvizit.jpg", "alt": "Özüpak kartvizit tasarımı", "kapak": "", "buyuk": false, "koyu": false, "logo": false }
+            {
+              "src": "img/ozupak/logo.jpg",
+              "alt": "Özüpak Mühendislik logosu",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": true
+            },
+            {
+              "src": "img/ozupak/kimlik-kartvizit.jpg",
+              "alt": "Özüpak kartvizit tasarımı",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            }
           ]
         },
         {
-          "tur": "kare", "baslik1": "Kurumsal", "baslik2": "kimlik", "url": "", "not": "",
+          "tur": "kare",
+          "baslik1": "Kurumsal",
+          "baslik2": "kimlik",
+          "url": "",
+          "not": "",
           "ogeler": [
-            { "src": "img/ozupak/kimlik-yelek.jpg", "alt": "Özüpak logolu reflektörlü iş yeleği", "kapak": "", "buyuk": true, "koyu": false, "logo": false },
-            { "src": "img/ozupak/kimlik-yaka-karti.jpg", "alt": "Özüpak yaka kartı", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/ozupak/kimlik-anahtarlik.jpg", "alt": "Özüpak anahtarlıklar", "kapak": "", "buyuk": false, "koyu": false, "logo": false }
+            {
+              "src": "img/ozupak/kimlik-yelek.jpg",
+              "alt": "Özüpak logolu reflektörlü iş yeleği",
+              "kapak": "",
+              "buyuk": true,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/kimlik-yaka-karti.jpg",
+              "alt": "Özüpak yaka kartı",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/kimlik-anahtarlik.jpg",
+              "alt": "Özüpak anahtarlıklar",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            }
           ]
         },
         {
-          "tur": "gonderi", "baslik1": "Sosyal", "baslik2": "medya", "url": "", "not": "",
+          "tur": "gonderi",
+          "baslik1": "Sosyal",
+          "baslik2": "medya",
+          "url": "",
+          "not": "",
           "ogeler": [
-            { "src": "img/ozupak/post-01.jpg", "alt": "Özüpak gönderisi: güvenli yapıların ilk adımı", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/ozupak/post-02.jpg", "alt": "Özüpak gönderisi: proje tamamlandı", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/ozupak/post-03.jpg", "alt": "Özüpak gönderisi: gücümüz sahada", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/ozupak/post-04.jpg", "alt": "Özüpak gönderisi: sağlam adımlarla", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/ozupak/post-05.jpg", "alt": "Özüpak gönderisi: her projeye uygun ekipman", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/ozupak/post-06.jpg", "alt": "Özüpak gönderisi: önce ve sonra", "kapak": "", "buyuk": false, "koyu": false, "logo": false }
+            {
+              "src": "img/ozupak/post-01.jpg",
+              "alt": "Özüpak gönderisi: güvenli yapıların ilk adımı",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/post-02.jpg",
+              "alt": "Özüpak gönderisi: proje tamamlandı",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/post-03.jpg",
+              "alt": "Özüpak gönderisi: gücümüz sahada",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/post-04.jpg",
+              "alt": "Özüpak gönderisi: sağlam adımlarla",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/post-05.jpg",
+              "alt": "Özüpak gönderisi: her projeye uygun ekipman",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/post-06.jpg",
+              "alt": "Özüpak gönderisi: önce ve sonra",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            }
           ]
         },
         {
-          "tur": "video", "baslik1": "Reels", "baslik2": "ve video", "url": "", "not": "",
+          "tur": "video",
+          "baslik1": "Reels",
+          "baslik2": "ve video",
+          "url": "",
+          "not": "",
           "ogeler": [
-            { "src": "video/ozupak-reels-1.mp4", "alt": "Özüpak reels videosu 1", "kapak": "video/ozupak-reels-1.jpg", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "video/ozupak-reels-2.mp4", "alt": "Özüpak reels videosu 2", "kapak": "video/ozupak-reels-2.jpg", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "video/ozupak-reels-3.mp4", "alt": "Özüpak reels videosu 3", "kapak": "video/ozupak-reels-3.jpg", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "video/ozupak-film.mp4", "alt": "Özüpak saha videosu", "kapak": "video/ozupak-film.jpg", "buyuk": true, "koyu": false, "logo": false }
+            {
+              "src": "video/ozupak-reels-1.mp4",
+              "alt": "Özüpak reels videosu 1",
+              "kapak": "video/ozupak-reels-1.jpg",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "video/ozupak-reels-2.mp4",
+              "alt": "Özüpak reels videosu 2",
+              "kapak": "video/ozupak-reels-2.jpg",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "video/ozupak-reels-3.mp4",
+              "alt": "Özüpak reels videosu 3",
+              "kapak": "video/ozupak-reels-3.jpg",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "video/ozupak-film.mp4",
+              "alt": "Özüpak saha videosu",
+              "kapak": "video/ozupak-film.jpg",
+              "buyuk": true,
+              "koyu": false,
+              "logo": false
+            }
           ]
         }
       ]
@@ -140,47 +325,184 @@
       "kapak": "img/pm/web-ust.jpg",
       "kapakKonum": "0 0",
       "ozet": "Play Media'nın şehir dergisi için logo, web sitesi arayüzü, Instagram gönderileri ve tanıtım videoları.",
-      "kategoriler": ["marka", "grafik", "sosyal", "web", "video"],
-      "etiketler": ["Logo", "Web arayüzü", "Sosyal medya", "Video"],
+      "kategoriler": [
+        "marka",
+        "grafik",
+        "sosyal",
+        "web",
+        "video"
+      ],
+      "etiketler": [
+        "Logo",
+        "Web arayüzü",
+        "Sosyal medya",
+        "Video"
+      ],
       "aciklama": "Play Media'nın Samsun'da yayımlanan şehir dergisi. Derginin logosunu ve varyasyonlarını, web sitesinin arayüzünü, Instagram gönderilerini ve tanıtım videolarını hazırladım.",
       "bilgiler": [
-        { "etiket": "Müşteri", "deger": "Play Media Reklam Ajansı", "link": "" },
-        { "etiket": "Yaptıklarım", "deger": "Logo, web arayüzü, sosyal medya, video", "link": "" },
-        { "etiket": "Canlı site", "deger": "pmdergi.com.tr ↗", "link": "https://pmdergi.com.tr" }
+        {
+          "etiket": "Müşteri",
+          "deger": "Play Media Reklam Ajansı",
+          "link": ""
+        },
+        {
+          "etiket": "Yaptıklarım",
+          "deger": "Logo, web arayüzü, sosyal medya, video",
+          "link": ""
+        },
+        {
+          "etiket": "Canlı site",
+          "deger": "pmdergi.com.tr ↗",
+          "link": "https://pmdergi.com.tr"
+        }
       ],
       "bolumler": [
         {
-          "tur": "logo-varyasyon", "baslik1": "Logo ve", "baslik2": "varyasyonlar", "url": "", "not": "",
+          "tur": "logo-varyasyon",
+          "baslik1": "Logo ve",
+          "baslik2": "varyasyonlar",
+          "url": "",
+          "not": "",
           "ogeler": [
-            { "src": "img/pm/logo-yatay.png", "alt": "PM Dergi yatay logo", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/pm/logo-beyaz.png", "alt": "PM Dergi logosunun koyu zemin versiyonu", "kapak": "", "buyuk": false, "koyu": true, "logo": false },
-            { "src": "img/pm/logo-ikon.png", "alt": "PM Dergi ikon", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/pm/logo-mikrofon.png", "alt": "PM Dergi röportaj için mikrofon ikonu", "kapak": "", "buyuk": false, "koyu": false, "logo": false }
+            {
+              "src": "img/pm/logo-yatay.png",
+              "alt": "PM Dergi yatay logo",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/pm/logo-beyaz.png",
+              "alt": "PM Dergi logosunun koyu zemin versiyonu",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": true,
+              "logo": false
+            },
+            {
+              "src": "img/pm/logo-ikon.png",
+              "alt": "PM Dergi ikon",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/pm/logo-mikrofon.png",
+              "alt": "PM Dergi röportaj için mikrofon ikonu",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            }
           ]
         },
         {
-          "tur": "web", "baslik1": "Web", "baslik2": "arayüzü", "url": "pmdergi.com.tr", "not": "Pencerenin içini kaydırarak sayfanın tamamına bakabilirsiniz.",
+          "tur": "web",
+          "baslik1": "Web",
+          "baslik2": "arayüzü",
+          "url": "pmdergi.com.tr",
+          "not": "Pencerenin içini kaydırarak sayfanın tamamına bakabilirsiniz.",
           "ogeler": [
-            { "src": "img/pm/web-anasayfa.jpg", "alt": "PM Dergi web sitesi ana sayfasının tamamı", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/pm/web-mobil.jpg", "alt": "PM Dergi web sitesinin mobil görünümü", "kapak": "", "buyuk": false, "koyu": false, "logo": false }
+            {
+              "src": "img/pm/web-anasayfa.jpg",
+              "alt": "PM Dergi web sitesi ana sayfasının tamamı",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/pm/web-mobil.jpg",
+              "alt": "PM Dergi web sitesinin mobil görünümü",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            }
           ]
         },
         {
-          "tur": "gonderi", "baslik1": "Instagram", "baslik2": "gönderileri", "url": "", "not": "",
+          "tur": "gonderi",
+          "baslik1": "Instagram",
+          "baslik2": "gönderileri",
+          "url": "",
+          "not": "",
           "ogeler": [
-            { "src": "img/pm/post-01.jpg", "alt": "PM Dergi röportaj gönderisi: Didem Sezer", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/pm/post-02.jpg", "alt": "PM Dergi röportaj gönderisi: Neler sorduk", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/pm/post-03.jpg", "alt": "PM Dergi editörden gönderisi: İlk müşterinizi hatırlıyor musunuz?", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/pm/post-04.jpg", "alt": "PM Dergi röportaj gönderisi: Birçağ Kılıç", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/pm/post-05.jpg", "alt": "PM Dergi editörden gönderisi: Müşteriniz sizi bir arkadaşına nasıl anlatıyor?", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/pm/post-06.jpg", "alt": "PM Dergi röportaj gönderisi: Hande Şafak Çepni", "kapak": "", "buyuk": false, "koyu": false, "logo": false }
+            {
+              "src": "img/pm/post-01.jpg",
+              "alt": "PM Dergi röportaj gönderisi: Didem Sezer",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/pm/post-02.jpg",
+              "alt": "PM Dergi röportaj gönderisi: Neler sorduk",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/pm/post-03.jpg",
+              "alt": "PM Dergi editörden gönderisi: İlk müşterinizi hatırlıyor musunuz?",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/pm/post-04.jpg",
+              "alt": "PM Dergi röportaj gönderisi: Birçağ Kılıç",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/pm/post-05.jpg",
+              "alt": "PM Dergi editörden gönderisi: Müşteriniz sizi bir arkadaşına nasıl anlatıyor?",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/pm/post-06.jpg",
+              "alt": "PM Dergi röportaj gönderisi: Hande Şafak Çepni",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            }
           ]
         },
         {
-          "tur": "video", "baslik1": "Tanıtım", "baslik2": "videoları", "url": "", "not": "",
+          "tur": "video",
+          "baslik1": "Tanıtım",
+          "baslik2": "videoları",
+          "url": "",
+          "not": "",
           "ogeler": [
-            { "src": "video/pm-teaser.mp4", "alt": "PM Dergi tanıtım videosu", "kapak": "video/pm-teaser.jpg", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "video/pm-reels.mp4", "alt": "PM Dergi Instagram reels videosu", "kapak": "video/pm-reels.jpg", "buyuk": false, "koyu": false, "logo": false }
+            {
+              "src": "video/pm-teaser.mp4",
+              "alt": "PM Dergi tanıtım videosu",
+              "kapak": "video/pm-teaser.jpg",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "video/pm-reels.mp4",
+              "alt": "PM Dergi Instagram reels videosu",
+              "kapak": "video/pm-reels.jpg",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            }
           ]
         }
       ]
@@ -193,29 +515,130 @@
       "kapak": "img/kitap/sahne-34.jpg",
       "kapakKonum": "",
       "ozet": "Sağlıklı beslenmeyi anlatan bir çocuk kitabı için yapay zekâ ile üretilmiş 43 sahnelik görsel set.",
-      "kategoriler": ["grafik"],
-      "etiketler": ["Yapay zekâ", "Görsel tasarım"],
+      "kategoriler": [
+        "grafik"
+      ],
+      "etiketler": [
+        "Yapay zekâ",
+        "Görsel tasarım"
+      ],
       "aciklama": "Sağlıklı beslenmeyi anlatan bir çocuk kitabı. Kitabın yazarı için 43 sahnelik görsel seti yapay zekâ araçlarıyla ürettim; aynı karakterlerin sahneden sahneye tutarlı kalmasına özen gösterdim. Kitap baskıya hazırlanıyor.",
       "bilgiler": [
-        { "etiket": "Müşteri", "deger": "Kitabın yazarı", "link": "" },
-        { "etiket": "Yaptıklarım", "deger": "Yapay zekâ ile görsel üretimi, 43 sahne", "link": "" }
+        {
+          "etiket": "Müşteri",
+          "deger": "Kitabın yazarı",
+          "link": ""
+        },
+        {
+          "etiket": "Yaptıklarım",
+          "deger": "Yapay zekâ ile görsel üretimi, 43 sahne",
+          "link": ""
+        }
       ],
       "bolumler": [
         {
-          "tur": "kitap", "baslik1": "Sahnelerden", "baslik2": "seçki", "url": "", "not": "",
+          "tur": "kitap",
+          "baslik1": "Sahnelerden",
+          "baslik2": "seçki",
+          "url": "",
+          "not": "",
           "ogeler": [
-            { "src": "img/kitap/sahne-01.jpg", "alt": "Tepedeki köy evleri", "kapak": "", "buyuk": true, "koyu": false, "logo": false },
-            { "src": "img/kitap/sahne-02.jpg", "alt": "Aile sofrada", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/kitap/sahne-06.jpg", "alt": "Pazarda sebze alışverişi", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/kitap/sahne-11.jpg", "alt": "Kıvırcık saçlı kız odasında dans ediyor", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/kitap/sahne-15.jpg", "alt": "Mutfakta aşçı ve çocuklar", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/kitap/sahne-17.jpg", "alt": "Aşçı sebze kutusunu açıyor", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/kitap/sahne-25.jpg", "alt": "Bahçede çocuklar ve aşçı", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/kitap/sahne-31.jpg", "alt": "Uçan mutfak tezgâhında yolculuk", "kapak": "", "buyuk": true, "koyu": false, "logo": false },
-            { "src": "img/kitap/sahne-34.jpg", "alt": "Dev domatesin yanında aşçı ve kız", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/kitap/sahne-36.jpg", "alt": "Elma ağacının altında çocuklar", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/kitap/sahne-38.jpg", "alt": "Dev sebzelerin arasında aşçı", "kapak": "", "buyuk": false, "koyu": false, "logo": false },
-            { "src": "img/kitap/sahne-43.jpg", "alt": "Çocuklar bahçede oynuyor", "kapak": "", "buyuk": false, "koyu": false, "logo": false }
+            {
+              "src": "img/kitap/sahne-01.jpg",
+              "alt": "Tepedeki köy evleri",
+              "kapak": "",
+              "buyuk": true,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/kitap/sahne-02.jpg",
+              "alt": "Aile sofrada",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/kitap/sahne-06.jpg",
+              "alt": "Pazarda sebze alışverişi",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/kitap/sahne-11.jpg",
+              "alt": "Kıvırcık saçlı kız odasında dans ediyor",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/kitap/sahne-15.jpg",
+              "alt": "Mutfakta aşçı ve çocuklar",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/kitap/sahne-17.jpg",
+              "alt": "Aşçı sebze kutusunu açıyor",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/kitap/sahne-25.jpg",
+              "alt": "Bahçede çocuklar ve aşçı",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/kitap/sahne-31.jpg",
+              "alt": "Uçan mutfak tezgâhında yolculuk",
+              "kapak": "",
+              "buyuk": true,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/kitap/sahne-34.jpg",
+              "alt": "Dev domatesin yanında aşçı ve kız",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/kitap/sahne-36.jpg",
+              "alt": "Elma ağacının altında çocuklar",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/kitap/sahne-38.jpg",
+              "alt": "Dev sebzelerin arasında aşçı",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/kitap/sahne-43.jpg",
+              "alt": "Çocuklar bahçede oynuyor",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            }
           ]
         }
       ]
@@ -231,24 +654,70 @@
       "Yapay zekâ araçlarını da üretimime katıyorum; son olarak bir çocuk kitabının 43 sahnelik görsellerini bu şekilde hazırladım."
     ],
     "bilgiler": [
-      { "etiket": "Konum", "deger": "Samsun, Türkiye", "alt": "" },
-      { "etiket": "Şu an", "deger": "Serbest grafik tasarımcı", "alt": "Nisan 2025 – günümüz · Play Media çözüm ortağı" },
-      { "etiket": "Önce", "deger": "Junior Grafik Tasarımcı", "alt": "Play Media Reklam Ajansı · 2024 – 2025" },
-      { "etiket": "Eğitim", "deger": "Grafik Tasarımı, Ön Lisans", "alt": "Ondokuz Mayıs Üniversitesi · 2023 – 2025" }
+      {
+        "etiket": "Konum",
+        "deger": "Samsun, Türkiye",
+        "alt": ""
+      },
+      {
+        "etiket": "Şu an",
+        "deger": "Serbest grafik tasarımcı",
+        "alt": "Nisan 2025 – günümüz · Play Media çözüm ortağı"
+      },
+      {
+        "etiket": "Önce",
+        "deger": "Junior Grafik Tasarımcı",
+        "alt": "Play Media Reklam Ajansı · 2024 – 2025"
+      },
+      {
+        "etiket": "Eğitim",
+        "deger": "Grafik Tasarımı, Ön Lisans",
+        "alt": "Ondokuz Mayıs Üniversitesi · 2023 – 2025"
+      }
     ],
     "hizmetBaslik": "Neler *yapıyorum*",
     "aracBaslik": "Neyle *çalışıyorum*",
-    "araclar": ["Photoshop", "Illustrator", "InDesign", "Lightroom", "Premiere Pro", "After Effects", "CapCut", "Claude", "ChatGPT"]
+    "araclar": [
+      "Photoshop",
+      "Illustrator",
+      "InDesign",
+      "Lightroom",
+      "Premiere Pro",
+      "After Effects",
+      "CapCut",
+      "Claude",
+      "ChatGPT"
+    ]
   },
   "iletisim": {
     "baslik1": "Birlikte",
     "baslik2": "çalışalım.",
     "aciklama": "Bir logo, bir kimlik ya da bir çekim… Aklınızda ne varsa yazın, birlikte netleştirelim.",
     "kartlar": [
-      { "etiket": "E-posta", "baslik": "Mesaj yaz", "metin": "Projenizden kısaca bahsedin.", "link": "mailto:zumratacer@gmail.com" },
-      { "etiket": "Behance", "baslik": "behance.net/zumratacer ↗", "metin": "Projelerin tamamı ve detaylar.", "link": "https://www.behance.net/zumratacer" },
-      { "etiket": "Instagram", "baslik": "@zumra_jpg ↗", "metin": "Fotoğraflar ve günlük üretim.", "link": "https://www.instagram.com/zumra_jpg/" },
-      { "etiket": "Konum", "baslik": "Samsun, Türkiye", "metin": "Grafik tasarım, fotoğraf, sosyal medya.", "link": "" }
+      {
+        "etiket": "E-posta",
+        "baslik": "Mesaj yaz",
+        "metin": "Projenizden kısaca bahsedin.",
+        "link": "mailto:zumratacer@gmail.com"
+      },
+      {
+        "etiket": "Behance",
+        "baslik": "behance.net/zumratacer ↗",
+        "metin": "Projelerin tamamı ve detaylar.",
+        "link": "https://www.behance.net/zumratacer"
+      },
+      {
+        "etiket": "Instagram",
+        "baslik": "@zumra_jpg ↗",
+        "metin": "Fotoğraflar ve günlük üretim.",
+        "link": "https://www.instagram.com/zumra_jpg/"
+      },
+      {
+        "etiket": "Konum",
+        "baslik": "Samsun, Türkiye",
+        "metin": "Grafik tasarım, fotoğraf, sosyal medya.",
+        "link": ""
+      }
     ]
   }
 }

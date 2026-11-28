@@ -144,7 +144,9 @@
       ] },
       { group: 'Ana sayfa yerleşimi', fields: [
         { k: 'gorunum.isimBoyut', l: 'İsim büyüklüğü', t: 'range', min: 48, max: 110, step: 1, unit: 'px', def: 76 },
-        { k: 'gorunum.isimKonum', l: 'İsim ve kartlar: yukarı / aşağı', t: 'range', min: -120, max: 120, step: 2, unit: 'px', def: 0 },
+        { k: 'gorunum.isimKonum', l: 'İsim: yukarı / aşağı', t: 'range', min: -160, max: 160, step: 2, unit: 'px', def: 0 },
+        { k: 'gorunum.kartKonum', l: 'Dönen kartlar: yukarı / aşağı', t: 'range', min: -160, max: 160, step: 2, unit: 'px', def: 0 },
+        { k: 'gorunum.pembeKonum', l: 'Pembe ışık: yukarı / aşağı', t: 'range', min: -200, max: 200, step: 2, unit: 'px', def: 0 },
         { k: 'gorunum.yorungeGenislik', l: 'Dönen kartların genişliği', t: 'range', min: 260, max: 560, step: 5, unit: 'px', def: 470 },
         { k: 'gorunum.yorungeYukseklik', l: 'Dönen kartların yüksekliği', t: 'range', min: 60, max: 200, step: 5, unit: 'px', def: 135 },
         { k: 'gorunum.donmeHizi', l: 'Dönme hızı', t: 'range', min: 0, max: 300, step: 10, unit: '%', def: 100, hint: '0 = durur.' },

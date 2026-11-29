@@ -44,6 +44,10 @@ a{color:inherit;text-decoration:none}
   background-image:linear-gradient(var(--kc) 1px,transparent 1px),linear-gradient(90deg,var(--kc) 1px,transparent 1px);
   background-size:28px 28px;background-position:-1px -1px}
 :root[data-kare][data-tema="koyu"] body{--kc:color-mix(in srgb,var(--ink) calc(3.5% * var(--zg,1)),transparent)}
+/* Mobilde dokunurken çıkan mavi kutuyu kaldır; yerine hafif bir basılma hissi */
+html{-webkit-tap-highlight-color:transparent}
+a,button,[role="button"],label,summary{-webkit-tap-highlight-color:transparent}
+@media (hover:none){a:active,button:active{opacity:.72;transition:opacity .08s}}
 img{display:block;max-width:100%}
 .wrap{max-width:var(--w,1280px);margin:0 auto;padding:0 40px}
 

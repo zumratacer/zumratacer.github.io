@@ -63,6 +63,7 @@
   ];
   const PROJE = [
     { row: [{ k: 'baslik1', l: 'Proje adı', t: 'text' }, { k: 'baslik2', l: 'Adın italik kısmı', t: 'text' }] },
+    { k: 'stil', l: 'Sayfa stili', t: 'select', opts: [['klasik', 'Klasik: beyaz kartlar, yumuşak geçiş'], ['kagit', 'Masal kâğıdı: sıcak kâğıt zemin, süzülen görseller'], ['endustri', 'Endüstriyel: koyu bloklar, keskin köşeler, yandan kayan girişler'], ['dergi', 'Dergi: kartsız, çizgili başlıklar, büyüyerek beliren görseller'], ['sade', 'Sade: bol boşluk, yalnızca görseller, hafif soluklaşma']], hint: 'Her stilin kendi renkleri ve kaydırınca oynayan animasyonları var. Seçince önizleme hemen değişir.' },
     { k: 'gizli', l: 'Sitede gizle (hazır olana kadar taslak olarak kalsın)', t: 'bool' },
     { k: 'kapak', l: 'Kapak görseli (Projeler sayfasındaki kart)', t: 'media', accept: 'image/*' },
     { k: 'ozet', l: 'Kart metni (kısa)', t: 'area' },
@@ -144,22 +145,14 @@
         { k: 'gorunum.golge', l: 'Gölge', t: 'range', min: 0, max: 200, step: 5, unit: '%', def: 100 },
         { k: 'gorunum.sayfaGenisligi', l: 'Sayfa genişliği', t: 'range', min: 1000, max: 1600, step: 20, unit: 'px', def: 1280 }
       ] },
-      { group: 'Ana sayfa yerleşimi', fields: [
-        { k: 'gorunum.isimBoyut', l: 'İsim büyüklüğü', t: 'range', min: 48, max: 110, step: 1, unit: 'px', def: 76 },
-        { k: 'gorunum.yorungeGenislik', l: 'Dönen kartların genişliği', t: 'range', min: 260, max: 560, step: 5, unit: 'px', def: 470 },
-        { k: 'gorunum.yorungeYukseklik', l: 'Dönen kartların yüksekliği', t: 'range', min: 60, max: 200, step: 5, unit: 'px', def: 135 },
-        { k: 'gorunum.donmeHizi', l: 'Dönme hızı', t: 'range', min: 0, max: 300, step: 10, unit: '%', def: 100, hint: '0 = durur.' },
+      { group: 'Ana sayfa', fields: [
+        { note: 'Parçaların yerini değiştirmek için: ana sayfada her parçanın üstündeki ✥ etiketini tutup sürükle. Pembe çizgi çıkınca parça ortaya ya da başka bir parçayla aynı hizaya oturmuş demektir. Sol alttaki ▦ Izgara ve ⇆ Simetrik düğmeleri hizalamayı kolaylaştırır.' },
+        { k: 'gorunum.isimBoyut', l: 'Ortadaki ismin büyüklüğü', t: 'range', min: 48, max: 110, step: 1, unit: 'px', def: 76 },
+        { k: 'gorunum.yorungeGenislik', l: 'Dönen kartların halkası: ne kadar geniş', t: 'range', min: 260, max: 560, step: 5, unit: 'px', def: 470, hint: 'Büyütünce kartlar ismin iki yanında daha uzağa açılır.' },
+        { k: 'gorunum.yorungeYukseklik', l: 'Dönen kartların halkası: ne kadar yüksek', t: 'range', min: 60, max: 200, step: 5, unit: 'px', def: 135, hint: 'Büyütünce kartlar ismin üstünden ve altından daha uzaktan geçer.' },
+        { k: 'gorunum.donmeHizi', l: 'Kartların dönme hızı', t: 'range', min: 0, max: 300, step: 10, unit: '%', def: 100, hint: '0 yaparsan kartlar durur.' },
         { k: 'gorunum.yanKartlar', l: 'Yandaki iki kartı göster', t: 'bool' },
-        { k: 'gorunum.rozetGoster', l: 'Dönen yuvarlak yazıyı göster', t: 'bool' },
-        { adv: 'Konumları sayıyla ayarla (ana sayfada ✥ tutamaçlarıyla sürüklemek daha kolay)', fields: [
-          { k: 'gorunum.isimKonum', l: 'İsim: yukarı / aşağı', t: 'range', min: -200, max: 200, step: 2, unit: 'px', def: 0 },
-          { k: 'gorunum.kartKonum', l: 'Dönen kartlar: yukarı / aşağı', t: 'range', min: -200, max: 200, step: 2, unit: 'px', def: 0 },
-          { k: 'gorunum.pembeKonum', l: 'Pembe ışık: yukarı / aşağı', t: 'range', min: -240, max: 240, step: 2, unit: 'px', def: 0 },
-          { k: 'gorunum.solKartX', l: 'Sol kart: sola / sağa', t: 'range', min: -60, max: 400, step: 2, unit: 'px', def: 0 },
-          { k: 'gorunum.solKartY', l: 'Sol kart: yukarı / aşağı', t: 'range', min: -300, max: 300, step: 2, unit: 'px', def: 0 },
-          { k: 'gorunum.sagKartX', l: 'Sağ kart: sola / sağa', t: 'range', min: -400, max: 60, step: 2, unit: 'px', def: 0 },
-          { k: 'gorunum.sagKartY', l: 'Sağ kart: yukarı / aşağı', t: 'range', min: -300, max: 300, step: 2, unit: 'px', def: 0 }
-        ] }
+        { k: 'gorunum.rozetGoster', l: 'Dönen yuvarlak yazıyı göster', t: 'bool' }
       ] },
       { group: 'Projeler sayfası', fields: [
         { k: 'gorunum.projeDuzeni', l: 'Proje kartlarının dizilişi', t: 'select', opts: [['sirali', 'Büyük kartlar, sağlı sollu'], ['izgara', 'İkili ızgara']] }
@@ -196,6 +189,7 @@
 
   // ---------- Form çizimi ----------
   function field(obj, f, onAny) {
+    if (f.note) return h('p', { class: 'note', text: f.note });
     if (f.row) return h('div', { class: 'row' }, f.row.map(x => field(obj, x, onAny)));
     if (f.group) return h('div', { class: 'group' }, h('div', { class: 'lab', text: f.group }), f.fields.map(x => field(obj, x, onAny)));
     if (f.adv) return h('details', { class: 'adv' }, h('summary', { text: f.adv }), h('div', {}, f.fields.map(x => field(obj, x, onAny))));

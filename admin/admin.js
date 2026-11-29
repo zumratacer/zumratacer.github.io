@@ -138,6 +138,8 @@
     { id: 'tasarim', l: 'Tasarım', pv: 'index.html', design: true, intro: 'Kaydırıcıları oynattıkça sağdaki önizleme anında değişir. Beğenmezsen "Sıfırla" ile ilk hâline dön.', fields: [
       { group: 'Renk ve tema', fields: [
         { k: 'gorunum.vurgu', l: 'Vurgu rengi', t: 'color', hint: 'Butonlar, numaralar ve küçük süsler bu rengi kullanır.' },
+        { k: 'gorunum.zemin', l: 'Arka plan', t: 'select', opts: [['sade', 'Sade (düz renk)'], ['sis', 'Pembe sis ve ince doku']], hint: 'Pembe sis köşelerde çok soluk bir renk geçişi ve fark edilmeyecek kadar ince bir gren ekler. Renk, vurgu renginden gelir.' },
+        { k: 'gorunum.zeminYogunluk', l: 'Arka planın belirginliği', t: 'range', min: 20, max: 200, step: 5, unit: '%', def: 100, hint: 'Sadece "Pembe sis" seçiliyken etkilidir.' },
         { k: 'gorunum.tema', l: 'Varsayılan tema', t: 'select', opts: [['sistem', 'Ziyaretçinin cihazına göre'], ['acik', 'Her zaman açık'], ['koyu', 'Her zaman koyu']] }
       ] },
       { group: 'Yazı', fields: [
@@ -607,12 +609,17 @@
   let curPage = 'index.html', device = 'desk', theme = null;
   function liveDesign() { try { frame.contentWindow.__zaDesign(data.gorunum); } catch (e) {} }
   function fitStage() {
-    stage.classList.toggle('mob', device === 'mob');
-    const narrow = device === 'desk' && stage.clientWidth < 1180;
-    stage.classList.toggle('scaled', narrow);
-    stage.classList.toggle('full', device === 'desk' && !narrow);
-    if (narrow) { const sc = stage.clientWidth / 1280; frame.style.transform = `scale(${sc})`; frame.style.height = (stage.clientHeight / sc) + 'px'; }
-    else { frame.style.transform = ''; frame.style.height = ''; }
+    // Bilgisayar görünümü: site, bu tarayıcı penceresinin gerçek boyutunda çizilir ve sahneye sığacak kadar
+    // küçültülür. Böylece önizleme, siteyi tam ekran açınca görünenle birebir aynıdır.
+    const desk = device === 'desk';
+    stage.classList.toggle('mob', !desk);
+    stage.classList.toggle('scaled', desk);
+    stage.classList.toggle('full', false);
+    if (desk) {
+      const W = Math.max(innerWidth, 1024), H = Math.max(innerHeight, 600);
+      const sc = Math.min(stage.clientWidth / W, stage.clientHeight / H, 1);
+      Object.assign(frame.style, { width: W + 'px', height: H + 'px', transform: `scale(${sc})`, left: Math.max(0, (stage.clientWidth - W * sc) / 2) + 'px', top: '0px' });
+    } else { Object.assign(frame.style, { width: '', height: '', transform: '', left: '', top: '' }); }
   }
   new ResizeObserver(fitStage).observe(stage);
   function showPreview(page) { curPage = page; frame.src = '../' + page; markTab(); }

@@ -627,7 +627,8 @@
     } else { Object.assign(frame.style, { width: '', height: '', transform: '', left: '', top: '' }); }
   }
   new ResizeObserver(fitStage).observe(stage);
-  function showPreview(page) { curPage = page; frame.src = '../' + page; markTab(); }
+  // Önizleme sayfası her açılışta tarayıcı önbelleğini atlar (yeni yüklenen tasarım hemen görünsün)
+  function showPreview(page) { curPage = page; frame.src = '../' + page + (page.includes('?') ? '&' : '?') + '_t=' + Date.now(); markTab(); }
   function markTab() {
     const base = curPage.split('?')[0];
     const key = base === 'proje.html' ? 'projeler.html' : base;
@@ -652,7 +653,7 @@
 
   // ---------- Sayfa üstünde düzenleme için köprü (edit.js bunları çağırır) ----------
   window.__ZA_EDIT__ = true;
-  window.__zaFrameReady = page => { curPage = page || 'index.html'; markTab(); };
+  window.__zaFrameReady = page => { curPage = (page || 'index.html').replace(/[?&]_t=\d+/, '').replace(/^([^?]*)&/, '$1?') || 'index.html'; markTab(); };
   window.__zaAddFile = file => addFile(file);
   window.__zaSet = (path, v) => {
     setP(data, path, v); changed(false);

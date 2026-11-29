@@ -403,6 +403,8 @@
     s.setProperty('--hs', num(v.baslikBoyut, 100) / 100);
     s.setProperty('--w', num(v.sayfaGenisligi, 1280) + 'px');
     s.setProperty('--name', num(v.isimBoyut, 76) + 'px');
+    root.dataset.zemin = v.zemin || 'sade';
+    s.setProperty('--zg', num(v.zeminYogunluk, 100) / 100);
     // Ana sayfa parçalarının konumu: gorunum.yer.<parça> = {x, y}; eski tek tek alanlar yedek olarak okunur
     const yer = v.yer || {};
     const eski = { isim: [0, v.isimKonum], kartlar: [0, v.kartKonum], pembe: [0, v.pembeKonum], sol: [v.solKartX, v.solKartY], sag: [v.sagKartX, v.sagKartY] };

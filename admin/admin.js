@@ -39,7 +39,9 @@
     ['logo', 'Logo + görsel (2 sütun, Logo kutusu işaretli olan ortalanır)'],
     ['logo-varyasyon', 'Logo varyasyonları (ilki büyük; Koyu = siyah zemin)'],
     ['video', 'Video (dikey reels; Büyük = yatay, tam genişlik)'],
-    ['kitap', 'Görsel seçkisi (yatay kareler, Büyük = 2×2)'],
+    ['kitap', 'Görsel seçkisi (kâğıt zemin, Büyük = 2×2)'],
+    ['sahne', 'Büyük sahne (tek görsel + açıklama, kâğıt zemin)'],
+    ['hikaye', 'Sahne şeridi (yana kayan, numaralı, kâğıt zemin)'],
     ['foto', 'Fotoğraf ızgarası (Büyük = geniş)'],
     ['web', 'Web sitesi (1. öğe masaüstü, 2. öğe telefon ekranı)']
   ];
@@ -144,14 +146,20 @@
       ] },
       { group: 'Ana sayfa yerleşimi', fields: [
         { k: 'gorunum.isimBoyut', l: 'İsim büyüklüğü', t: 'range', min: 48, max: 110, step: 1, unit: 'px', def: 76 },
-        { k: 'gorunum.isimKonum', l: 'İsim: yukarı / aşağı', t: 'range', min: -160, max: 160, step: 2, unit: 'px', def: 0 },
-        { k: 'gorunum.kartKonum', l: 'Dönen kartlar: yukarı / aşağı', t: 'range', min: -160, max: 160, step: 2, unit: 'px', def: 0 },
-        { k: 'gorunum.pembeKonum', l: 'Pembe ışık: yukarı / aşağı', t: 'range', min: -200, max: 200, step: 2, unit: 'px', def: 0 },
         { k: 'gorunum.yorungeGenislik', l: 'Dönen kartların genişliği', t: 'range', min: 260, max: 560, step: 5, unit: 'px', def: 470 },
         { k: 'gorunum.yorungeYukseklik', l: 'Dönen kartların yüksekliği', t: 'range', min: 60, max: 200, step: 5, unit: 'px', def: 135 },
         { k: 'gorunum.donmeHizi', l: 'Dönme hızı', t: 'range', min: 0, max: 300, step: 10, unit: '%', def: 100, hint: '0 = durur.' },
         { k: 'gorunum.yanKartlar', l: 'Yandaki iki kartı göster', t: 'bool' },
-        { k: 'gorunum.rozetGoster', l: 'Dönen yuvarlak yazıyı göster', t: 'bool' }
+        { k: 'gorunum.rozetGoster', l: 'Dönen yuvarlak yazıyı göster', t: 'bool' },
+        { adv: 'Konumları sayıyla ayarla (ana sayfada ✥ tutamaçlarıyla sürüklemek daha kolay)', fields: [
+          { k: 'gorunum.isimKonum', l: 'İsim: yukarı / aşağı', t: 'range', min: -200, max: 200, step: 2, unit: 'px', def: 0 },
+          { k: 'gorunum.kartKonum', l: 'Dönen kartlar: yukarı / aşağı', t: 'range', min: -200, max: 200, step: 2, unit: 'px', def: 0 },
+          { k: 'gorunum.pembeKonum', l: 'Pembe ışık: yukarı / aşağı', t: 'range', min: -240, max: 240, step: 2, unit: 'px', def: 0 },
+          { k: 'gorunum.solKartX', l: 'Sol kart: sola / sağa', t: 'range', min: -60, max: 400, step: 2, unit: 'px', def: 0 },
+          { k: 'gorunum.solKartY', l: 'Sol kart: yukarı / aşağı', t: 'range', min: -300, max: 300, step: 2, unit: 'px', def: 0 },
+          { k: 'gorunum.sagKartX', l: 'Sağ kart: sola / sağa', t: 'range', min: -400, max: 60, step: 2, unit: 'px', def: 0 },
+          { k: 'gorunum.sagKartY', l: 'Sağ kart: yukarı / aşağı', t: 'range', min: -300, max: 300, step: 2, unit: 'px', def: 0 }
+        ] }
       ] },
       { group: 'Projeler sayfası', fields: [
         { k: 'gorunum.projeDuzeni', l: 'Proje kartlarının dizilişi', t: 'select', opts: [['sirali', 'Büyük kartlar, sağlı sollu'], ['izgara', 'İkili ızgara']] }
@@ -498,29 +506,50 @@
   }
 
   // ---------- Çekmece (Tasarım ve ayarlar) ----------
-  let current = 'tasarim';
-  const TABS = [['tasarim', 'Tasarım'], ['genel', 'Genel bilgiler'], ['projeler', 'Projeler'], ['kategoriler', 'Kategoriler'], ['hizmetler', 'Hizmetler'], ['anasayfa', 'Ana sayfa yazıları'], ['hakkimda', 'Hakkımda'], ['iletisim', 'İletişim'], ['gorunum', 'SEO'], ['yayin', 'Yayın'], ['yedek', 'Yedek']];
-  function buildSide() {
-    $('#side').replaceChildren(...TABS.map(([id, l]) => h('button', { type: 'button', 'data-id': id, text: l, onclick: () => select(id) })));
-  }
+  // Çekmecede sadece üç şey olur: Tasarım, Ayarlar (tek sayfa) ve tek bir projenin ayarları.
+  // Yazılar, görseller, listeler sayfanın üstünde düzenlenir; burada tekrar edilmez.
+  let current = 'tasarim', projPath = null;
+  const AYAR = [
+    ['genel', 'Adın ve iletişim bilgilerin', () => SECTIONS.find(s => s.id === 'genel').fields.map(f => field(data, f))],
+    ['kategoriler', 'Proje kategorileri', () => [h('p', { class: 'intro', text: 'Projeler sayfasındaki filtre düğmeleri.' }), ...SECTIONS.find(s => s.id === 'kategoriler').fields.map(f => field(data, f))]],
+    ['gorunum', 'Google ve paylaşım önizlemesi', () => SECTIONS.find(s => s.id === 'gorunum').fields.map(f => field(data, f))],
+    ['yayin', 'Yayın bağlantısı (GitHub)', () => settingsView().slice(1)],
+    ['yedek', 'Yedek ve geri alma', () => backupView().slice(1)]
+  ];
+  function buildSide() { $('#side').style.display = 'none'; }
   function openDrawer(id) { $('#drawer').classList.add('open'); select(id); setTimeout(fitStage, 260); }
   function closeDrawer() { $('#drawer').classList.remove('open'); setTimeout(fitStage, 260); }
   function select(id) {
+    if (id === 'projeler' && !projPath) id = 'genel';
     current = id;
-    document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
-    $('#drTitle').textContent = id === 'tasarim' ? 'Tasarım' : 'Ayarlar';
-    $('#designBtn').classList.toggle('on', $('#drawer').classList.contains('open') && id === 'tasarim');
+    const open = $('#drawer').classList.contains('open');
+    $('#designBtn').classList.toggle('on', open && id === 'tasarim');
+    $('#settingsBtn').classList.toggle('on', open && id !== 'tasarim' && id !== 'projeler');
     const main = $('#main'); main.replaceChildren(); main.scrollTop = 0;
-    if (id === 'yayin') { main.append(...settingsView()); return; }
-    if (id === 'yedek') { main.append(...backupView()); return; }
-    const s = SECTIONS.find(x => x.id === id);
-    const t = s.l.split(' ');
-    main.append(h('h2', {}, t[0] + ' ', h('i', { text: t.slice(1).join(' ') })));
-    if (s.intro) main.append(h('p', { class: 'intro', text: s.intro }));
-    s.fields.forEach(f => main.append(field(data, f)));
+    if (id === 'tasarim') {
+      $('#drTitle').textContent = 'Tasarım';
+      const s = SECTIONS.find(x => x.id === 'tasarim');
+      main.append(h('p', { class: 'intro', text: 'Kaydırıcıları oynattıkça site anında değişir. Ana sayfada isim, kartlar ve pembe ışık ✥ tutamacıyla sürüklenerek de taşınabilir.' }));
+      s.fields.forEach(f => main.append(field(data, f)));
+      return;
+    }
+    if (id === 'projeler') {
+      const p = getP(data, projPath);
+      $('#drTitle').textContent = 'Proje ayarları';
+      main.append(h('p', { class: 'intro', text: `“${p.baslik1} ${p.baslik2}” projesinin sayfada görünmeyen ayarları. Yazılar ve görseller sayfanın üstünde düzenlenir.` }));
+      PROJE.filter(f => f.k !== 'bolumler').forEach(f => main.append(field(p, f)));
+      return;
+    }
+    $('#drTitle').textContent = 'Ayarlar';
+    main.append(h('p', { class: 'intro', text: 'Sayfada görünmeyen ayarlar burada. Yazıları ve görselleri değiştirmek için siteye tıklaman yeterli.' }));
+    AYAR.forEach(([k, l, body]) => {
+      const d = h('details', { class: 'acc' }, h('summary', { text: l }), h('div', { class: 'acc-b' }, body()));
+      if (k === id) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 30); }
+      main.append(d);
+    });
   }
   $('#designBtn').addEventListener('click', () => { const d = $('#drawer'); if (d.classList.contains('open') && current === 'tasarim') closeDrawer(); else openDrawer('tasarim'); });
-  $('#settingsBtn').addEventListener('click', () => { const d = $('#drawer'); if (d.classList.contains('open') && current !== 'tasarim') closeDrawer(); else openDrawer('genel'); });
+  $('#settingsBtn').addEventListener('click', () => { const d = $('#drawer'); if (d.classList.contains('open') && current !== 'tasarim' && current !== 'projeler') closeDrawer(); else openDrawer('ayarlar'); });
   $('#drClose').addEventListener('click', closeDrawer);
 
   // ---------- Sahne: sitenin kendisi ----------
@@ -563,7 +592,10 @@
   window.__ZA_EDIT__ = true;
   window.__zaFrameReady = page => { curPage = page || 'index.html'; markTab(); };
   window.__zaAddFile = file => addFile(file);
-  window.__zaSet = (path, v) => { setP(data, path, v); changed(false); };
+  window.__zaSet = (path, v) => {
+    setP(data, path, v); changed(false);
+    if (path.startsWith('gorunum.') && current === 'tasarim' && $('#drawer').classList.contains('open')) { const m = $('#main'), y = m.scrollTop; select('tasarim'); m.querySelectorAll('details.adv').forEach(d => { d.open = true; }); m.scrollTop = y; }
+  };
   const tpl = path => {
     const key = path.split('.').filter(k => isNaN(+k)).pop();
     if (/^(etiketler|araclar)$/.test(key)) return 'Yeni';
@@ -592,9 +624,9 @@
       toast('Yeni proje eklendi. Hazır olunca Projeler sayfasından "Göster" de.');
       return;
     }
-    else if (op === 'settings') { const p = getP(data, path); if (p) openState.add(p); openDrawer('projeler'); return; }
+    else if (op === 'settings') { if (getP(data, path)) { projPath = path; openDrawer('projeler'); } return; }
     changed(false);
-    if (current && $('#drawer').classList.contains('open') && current !== 'tasarim' && current !== 'yayin' && current !== 'yedek') select(current);
+    if (current === 'projeler' && $('#drawer').classList.contains('open')) { if (getP(data, projPath)) select('projeler'); else closeDrawer(); }
     reloadPreview();
   };
 

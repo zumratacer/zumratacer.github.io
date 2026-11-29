@@ -87,6 +87,7 @@
   "projeler": [
     {
       "kod": "ozupak",
+      "stil": "endustri",
       "gizli": false,
       "baslik1": "Özüpak",
       "baslik2": "Mühendislik",
@@ -139,6 +140,7 @@
     },
     {
       "kod": "pm-dergi",
+      "stil": "dergi",
       "gizli": false,
       "baslik1": "PM",
       "baslik2": "Dergi",
@@ -192,6 +194,7 @@
     },
     {
       "kod": "saglik-mutfagi",
+      "stil": "kagit",
       "gizli": false,
       "baslik1": "Sağlık",
       "baslik2": "Mutfağı",

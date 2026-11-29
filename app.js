@@ -242,7 +242,7 @@
       const figs = items.map((o, i) => {
         const no = (String(o.src || '').match(/(\d+)\.\w+$/) || [])[1];
         const lbl = hk ? `<span class="sno">Sahne ${no || String(i + 1).padStart(2, '0')}</span>` : '';
-        return `<figure${M(i)}>${lbl}${mediaEl(o, n === 1)}${o.alt ? `<figcaption>${esc(o.alt)}</figcaption>` : ''}</figure>`;
+        return `<figure style="--i:${i}"${M(i)}>${lbl}${mediaEl(o, n === 1)}${o.alt ? `<figcaption>${esc(o.alt)}</figcaption>` : ''}</figure>`;
       }).join('');
       return `<section class="block card kagit"${S}>${h.replace('</div>', nav + '</div>')}<div class="g ${hk ? 'g-hikaye' : 'g-sahne'}${EDIT ? '' : ' zoom'}">${figs}</div>${note}</section>`;
     }
@@ -255,7 +255,7 @@
       if (o.logo) c.push('g-logo');
       if (o.koyu) c.push('dark');
       if (b.tur === 'logo-varyasyon') { if (i === 0) c.push('wide'); if (i === 3 && items.length === 4) c.push('span2'); }
-      return `<figure${c.length ? ` class="${c.join(' ')}"` : ''}${M(i)}>${mediaEl(o, n === 1 && i < 3)}</figure>`;
+      return `<figure${c.length ? ` class="${c.join(' ')}"` : ''} style="--i:${i}"${M(i)}>${mediaEl(o, n === 1 && i < 3)}</figure>`;
     }).join('');
     const cols = +b.sutun > 0 ? ` cols" style="--cols:${+b.sutun}` : '';
     return `<section class="block card${b.tur === 'kitap' ? ' kagit' : ''}"${S}>${h}<div class="g ${cls}${EDIT ? '' : zoom}${cols}">${figs}</div>${note}</section>`;
@@ -283,7 +283,9 @@
       ${list.length > 1 ? `<nav class="pnav" aria-label="Diğer projeler">${list.length > 2 ? link(prev, 'prev', 'Önceki proje') : ''}${link(next, '', 'Sonraki proje')}</nav>` : ''}
       </main>${footHTML()}</div>${lightbox}`;
     if (list.length === 2) $('.pnav').style.gridTemplateColumns = '1fr';
+    document.body.dataset.stil = STILLER.includes(p.stil) ? p.stil : 'klasik';
   }
+  const STILLER = ['klasik', 'kagit', 'endustri', 'dergi', 'sade'];
 
   // ---------- Hakkımda ----------
   function renderAbout() {
@@ -384,6 +386,7 @@
   // ---------- Tasarım ayarları (panelden) ----------
   const FONTS = { 'Instrument Serif': 'Instrument+Serif', 'Playfair Display': 'Playfair+Display', 'Fraunces': 'Fraunces', 'Cormorant Garamond': 'Cormorant+Garamond', 'DM Serif Display': 'DM+Serif+Display' };
   const num = (x, d) => (x === '' || x == null || isNaN(+x) ? d : +x);
+  const YERLER = ['baslik', 'aciklama', 'butonlar', 'rozet', 'isim', 'kartlar', 'pembe', 'sol', 'sag', 'altSol', 'altSag'];
   function applyDesign(v) {
     const s = root.style;
     if (v.vurgu) s.setProperty('--accent', v.vurgu);
@@ -392,13 +395,14 @@
     s.setProperty('--hs', num(v.baslikBoyut, 100) / 100);
     s.setProperty('--w', num(v.sayfaGenisligi, 1280) + 'px');
     s.setProperty('--name', num(v.isimBoyut, 76) + 'px');
-    s.setProperty('--stage-y', num(v.kartKonum, 0) + 'px');
-    s.setProperty('--name-y', num(v.isimKonum, 0) + 'px');
-    s.setProperty('--glow-y', num(v.pembeKonum, 0) + 'px');
-    s.setProperty('--sl-x', num(v.solKartX, 0) + 'px');
-    s.setProperty('--sl-y', num(v.solKartY, 0) + 'px');
-    s.setProperty('--sr-x', num(v.sagKartX, 0) + 'px');
-    s.setProperty('--sr-y', num(v.sagKartY, 0) + 'px');
+    // Ana sayfa parçalarının konumu: gorunum.yer.<parça> = {x, y}; eski tek tek alanlar yedek olarak okunur
+    const yer = v.yer || {};
+    const eski = { isim: [0, v.isimKonum], kartlar: [0, v.kartKonum], pembe: [0, v.pembeKonum], sol: [v.solKartX, v.solKartY], sag: [v.sagKartX, v.sagKartY] };
+    YERLER.forEach(k => {
+      const p = yer[k] || {}, e = eski[k] || [];
+      s.setProperty(`--${k}-x`, num(p.x, num(e[0], 0)) + 'px');
+      s.setProperty(`--${k}-y`, num(p.y, num(e[1], 0)) + 'px');
+    });
     const f = v.yaziTipi && FONTS[v.yaziTipi];
     if (f && v.yaziTipi !== 'Instrument Serif') {
       const l = document.createElement('link');

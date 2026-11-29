@@ -216,65 +216,167 @@
   const plist = $('.plist');
   if (plist) plist.appendChild(btn('+ Yeni proje ekle', () => op('newProject'), 'za-add big'));
 
-  // ---------- Ana sayfa: isim, kartlar ve pembe ışık sürüklenerek taşınır ----------
+  // ---------- Ana sayfa: her parça ✥ tutamacıyla sürüklenir; hizalama çizgileri yerine oturtur ----------
   const MOVE = [
-    ['.core', 'İsim', null, 'isimKonum'],
-    ['.ring', 'Dönen kartlar', null, 'kartKonum'],
-    ['.glow', 'Pembe ışık', null, 'pembeKonum'],
-    ['.side.left', 'Sol kart', 'solKartX', 'solKartY'],
-    ['.side.right', 'Sağ kart', 'sagKartX', 'sagKartY']
+    ['.head h1', 'Başlık', 'baslik'],
+    ['.head .lead', 'Açıklama', 'aciklama'],
+    ['.head .btns', 'Butonlar', 'butonlar'],
+    ['.badge', 'Yuvarlak yazı', 'rozet'],
+    ['.core', 'İsim', 'isim'],
+    ['.ring', 'Dönen kartlar', 'kartlar'],
+    ['.glow', 'Pembe ışık', 'pembe'],
+    ['.side.left', 'Sol kart', 'sol'],
+    ['.side.right', 'Sağ kart', 'sag'],
+    ['.foot-l', 'Sol alt yazı', 'altSol'],
+    ['.foot-r', 'Sağ alt yazı', 'altSag']
   ];
-  if ($('.core') && getComputedStyle($('.core')).position === 'absolute') {
+  const ES = { sol: 'sag', sag: 'sol', altSol: 'altSag', altSag: 'altSol' }; // simetrik eşler
+  const ESKI = { isim: [null, 'isimKonum'], kartlar: [null, 'kartKonum'], pembe: [null, 'pembeKonum'], sol: ['solKartX', 'solKartY'], sag: ['sagKartX', 'sagKartY'] };
+  if ($('.core') && matchMedia('(min-width:1001px)').matches) {
     const mcss = document.createElement('style');
-    mcss.textContent = `.za-move{position:absolute;z-index:80;transform:translate(-50%,-50%);font:600 11.5px Inter,Arial,sans-serif;color:#fff;background:#101820;border:2px solid #fff;border-radius:99px;padding:5px 10px 5px 8px;cursor:grab;white-space:nowrap;box-shadow:0 6px 18px -6px rgba(0,0,0,.45);user-select:none;touch-action:none;opacity:.88}
+    mcss.textContent = `.za-move{position:absolute;z-index:80;transform:translate(-6px,-120%);font:600 11px Inter,Arial,sans-serif;color:#fff;background:#101820;border:1.5px solid #fff;border-radius:99px;padding:4px 9px 4px 7px;cursor:grab;white-space:nowrap;box-shadow:0 6px 18px -6px rgba(0,0,0,.45);user-select:none;touch-action:none;opacity:.8}
+    .za-move.c{transform:translate(-50%,-50%)}
     .za-move:hover,.za-move.on{opacity:1;background:var(--accent);color:#101820}
     .za-move.on{cursor:grabbing}
-    .za-moving{outline:2px dashed var(--accent);outline-offset:6px}`;
+    .za-moving{outline:2px dashed var(--accent)!important;outline-offset:6px}
+    .za-g{position:fixed;z-index:90;pointer-events:none;background:#e0478a;display:none}
+    .za-g.x{top:0;bottom:0;width:1px}.za-g.y{left:0;right:0;height:1px}
+    .za-grid{position:fixed;z-index:1;pointer-events:none;display:none;
+      background:linear-gradient(90deg,transparent calc(50% - .5px),rgba(224,71,138,.55) calc(50% - .5px),rgba(224,71,138,.55) calc(50% + .5px),transparent calc(50% + .5px)),
+      repeating-linear-gradient(90deg,rgba(224,71,138,.07) 0 calc((100% - 11*20px)/12),transparent calc((100% - 11*20px)/12) calc((100% - 11*20px)/12 + 20px))}
+    .za-grid.on{display:block}
+    .za-tools{position:fixed;left:14px;bottom:14px;z-index:95;display:flex;gap:4px;padding:5px;border-radius:12px;background:#101820;box-shadow:0 10px 30px -8px rgba(0,0,0,.45);font:500 12px Inter,Arial,sans-serif}
+    .za-tools button{font:inherit;color:#fff;background:rgba(255,255,255,.08);border:0;border-radius:8px;padding:7px 10px;cursor:pointer;white-space:nowrap}
+    .za-tools button:hover{background:rgba(255,255,255,.18)}
+    .za-tools button.on{background:var(--accent);color:#101820}
+    .za-pos{position:fixed;z-index:96;pointer-events:none;font:600 11px Inter,Arial,sans-serif;background:#e0478a;color:#fff;padding:3px 7px;border-radius:6px;display:none}`;
     document.head.appendChild(mcss);
     const g = Z.D.gorunum || (Z.D.gorunum = {});
-    const handles = [];
-    const place = () => handles.forEach(([hd, el, sel]) => {
+    const rootCS = () => getComputedStyle(document.documentElement);
+    const off = k => ({ x: parseFloat(rootCS().getPropertyValue(`--${k}-x`)) || 0, y: parseFloat(rootCS().getPropertyValue(`--${k}-y`)) || 0 });
+    const setOff = (k, p) => {
+      g.yer = g.yer || {};
+      g.yer[k] = { x: Math.round(p.x), y: Math.round(p.y) };
+      const e = ESKI[k]; if (e) { if (e[0]) g[e[0]] = 0; g[e[1]] = 0; } // eski alanlar artık kullanılmaz
+      window.__zaDesign && window.__zaDesign(g);
+    };
+    const save = k => {
+      const e = ESKI[k]; if (e) { if (e[0]) P.__zaSet('gorunum.' + e[0], 0); P.__zaSet('gorunum.' + e[1], 0); }
+      P.__zaSet('gorunum.yer.' + k, { ...g.yer[k] });
+    };
+    // halka 0×0 bir merkezdir; kartların kapladığı alan hesaplanır
+    const rect = (el, sel) => {
       const r = el.getBoundingClientRect();
-      // halka 0×0 bir merkezdir; tutamaç yörüngenin üst kenarına konur
-      const x = sel === '.glow' ? r.left + 40 : sel === '.ring' ? r.left + (+g.yorungeGenislik || 470) * 0.55 : r.left + r.width / 2;
-      const y = sel === '.ring' ? r.top - (+g.yorungeYukseklik || 135) - 30 : sel === '.glow' ? r.top + r.height - 40 : r.top - 4;
-      hd.style.left = scrollX + x + 'px'; hd.style.top = scrollY + y + 'px';
+      if (sel !== '.ring') return r;
+      const w = (+g.yorungeGenislik || 470) + 105, h = (+g.yorungeYukseklik || 135) + 32;
+      return { left: r.left - w, right: r.left + w, top: r.top - h, bottom: r.top + h, width: 2 * w, height: 2 * h };
+    };
+    const items = MOVE.map(([sel, label, k]) => ({ sel, label, k, el: $(sel) }))
+      .filter(it => it.el && !it.el.classList.contains('hide') && it.el.offsetParent !== null);
+
+    // Araç çubuğu: ızgara, simetri, sıfırlama
+    let pref = {}; try { pref = JSON.parse(localStorage.getItem('za-hiza') || '{}'); } catch (e) {}
+    const keep = () => { try { localStorage.setItem('za-hiza', JSON.stringify(pref)); } catch (e) {} };
+    const grid = document.createElement('div'); grid.className = 'za-grid' + (pref.izgara ? ' on' : '');
+    const gx = document.createElement('div'); gx.className = 'za-g x';
+    const gy = document.createElement('div'); gy.className = 'za-g y';
+    const gx2 = document.createElement('div'); gx2.className = 'za-g x';
+    const pos = document.createElement('div'); pos.className = 'za-pos';
+    const tools = document.createElement('div'); tools.className = 'za-tools';
+    const tb = (txt, title, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.title = title; if (on) b.classList.add('on'); b.onclick = () => fn(b); tools.append(b); return b; };
+    tb('▦ Izgara', 'Sayfayı 12 sütuna bölen kılavuzu göster; parçalar sütun kenarlarına da yapışır', pref.izgara, b => { pref.izgara = !pref.izgara; b.classList.toggle('on', pref.izgara); grid.classList.toggle('on', pref.izgara); keep(); });
+    tb('⇆ Simetrik', 'Sol kartı taşıyınca sağ kart aynada karşılığına gider (alt yazılar için de)', pref.simetri, b => { pref.simetri = !pref.simetri; b.classList.toggle('on', pref.simetri); keep(); });
+    tb('↺ Yerleri sıfırla', 'Ana sayfadaki bütün parçaları ilk yerlerine döndür', false, () => {
+      if (!confirm('Ana sayfadaki bütün parçalar ilk yerine dönsün mü?')) return;
+      items.forEach(it => { setOff(it.k, { x: 0, y: 0 }); save(it.k); }); place();
     });
-    MOVE.forEach(([sel, label, kx, ky]) => {
-      const el = $(sel);
-      if (!el || el.classList.contains('hide') || el.offsetParent === null) return;
+    document.body.append(grid, gx, gy, gx2, pos, tools);
+
+    const frameR = () => $('.frame').getBoundingClientRect();
+    const fitGrid = () => { const f = frameR(); Object.assign(grid.style, { left: f.left + 40 + 'px', width: f.width - 80 + 'px', top: 0, bottom: 0 }); };
+
+    const handles = [];
+    const place = () => {
+      handles.forEach(({ hd, el, sel }) => {
+        const r = rect(el, sel);
+        let x = r.left, y = r.top;
+        if (sel === '.ring') { x = (r.left + r.right) / 2; y = r.bottom + 22; }
+        else if (sel === '.glow') { x = r.left + r.width * 0.2; y = r.top + r.height * 0.62; }
+        hd.style.left = scrollX + x + 'px'; hd.style.top = scrollY + y + 'px';
+      });
+      fitGrid();
+    };
+    const SNAP = 7;
+    items.forEach(it => {
+      const { el, sel, k, label } = it;
       const hd = document.createElement('div');
-      hd.className = 'za-move'; hd.textContent = '✥ ' + label;
-      hd.title = 'Sürükleyerek taşı · çift tıkla: ilk yerine dön';
+      hd.className = 'za-move' + (sel === '.ring' || sel === '.glow' ? ' c' : '');
+      hd.textContent = '✥ ' + label;
+      hd.title = 'Sürükle: taşı · Shift: tek yönde · Alt: hizalamadan serbest · çift tıkla: ilk yerine dön';
       document.body.appendChild(hd);
-      handles.push([hd, el, sel]);
-      let sx, sy, ox, oy;
+      handles.push({ hd, el, sel });
+      hd.addEventListener('mouseenter', () => el.classList.add('za-moving'));
+      hd.addEventListener('mouseleave', () => { if (!hd.classList.contains('on')) el.classList.remove('za-moving'); });
+      let s;
       hd.addEventListener('pointerdown', e => {
         e.preventDefault(); hd.setPointerCapture(e.pointerId); hd.classList.add('on'); el.classList.add('za-moving');
-        sx = e.clientX; sy = e.clientY; ox = +(kx && g[kx]) || 0; oy = +g[ky] || 0;
+        const f = frameR(), C = f.left + f.width / 2;
+        const xs = [C], ys = [];
+        if (pref.izgara) { const w = (f.width - 80 - 220) / 12; for (let i = 0; i <= 12; i++) { const a = f.left + 40 + i * (w + 20); xs.push(a, a - 20); } }
+        items.forEach(o => {
+          if (o === it) return;
+          const r = rect(o.el, o.sel), cx = (r.left + r.right) / 2;
+          xs.push(r.left, cx, r.right, 2 * C - r.left, 2 * C - r.right);
+          ys.push(r.top, (r.top + r.bottom) / 2, r.bottom);
+        });
+        const mate = ES[k] && items.find(o => o.k === ES[k]);
+        s = { x0: e.clientX, y0: e.clientY, o: off(k), r: rect(el, sel), xs, ys, C, mate, mo: mate && off(mate.k), mr: mate && rect(mate.el, mate.sel) };
       });
       hd.addEventListener('pointermove', e => {
-        if (!hd.classList.contains('on')) return;
-        if (kx) g[kx] = Math.round(ox + e.clientX - sx);
-        g[ky] = Math.round(oy + e.clientY - sy);
-        window.__zaDesign && window.__zaDesign(g); place();
+        if (!s || !hd.classList.contains('on')) return;
+        let dx = e.clientX - s.x0, dy = e.clientY - s.y0;
+        if (e.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
+        let lx = null, ly = null;
+        if (!e.altKey) {
+          const r = s.r, px = [r.left, (r.left + r.right) / 2, r.right], py = [r.top, (r.top + r.bottom) / 2, r.bottom];
+          let bx = SNAP + 1, by = SNAP + 1;
+          if (!(e.shiftKey && dx === 0)) px.forEach(p => s.xs.forEach(t => { const d = t - (p + dx); if (Math.abs(d) < Math.abs(bx)) { bx = d; lx = t; } }));
+          if (!(e.shiftKey && dy === 0)) py.forEach(p => s.ys.forEach(t => { const d = t - (p + dy); if (Math.abs(d) < Math.abs(by)) { by = d; ly = t; } }));
+          if (Math.abs(bx) <= SNAP) dx += bx; else lx = null;
+          if (Math.abs(by) <= SNAP) dy += by; else ly = null;
+        }
+        setOff(k, { x: s.o.x + dx, y: s.o.y + dy });
+        let mx = null;
+        if (pref.simetri && s.mate) {
+          // eş parça: sayfa ortasına göre aynadaki yerine, üst kenarı aynı hizaya
+          const nl = s.r.left + dx, nr = s.r.right + dx, nt = s.r.top + dy;
+          const tl = 2 * s.C - nr;
+          setOff(s.mate.k, { x: s.mo.x + (tl - s.mr.left), y: s.mo.y + (nt - s.mr.top) });
+          mx = 2 * s.C - (nl + nr) / 2;
+        }
+        gx.style.display = lx == null ? 'none' : 'block'; if (lx != null) gx.style.left = lx + 'px';
+        gy.style.display = ly == null ? 'none' : 'block'; if (ly != null) gy.style.top = ly + 'px';
+        gx2.style.display = mx == null ? 'none' : 'block'; if (mx != null) gx2.style.left = s.C + 'px';
+        const p = g.yer[k];
+        pos.style.display = 'block'; pos.style.left = e.clientX + 14 + 'px'; pos.style.top = e.clientY + 14 + 'px';
+        pos.textContent = (lx != null && Math.abs(lx - s.C) < 1 ? 'Ortada · ' : '') + `${p.x}, ${p.y}`;
+        place();
       });
       const end = () => {
-        if (!hd.classList.contains('on')) return;
+        if (!s || !hd.classList.contains('on')) return;
         hd.classList.remove('on'); el.classList.remove('za-moving');
-        if (kx) P.__zaSet('gorunum.' + kx, g[kx]);
-        P.__zaSet('gorunum.' + ky, g[ky]);
+        [gx, gy, gx2, pos].forEach(n => { n.style.display = 'none'; });
+        save(k);
+        if (pref.simetri && s.mate) save(s.mate.k);
+        s = null;
       };
       hd.addEventListener('pointerup', end);
       hd.addEventListener('pointercancel', end);
-      hd.addEventListener('dblclick', () => {
-        if (kx) { g[kx] = 0; P.__zaSet('gorunum.' + kx, 0); }
-        g[ky] = 0; P.__zaSet('gorunum.' + ky, 0);
-        window.__zaDesign && window.__zaDesign(g); place();
-      });
+      hd.addEventListener('dblclick', () => { setOff(k, { x: 0, y: 0 }); save(k); place(); });
     });
     place();
     addEventListener('resize', place);
+    addEventListener('scroll', place, { passive: true });
     addEventListener('load', place);
     setTimeout(place, 600);
   }

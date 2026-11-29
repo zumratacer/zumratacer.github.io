@@ -10,6 +10,7 @@
   --card:var(--surface); --shadow:0 18px 40px -18px rgba(20,20,20,calc(.22*var(--gk,1)));
   --serif:"Instrument Serif",Georgia,serif; --sans:Inter,Arial,sans-serif;
   --r:22px;
+  --fw:calc(min(100vw, var(--w,1280px)) - 80px); /* sayfanın iç genişliği (app.js kesin değerini yazar) */
   color-scheme:light;
 }
 :root[data-tema="koyu"]{

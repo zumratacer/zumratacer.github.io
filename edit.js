@@ -333,9 +333,19 @@
       g.sayfaYer = g.sayfaYer || {};
       return (g.sayfaYer[PK] = g.sayfaYer[PK] || {});
     };
-    const off = k => ({ x: parseFloat(rootCS().getPropertyValue(`${VP(k)}${k}-x`)) || 0, y: parseFloat(rootCS().getPropertyValue(`${VP(k)}${k}-y`)) || 0 });
+    // o anki kaydırma, elemanın hesaplanmış "translate" değerinden piksel olarak okunur
+    const off = k => {
+      const it = items.find(i => i.k === k);
+      const t = it ? getComputedStyle(it.el).translate : 'none';
+      if (!t || t === 'none') return { x: 0, y: 0 };
+      const [a, b] = t.split(' ');
+      return { x: parseFloat(a) || 0, y: parseFloat(b) || 0 };
+    };
+    const fw = () => parseFloat(rootCS().getPropertyValue('--fw')) || 1520;
     const setOff = (k, p) => {
-      store(k)[k] = { x: Math.round(p.x), y: Math.round(p.y) };
+      // w: kaydedildiği andaki iç genişlik; başka ekranlarda x bununla orantılanır
+      const it = items.find(i => i.k === k);
+      store(k)[k] = { x: Math.round(p.x), y: Math.round(p.y), w: Math.round(fw()), e: it ? Math.round(rect(it.el, it.sel).width) : 0 };
       const e = HOME && ESKI[k]; if (e) { if (e[0]) g[e[0]] = 0; g[e[1]] = 0; } // eski alanlar artık kullanılmaz
       window.__zaDesign && window.__zaDesign(g);
     };
@@ -385,7 +395,7 @@
       });
       fitGrid();
     };
-    const SNAP = 7;
+    const SNAP = 10;
     items.forEach(it => {
       const { el, sel, k, label } = it;
       const hd = document.createElement('div');
@@ -400,7 +410,7 @@
       hd.addEventListener('pointerdown', e => {
         e.preventDefault(); hd.setPointerCapture(e.pointerId); hd.classList.add('on'); el.classList.add('za-moving');
         const f = frameR(), C = f.left + f.width / 2;
-        const xs = [C], ys = [];
+        const xs = [C, f.left + 40, f.right - 40], ys = []; // orta çizgi ve sayfanın iç kenarları
         if (pref.izgara) { const w = (f.width - 80 - 220) / 12; for (let i = 0; i <= 12; i++) { const a = f.left + 40 + i * (w + 20); xs.push(a, a - 20); } }
         items.forEach(o => {
           if (o === it) return;

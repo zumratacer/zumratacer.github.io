@@ -391,6 +391,10 @@
   const IC_YERLER = ['geri', 'ust', 'baslik', 'aciklama', 'bilgi', 'filtre'];
   // her iç sayfanın ve her projenin konumları ayrı saklanır
   const SAYFA_KODU = page === 'proje' ? 'proje-' + (new URLSearchParams(location.search).get('p') || '') : page;
+  // sayfanın iç genişliği (kaydırma çubuğu hariç, kenar boşlukları düşülmüş)
+  let fwMax = 1280;
+  const fitFw = max => { if (max) fwMax = max; root.style.setProperty('--fw', Math.min(document.documentElement.clientWidth, fwMax) - 80 + 'px'); };
+  addEventListener('resize', () => fitFw());
   function applyDesign(v) {
     const s = root.style;
     if (v.vurgu) s.setProperty('--accent', v.vurgu);
@@ -402,16 +406,27 @@
     // Ana sayfa parçalarının konumu: gorunum.yer.<parça> = {x, y}; eski tek tek alanlar yedek olarak okunur
     const yer = v.yer || {};
     const eski = { isim: [0, v.isimKonum], kartlar: [0, v.kartKonum], pembe: [0, v.pembeKonum], sol: [v.solKartX, v.solKartY], sag: [v.sagKartX, v.sagKartY] };
+    // Yatay kaydırma sayfa genişliğine orantılıdır: x, kaydedildiği andaki iç genişliğe (w) bölünüp
+    // o anki iç genişlikle (--fw) çarpılır. Böylece her ekranda aynı oranda yerleşir. w yoksa 1520 sayılır.
+    fitFw(num(v.sayfaGenisligi, 1280));
+    // Orantı, parçanın sayfa içinde kayabileceği boş alana göredir (iç genişlik − parçanın eni):
+    // sağ kenara dayanan bir kart her ekranda sağ kenara dayalı kalır.
+    const EN = { sol: 210, sag: 210, rozet: 110 }; // eski kayıtlarda parçanın eni bilinmiyorsa
+    const yatay = (x, w, e, k) => {
+      x = num(x, 0); if (!x) return '0px';
+      const en = num(e, EN[k] || 0), bos = Math.max(num(w, 1520) - en, 1);
+      return `calc((var(--fw) - ${en}px) * ${(x / bos).toFixed(5)})`;
+    };
     YERLER.forEach(k => {
       const p = yer[k] || {}, e = eski[k] || [];
-      s.setProperty(`--${k}-x`, num(p.x, num(e[0], 0)) + 'px');
+      s.setProperty(`--${k}-x`, yatay(num(p.x, num(e[0], 0)), p.w, p.e, k));
       s.setProperty(`--${k}-y`, num(p.y, num(e[1], 0)) + 'px');
     });
-    // İç sayfa başlık parçaları: gorunum.sayfaYer.<sayfa>.<parça> = {x, y}
+    // İç sayfa başlık parçaları: gorunum.sayfaYer.<sayfa>.<parça> = {x, y, w}
     const sy = ((v.sayfaYer || {})[SAYFA_KODU]) || {};
     IC_YERLER.forEach(k => {
       const p = sy[k] || {};
-      s.setProperty(`--s-${k}-x`, num(p.x, 0) + 'px');
+      s.setProperty(`--s-${k}-x`, yatay(p.x, p.w, p.e, k));
       s.setProperty(`--s-${k}-y`, num(p.y, 0) + 'px');
     });
     const f = v.yaziTipi && FONTS[v.yaziTipi];
@@ -441,6 +456,7 @@
     if (!storedTheme() && (v.tema === 'acik' || v.tema === 'koyu')) applyTheme(v.tema);
     ({ anasayfa: renderHome, projeler: renderProjects, proje: renderProject, hakkimda: renderAbout, iletisim: renderContact }[page] || renderHome)();
     behaviours();
+    fitFw(); // içerik gelince kaydırma çubuğu çıkmış olabilir
     document.body.classList.add('ready');
     if (EDIT) {
       window.__ZA = { D, page, parent: parentWin, sayfaKodu: page === 'anasayfa' ? '' : SAYFA_KODU };

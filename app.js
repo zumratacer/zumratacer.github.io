@@ -387,7 +387,7 @@
   // ---------- Tasarım ayarları (panelden) ----------
   const FONTS = { 'Instrument Serif': 'Instrument+Serif', 'Playfair Display': 'Playfair+Display', 'Fraunces': 'Fraunces', 'Cormorant Garamond': 'Cormorant+Garamond', 'DM Serif Display': 'DM+Serif+Display' };
   const num = (x, d) => (x === '' || x == null || isNaN(+x) ? d : +x);
-  const YERLER = ['baslik', 'aciklama', 'butonlar', 'rozet', 'isim', 'kartlar', 'pembe', 'sol', 'sag', 'altSol', 'altSag'];
+  const YERLER = ['baslik', 'aciklama', 'butonlar', 'rozet', 'isim', 'kartlar', 'pembe', 'sol', 'sag', 'altSol', 'altSag', 'navMarka', 'navMenu', 'navButon'];
   const IC_YERLER = ['geri', 'ust', 'baslik', 'aciklama', 'bilgi', 'filtre'];
   // her iç sayfanın ve her projenin konumları ayrı saklanır
   const SAYFA_KODU = page === 'proje' ? 'proje-' + (new URLSearchParams(location.search).get('p') || '') : page;

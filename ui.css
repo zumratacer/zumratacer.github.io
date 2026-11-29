@@ -380,6 +380,9 @@ body[data-stil="sade"] .reveal .g>figure{transform:none;transition-duration:1.1s
 @media (min-width:1001px){
   .page-head h1,.page-head .kicker,.page-head .meta{width:max-content;max-width:100%;margin-left:auto;margin-right:auto}
   body[data-stil="dergi"] .page-head h1,body[data-stil="dergi"] .page-head .kicker,body[data-stil="dergi"] .page-head .meta{margin-left:0}
+  .nav .brand{translate:var(--navMarka-x,0px) var(--navMarka-y,0px)}
+  .nav .pills{translate:var(--navMenu-x,0px) var(--navMenu-y,0px)}
+  .nav .nav-r{translate:var(--navButon-x,0px) var(--navButon-y,0px)}
   .page-head .back{translate:var(--s-geri-x,0px) var(--s-geri-y,0px)}
   .page-head .kicker{translate:var(--s-ust-x,0px) var(--s-ust-y,0px)}
   .page-head h1{translate:var(--s-baslik-x,0px) var(--s-baslik-y,0px)}

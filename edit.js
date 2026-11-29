@@ -42,6 +42,7 @@
   .bos{display:grid;place-items:center;height:100%;min-height:160px;color:var(--muted);font-size:13px}
   .za-tip{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;background:#101820;color:#fff;font:500 13px Inter,sans-serif;padding:10px 16px;border-radius:99px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);opacity:0;transition:opacity .25s;pointer-events:none}
   .za-tip.on{opacity:1}
+  body[data-stil] .page-head *{animation:none!important}
   `;
   document.head.appendChild(css);
 
@@ -288,6 +289,8 @@
     ['.foot-l', 'Sol alt yazı', 'altSol'],
     ['.foot-r', 'Sağ alt yazı', 'altSag']
   ];
+  // Üst menü: her sayfada aynı yerde durur
+  const MOVE_NAV = [['.nav .brand', 'Sol üstteki isim', 'navMarka'], ['.nav .pills', 'Menü', 'navMenu'], ['.nav .nav-r', 'Sağ üst butonlar', 'navButon']];
   // İç sayfalar: sayfa başlığının parçaları (her sayfa / her proje kendi yerini saklar)
   const MOVE_IC = [
     ['.page-head .back', 'Geri bağlantısı', 'geri'],
@@ -322,21 +325,23 @@
     document.head.appendChild(mcss);
     const g = Z.D.gorunum || (Z.D.gorunum = {});
     const rootCS = () => getComputedStyle(document.documentElement);
-    const VP = HOME ? '--' : '--s-'; // CSS değişkeni öneki
-    const store = () => {
-      if (HOME) return (g.yer = g.yer || {});
+    // Üst menü parçaları (nav…) her sayfada ortaktır ve ana sayfanın kaydında durur
+    const GLOB = k => HOME || k.startsWith('nav');
+    const VP = k => (GLOB(k) ? '--' : '--s-'); // CSS değişkeni öneki
+    const store = k => {
+      if (GLOB(k)) return (g.yer = g.yer || {});
       g.sayfaYer = g.sayfaYer || {};
       return (g.sayfaYer[PK] = g.sayfaYer[PK] || {});
     };
-    const off = k => ({ x: parseFloat(rootCS().getPropertyValue(`${VP}${k}-x`)) || 0, y: parseFloat(rootCS().getPropertyValue(`${VP}${k}-y`)) || 0 });
+    const off = k => ({ x: parseFloat(rootCS().getPropertyValue(`${VP(k)}${k}-x`)) || 0, y: parseFloat(rootCS().getPropertyValue(`${VP(k)}${k}-y`)) || 0 });
     const setOff = (k, p) => {
-      store()[k] = { x: Math.round(p.x), y: Math.round(p.y) };
+      store(k)[k] = { x: Math.round(p.x), y: Math.round(p.y) };
       const e = HOME && ESKI[k]; if (e) { if (e[0]) g[e[0]] = 0; g[e[1]] = 0; } // eski alanlar artık kullanılmaz
       window.__zaDesign && window.__zaDesign(g);
     };
     const save = k => {
       const e = HOME && ESKI[k]; if (e) { if (e[0]) P.__zaSet('gorunum.' + e[0], 0); P.__zaSet('gorunum.' + e[1], 0); }
-      P.__zaSet(HOME ? 'gorunum.yer.' + k : `gorunum.sayfaYer.${PK}.${k}`, { ...store()[k] });
+      P.__zaSet(GLOB(k) ? 'gorunum.yer.' + k : `gorunum.sayfaYer.${PK}.${k}`, { ...store(k)[k] });
     };
     // halka 0×0 bir merkezdir; kartların kapladığı alan hesaplanır
     const rect = (el, sel) => {
@@ -345,7 +350,7 @@
       const w = (+g.yorungeGenislik || 470) + 105, h = (+g.yorungeYukseklik || 135) + 32;
       return { left: r.left - w, right: r.left + w, top: r.top - h, bottom: r.top + h, width: 2 * w, height: 2 * h };
     };
-    const items = (HOME ? MOVE : MOVE_IC).map(([sel, label, k]) => ({ sel, label, k, el: $(sel) }))
+    const items = [...MOVE_NAV, ...(HOME ? MOVE : MOVE_IC)].map(([sel, label, k]) => ({ sel, label, k, el: $(sel) }))
       .filter(it => it.el && !it.el.classList.contains('hide') && it.el.offsetParent !== null);
 
     // Araç çubuğu: ızgara, simetri, sıfırlama

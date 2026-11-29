@@ -378,6 +378,14 @@ body[data-stil="sade"] .reveal .g>figure{transform:none;transition-duration:1.1s
 }
 /* Ana sayfa: panelde sürüklenen her parçanın kaydırma payı (yalnız geniş ekranda) */
 @media (min-width:1001px){
+  .page-head h1,.page-head .kicker,.page-head .meta{width:max-content;max-width:100%;margin-left:auto;margin-right:auto}
+  body[data-stil="dergi"] .page-head h1,body[data-stil="dergi"] .page-head .kicker,body[data-stil="dergi"] .page-head .meta{margin-left:0}
+  .page-head .back{translate:var(--s-geri-x,0px) var(--s-geri-y,0px)}
+  .page-head .kicker{translate:var(--s-ust-x,0px) var(--s-ust-y,0px)}
+  .page-head h1{translate:var(--s-baslik-x,0px) var(--s-baslik-y,0px)}
+  .page-head .lead{translate:var(--s-aciklama-x,0px) var(--s-aciklama-y,0px)}
+  .page-head .meta{translate:var(--s-bilgi-x,0px) var(--s-bilgi-y,0px)}
+  .filters{translate:var(--s-filtre-x,0px) var(--s-filtre-y,0px)}
   .head h1,.head .btns{width:max-content;max-width:100%;margin-left:auto;margin-right:auto}
   .head h1{translate:var(--baslik-x,0px) var(--baslik-y,0px)}
   .head .lead{translate:var(--aciklama-x,0px) var(--aciklama-y,0px)}

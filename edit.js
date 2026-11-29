@@ -179,14 +179,72 @@
     if (!e.target.closest('#za-float')) hideFloat();
   });
 
+  // ---------- Bölüm düzeni seçici: her düzenin küçük çizimi ve ne işe yaradığı ----------
+  const R = (x, y, w, h, f = 'currentColor', o = '.28', rx = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" fill-opacity="${o}"/>`;
+  const PAPER = R(0, 0, 120, 80, '#f5ede0', '1', 4);
+  const PLAY = (x, y) => `<path d="M${x - 3} ${y - 4}l7 4-7 4z" fill="#fff"/>`;
+  const SKETCH = {
+    gonderi: [0, 1, 2].map(i => R(8 + i * 36, 6, 32, 32) + R(8 + i * 36, 42, 32, 32)).join(''),
+    kare: R(8, 6, 68, 68) + R(80, 6, 32, 32) + R(80, 42, 32, 32),
+    logo: R(8, 10, 38, 60, '#fff', '1') + `<rect x="8" y="10" width="38" height="60" rx="2" fill="none" stroke="currentColor" stroke-opacity=".3"/><circle cx="27" cy="36" r="8" fill="currentColor" fill-opacity=".55"/>` + R(28 - 12, 50, 24, 3, 'currentColor', '.45') + R(50, 10, 62, 60),
+    'logo-varyasyon': R(8, 6, 54, 68) + R(66, 6, 22, 32, '#101820', '.85') + R(92, 6, 20, 32) + R(66, 42, 46, 32),
+    video: [0, 1, 2].map(i => R(14 + i * 32, 8, 28, 50, '#101820', '.8') + PLAY(28 + i * 32, 33)).join('') + R(14, 62, 92, 12, '#101820', '.35'),
+    kitap: PAPER + R(10, 8, 48, 34, '#c9b494', '.8') + R(62, 8, 48, 34, '#c9b494', '.8') + R(10, 46, 48, 26, '#c9b494', '.8') + R(62, 46, 48, 26, '#c9b494', '.8'),
+    sahne: PAPER + R(18, 6, 84, 56, '#c9b494', '.9') + R(36, 67, 48, 3, '#5b4a3a', '.6') ,
+    hikaye: PAPER + R(8, 14, 44, 34, '#c9b494', '.9') + R(56, 14, 44, 34, '#c9b494', '.9') + R(104, 14, 16, 34, '#c9b494', '.5') + R(8, 52, 30, 3, '#5b4a3a', '.6') + R(56, 52, 30, 3, '#5b4a3a', '.6') + `<circle cx="92" cy="66" r="5" fill="none" stroke="#5b4a3a" stroke-opacity=".6"/><circle cx="106" cy="66" r="5" fill="none" stroke="#5b4a3a" stroke-opacity=".6"/>`,
+    foto: R(6, 6, 52, 32) + R(62, 6, 24, 32) + R(90, 6, 24, 32) + R(6, 42, 24, 32) + R(34, 42, 24, 32) + R(62, 42, 52, 32),
+    web: R(6, 8, 80, 64, '#fff', '1') + `<rect x="6" y="8" width="80" height="64" rx="3" fill="none" stroke="currentColor" stroke-opacity=".3"/>` + R(6, 8, 80, 8, 'currentColor', '.15') + R(12, 22, 68, 18) + R(12, 44, 32, 22) + R(48, 44, 32, 22) + R(92, 14, 22, 52, '#fff', '1', 5) + `<rect x="92" y="14" width="22" height="52" rx="5" fill="none" stroke="currentColor" stroke-opacity=".45"/>` + R(95, 22, 16, 14) + R(95, 40, 16, 20)
+  };
+  const ACIK = {
+    gonderi: 'Instagram gönderileri için: 3 sütun, dikey kareler.',
+    kare: 'Bir büyük görsel, yanında küçükler. Kurumsal kimlik için iyi.',
+    logo: 'Solda beyaz kutuda logo, yanında geniş bir görsel.',
+    'logo-varyasyon': 'Logonun farklı hâlleri: büyük ana logo, koyu zemin, ikon.',
+    video: 'Dikey reels videoları yan yana. Biri tam genişlik olabilir.',
+    kitap: 'Kâğıt zeminde görsel ızgarası. Sütun sayısını sen seçersin.',
+    sahne: 'Kâğıt zeminde tek büyük görsel, altında açıklaması.',
+    hikaye: 'Yana kaydırılan görsel şeridi, oklarla gezilir.',
+    foto: 'Fotoğraflar için 4 sütunlu ızgara, bazıları geniş.',
+    web: 'Tarayıcı penceresinde kaydırılan site + telefon görünümü.'
+  };
+  const lcss = document.createElement('style');
+  lcss.textContent = `.za-pick{position:fixed;inset:0;z-index:200;background:rgba(16,24,32,.45);display:grid;place-items:center;padding:20px}
+  .za-pick .in{background:#fff;color:#101820;border-radius:18px;padding:22px;width:min(860px,100%);max-height:90vh;overflow:auto;font:400 13px Inter,Arial,sans-serif;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+  .za-pick h3{font:600 17px Inter,Arial,sans-serif;margin:0 0 4px}
+  .za-pick .sub{color:#6b6f73;margin:0 0 16px}
+  .za-pick .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  .za-pick button.c{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid #e4e2df;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;color:#101820;transition:border-color .15s,transform .15s}
+  .za-pick button.c:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .za-pick button.c.on{border-color:#101820;box-shadow:0 0 0 2px #101820 inset}
+  .za-pick svg{width:100%;height:auto;background:#f3f2f1;border-radius:8px}
+  .za-pick b{font-weight:600;font-size:13.5px}
+  .za-pick small{color:#6b6f73;font-size:12px;line-height:1.35}
+  .za-pick .x{all:unset;float:right;cursor:pointer;font-size:13px;padding:4px 10px;border-radius:99px;background:#f0eeec}`;
+  document.head.appendChild(lcss);
+  function pickLayout(s, cur) {
+    const ov = document.createElement('div'); ov.className = 'za-pick';
+    const box = document.createElement('div'); box.className = 'in';
+    const close = () => { ov.remove(); removeEventListener('keydown', esc); };
+    const esc = e => { if (e.key === 'Escape') close(); };
+    addEventListener('keydown', esc);
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    const x = btn('Kapat ✕', close, 'x');
+    const h = document.createElement('h3'); h.textContent = 'Bu bölüm nasıl görünsün?';
+    const sub = document.createElement('p'); sub.className = 'sub'; sub.textContent = 'Birine tıkla, bölüm hemen o düzene geçer. Görsellerin silinmez; istediğin zaman geri dönebilirsin.';
+    const grid = document.createElement('div'); grid.className = 'grid';
+    TUR.forEach(([v, l]) => {
+      const c = btn('', () => { close(); if (v !== cur) op('set', s + '.tur', v); }, 'c' + (v === cur ? ' on' : ''));
+      c.innerHTML = `<svg viewBox="0 0 120 80" aria-hidden="true">${SKETCH[v] || ''}</svg><b>${l}${v === cur ? ' · şu anki' : ''}</b><small>${ACIK[v] || ''}</small>`;
+      grid.append(c);
+    });
+    box.append(x, h, sub, grid); ov.append(box); document.body.append(ov);
+  }
+
   // ---------- Bölüm araç çubukları ----------
   $$('[data-s]').forEach(sec => {
     const s = sec.dataset.s, b = get(s);
     const bar = document.createElement('div'); bar.className = 'za-bar';
-    const tur = document.createElement('select');
-    TUR.forEach(([v, l]) => tur.append(new Option(l, v, false, v === b.tur)));
-    tur.title = 'Bölümün düzeni';
-    tur.addEventListener('change', () => op('set', s + '.tur', tur.value));
+    const tur = btn('▦ ' + ((TUR.find(t => t[0] === b.tur) || [, 'Düzen'])[1]) + ' ▾', () => pickLayout(s, b.tur), '', 'Bölümün düzenini değiştir (örnek çizimleriyle)');
     const col = document.createElement('select');
     [['', 'Sütun: otomatik'], ['2', '2 sütun'], ['3', '3 sütun'], ['4', '4 sütun'], ['5', '5 sütun']].forEach(([v, l]) => col.append(new Option(l, v, false, String(b.sutun || '') === v)));
     col.addEventListener('change', () => op('set', s + '.sutun', col.value));
@@ -230,9 +288,20 @@
     ['.foot-l', 'Sol alt yazı', 'altSol'],
     ['.foot-r', 'Sağ alt yazı', 'altSag']
   ];
+  // İç sayfalar: sayfa başlığının parçaları (her sayfa / her proje kendi yerini saklar)
+  const MOVE_IC = [
+    ['.page-head .back', 'Geri bağlantısı', 'geri'],
+    ['.page-head .kicker', 'Üst yazı', 'ust'],
+    ['.page-head h1', 'Başlık', 'baslik'],
+    ['.page-head .lead', 'Açıklama', 'aciklama'],
+    ['.page-head .meta', 'Bilgi kutuları', 'bilgi'],
+    ['.filters', 'Filtreler', 'filtre']
+  ];
   const ES = { sol: 'sag', sag: 'sol', altSol: 'altSag', altSag: 'altSol' }; // simetrik eşler
   const ESKI = { isim: [null, 'isimKonum'], kartlar: [null, 'kartKonum'], pembe: [null, 'pembeKonum'], sol: ['solKartX', 'solKartY'], sag: ['sagKartX', 'sagKartY'] };
-  if ($('.core') && matchMedia('(min-width:1001px)').matches) {
+  const HOME = !!$('.core');
+  const PK = Z.sayfaKodu || ''; // iç sayfanın kayıt adı (app.js verir)
+  if ((HOME || ($('.page-head') && PK)) && matchMedia('(min-width:1001px)').matches) {
     const mcss = document.createElement('style');
     mcss.textContent = `.za-move{position:absolute;z-index:80;transform:translate(-6px,-120%);font:600 11px Inter,Arial,sans-serif;color:#fff;background:#101820;border:1.5px solid #fff;border-radius:99px;padding:4px 9px 4px 7px;cursor:grab;white-space:nowrap;box-shadow:0 6px 18px -6px rgba(0,0,0,.45);user-select:none;touch-action:none;opacity:.8}
     .za-move.c{transform:translate(-50%,-50%)}
@@ -253,16 +322,21 @@
     document.head.appendChild(mcss);
     const g = Z.D.gorunum || (Z.D.gorunum = {});
     const rootCS = () => getComputedStyle(document.documentElement);
-    const off = k => ({ x: parseFloat(rootCS().getPropertyValue(`--${k}-x`)) || 0, y: parseFloat(rootCS().getPropertyValue(`--${k}-y`)) || 0 });
+    const VP = HOME ? '--' : '--s-'; // CSS değişkeni öneki
+    const store = () => {
+      if (HOME) return (g.yer = g.yer || {});
+      g.sayfaYer = g.sayfaYer || {};
+      return (g.sayfaYer[PK] = g.sayfaYer[PK] || {});
+    };
+    const off = k => ({ x: parseFloat(rootCS().getPropertyValue(`${VP}${k}-x`)) || 0, y: parseFloat(rootCS().getPropertyValue(`${VP}${k}-y`)) || 0 });
     const setOff = (k, p) => {
-      g.yer = g.yer || {};
-      g.yer[k] = { x: Math.round(p.x), y: Math.round(p.y) };
-      const e = ESKI[k]; if (e) { if (e[0]) g[e[0]] = 0; g[e[1]] = 0; } // eski alanlar artık kullanılmaz
+      store()[k] = { x: Math.round(p.x), y: Math.round(p.y) };
+      const e = HOME && ESKI[k]; if (e) { if (e[0]) g[e[0]] = 0; g[e[1]] = 0; } // eski alanlar artık kullanılmaz
       window.__zaDesign && window.__zaDesign(g);
     };
     const save = k => {
-      const e = ESKI[k]; if (e) { if (e[0]) P.__zaSet('gorunum.' + e[0], 0); P.__zaSet('gorunum.' + e[1], 0); }
-      P.__zaSet('gorunum.yer.' + k, { ...g.yer[k] });
+      const e = HOME && ESKI[k]; if (e) { if (e[0]) P.__zaSet('gorunum.' + e[0], 0); P.__zaSet('gorunum.' + e[1], 0); }
+      P.__zaSet(HOME ? 'gorunum.yer.' + k : `gorunum.sayfaYer.${PK}.${k}`, { ...store()[k] });
     };
     // halka 0×0 bir merkezdir; kartların kapladığı alan hesaplanır
     const rect = (el, sel) => {
@@ -271,7 +345,7 @@
       const w = (+g.yorungeGenislik || 470) + 105, h = (+g.yorungeYukseklik || 135) + 32;
       return { left: r.left - w, right: r.left + w, top: r.top - h, bottom: r.top + h, width: 2 * w, height: 2 * h };
     };
-    const items = MOVE.map(([sel, label, k]) => ({ sel, label, k, el: $(sel) }))
+    const items = (HOME ? MOVE : MOVE_IC).map(([sel, label, k]) => ({ sel, label, k, el: $(sel) }))
       .filter(it => it.el && !it.el.classList.contains('hide') && it.el.offsetParent !== null);
 
     // Araç çubuğu: ızgara, simetri, sıfırlama
@@ -286,13 +360,13 @@
     const tb = (txt, title, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.title = title; if (on) b.classList.add('on'); b.onclick = () => fn(b); tools.append(b); return b; };
     tb('▦ Izgara', 'Sayfayı 12 sütuna bölen kılavuzu göster; parçalar sütun kenarlarına da yapışır', pref.izgara, b => { pref.izgara = !pref.izgara; b.classList.toggle('on', pref.izgara); grid.classList.toggle('on', pref.izgara); keep(); });
     tb('⇆ Simetrik', 'Sol kartı taşıyınca sağ kart aynada karşılığına gider (alt yazılar için de)', pref.simetri, b => { pref.simetri = !pref.simetri; b.classList.toggle('on', pref.simetri); keep(); });
-    tb('↺ Yerleri sıfırla', 'Ana sayfadaki bütün parçaları ilk yerlerine döndür', false, () => {
-      if (!confirm('Ana sayfadaki bütün parçalar ilk yerine dönsün mü?')) return;
+    tb('↺ Yerleri sıfırla', 'Bu sayfadaki bütün parçaları ilk yerlerine döndür', false, () => {
+      if (!confirm('Bu sayfadaki bütün parçalar ilk yerine dönsün mü?')) return;
       items.forEach(it => { setOff(it.k, { x: 0, y: 0 }); save(it.k); }); place();
     });
     document.body.append(grid, gx, gy, gx2, pos, tools);
 
-    const frameR = () => $('.frame').getBoundingClientRect();
+    const frameR = () => $(HOME ? '.frame' : '.wrap').getBoundingClientRect();
     const fitGrid = () => { const f = frameR(); Object.assign(grid.style, { left: f.left + 40 + 'px', width: f.width - 80 + 'px', top: 0, bottom: 0 }); };
 
     const handles = [];

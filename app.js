@@ -40,6 +40,7 @@
   const sun = '<svg class="gunes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>';
   const moon = '<svg class="ay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
 
+  const menuAd = (k, t) => ((D.menu || {})[k] || t);
   function navHTML() {
     const g = D.genel;
     const cur = page === 'proje' ? 'projeler' : page;
@@ -47,14 +48,14 @@
     return `<a class="skip" href="#icerik">İçeriğe geç</a>
     <header class="nav">
       <a class="brand" href="index.html">${esc(g.ad)} ${esc(g.soyad)}<sup>®</sup></a>
-      <nav class="pills" aria-label="Ana menü">${NAV.map(([h, t, k]) => `<a href="${h}"${k === cur ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+      <nav class="pills" aria-label="Ana menü">${NAV.map(([h, t, k]) => `<a href="${h}"${k === cur ? ' class="on" aria-current="page"' : ''}><span${K('menu.' + k)}>${esc(menuAd(k, t))}</span></a>`).join('')}</nav>
       <div class="nav-r"><button class="tema-btn" type="button" aria-label="Açık / koyu tema">${sun}${moon}</button>${cta}</div>
     </header>`;
   }
 
   function footHTML() {
     const g = D.genel;
-    const links = NAV.filter(n => n[2] !== page).map(([h, t]) => `<a href="${h}">${t}</a>`);
+    const links = NAV.filter(n => n[2] !== page).map(([h, t, k]) => `<a href="${h}">${esc(menuAd(k, t))}</a>`);
     if (g.instagram) links.push(`<a href="${esc(g.instagram)}" target="_blank" rel="noopener">Instagram ↗</a>`);
     if (g.behance) links.push(`<a href="${esc(g.behance)}" target="_blank" rel="noopener">Behance ↗</a>`);
     return `<footer class="foot">
@@ -387,6 +388,9 @@
   const FONTS = { 'Instrument Serif': 'Instrument+Serif', 'Playfair Display': 'Playfair+Display', 'Fraunces': 'Fraunces', 'Cormorant Garamond': 'Cormorant+Garamond', 'DM Serif Display': 'DM+Serif+Display' };
   const num = (x, d) => (x === '' || x == null || isNaN(+x) ? d : +x);
   const YERLER = ['baslik', 'aciklama', 'butonlar', 'rozet', 'isim', 'kartlar', 'pembe', 'sol', 'sag', 'altSol', 'altSag'];
+  const IC_YERLER = ['geri', 'ust', 'baslik', 'aciklama', 'bilgi', 'filtre'];
+  // her iç sayfanın ve her projenin konumları ayrı saklanır
+  const SAYFA_KODU = page === 'proje' ? 'proje-' + (new URLSearchParams(location.search).get('p') || '') : page;
   function applyDesign(v) {
     const s = root.style;
     if (v.vurgu) s.setProperty('--accent', v.vurgu);
@@ -402,6 +406,13 @@
       const p = yer[k] || {}, e = eski[k] || [];
       s.setProperty(`--${k}-x`, num(p.x, num(e[0], 0)) + 'px');
       s.setProperty(`--${k}-y`, num(p.y, num(e[1], 0)) + 'px');
+    });
+    // İç sayfa başlık parçaları: gorunum.sayfaYer.<sayfa>.<parça> = {x, y}
+    const sy = ((v.sayfaYer || {})[SAYFA_KODU]) || {};
+    IC_YERLER.forEach(k => {
+      const p = sy[k] || {};
+      s.setProperty(`--s-${k}-x`, num(p.x, 0) + 'px');
+      s.setProperty(`--s-${k}-y`, num(p.y, 0) + 'px');
     });
     const f = v.yaziTipi && FONTS[v.yaziTipi];
     if (f && v.yaziTipi !== 'Instrument Serif') {
@@ -432,7 +443,7 @@
     behaviours();
     document.body.classList.add('ready');
     if (EDIT) {
-      window.__ZA = { D, page, parent: parentWin };
+      window.__ZA = { D, page, parent: parentWin, sayfaKodu: page === 'anasayfa' ? '' : SAYFA_KODU };
       const s = document.createElement('script');
       s.src = 'edit.js?v=' + Date.now();
       document.body.appendChild(s);

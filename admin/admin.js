@@ -91,7 +91,12 @@
       { k: 'genel.ctaMetin', l: 'Sağ üstteki buton yazısı', t: 'text' },
       { group: 'Üst menü yazıları', fields: [
         { row: [{ k: 'menu.anasayfa', l: '1. düğme', t: 'text' }, { k: 'menu.projeler', l: '2. düğme', t: 'text' }] },
-        { row: [{ k: 'menu.hakkimda', l: '3. düğme', t: 'text' }, { k: 'menu.iletisim', l: '4. düğme', t: 'text' }] }
+        { row: [{ k: 'menu.hakkimda', l: '3. düğme', t: 'text' }, { k: 'menu.iletisim', l: '4. düğme', t: 'text' }] },
+        { row: [{ k: 'menu.gizle.projeler', l: '2. düğmeyi gizle', t: 'bool' }, { k: 'menu.gizle.hakkimda', l: '3. düğmeyi gizle', t: 'bool' }] },
+        { row: [{ k: 'menu.gizle.iletisim', l: '4. düğmeyi gizle', t: 'bool' }, { k: 'menu.gizle.anasayfa', l: '1. düğmeyi gizle', t: 'bool' }] },
+        { k: 'menu.ekstra', l: 'Eklenen menü düğmeleri (sona eklenir)', t: 'list', title: m => m.ad || 'Yeni düğme', sub: m => m.link || 'bağlantı yok',
+          yeni: () => ({ ad: 'Yeni düğme', link: '' }),
+          fields: [{ row: [{ k: 'ad', l: 'Düğme yazısı', t: 'text' }, { k: 'link', l: 'Bağlantı', t: 'text', hint: 'Örnek: proje.html?p=ozupak · https://behance.net/… (dış bağlantı yeni sekmede açılır)' }] }] }
       ] },
       { row: [{ k: 'genel.instagram', l: 'Instagram adresi', t: 'text' }, { k: 'genel.instagramAd', l: 'Instagram kullanıcı adı', t: 'text' }] },
       { row: [{ k: 'genel.behance', l: 'Behance adresi', t: 'text' }, { k: 'genel.behanceAd', l: 'Behance görünen ad', t: 'text' }] },

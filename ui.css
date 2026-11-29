@@ -93,8 +93,8 @@ h1 i{display:block}
 .side{position:absolute;z-index:4;padding:18px;width:210px;background:var(--surface);border-radius:calc(var(--r)*.82);box-shadow:var(--shadow)}
 .side h3{font-size:16px;font-weight:600;line-height:1.25;margin-bottom:6px}
 .side p{font-size:12.5px;color:var(--olive);line-height:1.4}
-.side.left{left:40px;top:250px}
-.side.right{right:40px;top:300px}
+.side.left{left:40px;top:250px;transform:translate(var(--sl-x,0px),var(--sl-y,0px))}
+.side.right{right:40px;top:300px;transform:translate(var(--sr-x,0px),var(--sr-y,0px))}
 .side .tags{margin-bottom:16px}
 .wave{display:flex;gap:2px;align-items:center;height:22px;margin-bottom:22px}
 .wave i{width:2px;background:var(--ink);border-radius:2px}
@@ -180,6 +180,25 @@ h1 i{display:block}
 .g video{width:100%;height:100%;object-fit:cover;display:block}
 .g-foto{grid-template-columns:repeat(4,1fr);grid-auto-rows:260px}
 .g-foto .wide{grid-column:span 2}
+/* kitap / çizim projeleri: kâğıt zemin */
+.kagit{--paper:#f5ede0;--paper-ink:#5b4a3a;background:var(--paper)}
+.kagit .block-h h2{color:var(--paper-ink)}
+.kagit .num{background:rgba(91,74,58,.12);color:var(--paper-ink)}
+.kagit .g figure{background:transparent}
+.kagit .g img{mix-blend-mode:multiply}
+.kagit .hint{color:#8a7560}
+.kagit figcaption{margin-top:10px;font:italic 400 19px/1.3 var(--serif);color:var(--paper-ink);text-align:center}
+.g-sahne img,.g-hikaye img{height:auto;aspect-ratio:1600/1195;object-fit:contain}
+.g-sahne{grid-template-columns:1fr}
+.g-sahne figure{max-width:980px;margin:0 auto;overflow:visible}
+.g-sahne figcaption{font-size:24px}
+.g-hikaye{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.g-hikaye figure{flex:0 0 min(440px,80%);scroll-snap-align:start;overflow:visible}
+.g-hikaye .sno{display:block;margin-bottom:6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#a0846a}
+.g-hikaye figcaption{text-align:left;font-size:17px}
+.hk-nav{margin-left:auto;display:flex;gap:8px}
+.hk-nav button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(91,74,58,.3);background:transparent;color:var(--paper-ink);font-size:16px;cursor:pointer}
+.hk-nav button:hover{background:rgba(91,74,58,.08)}
 .g-kitap{grid-template-columns:repeat(3,1fr)}
 .g-kitap figure{aspect-ratio:1600/1195;background:transparent}
 .g-kitap .big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
@@ -333,6 +352,9 @@ h1 i{display:block}
   .g-post figure{scroll-snap-align:start}
   .g-foto{grid-template-columns:1fr 1fr;grid-auto-rows:150px}
   .g-kitap{grid-template-columns:1fr 1fr}
+  .g-sahne figcaption{font-size:18px}
+  .g-hikaye figure{flex-basis:85%}
+  .hk-nav{display:none}
   .g-kitap .big{grid-row:auto;aspect-ratio:1600/1195}
   .g-pmlogo{grid-template-columns:1fr 1fr;grid-template-rows:180px 140px 140px}
   .g-pmlogo .wide{grid-column:span 2;grid-row:auto}

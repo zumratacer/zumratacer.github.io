@@ -236,6 +236,16 @@
         ${mob ? `<div class="phone"${M(1)}><img src="${esc(media(mob.src))}" alt="${esc(mob.alt)}" loading="lazy"></div>` : ''}
         </div>${note}</section>`;
     }
+    if (b.tur === 'sahne' || b.tur === 'hikaye') {
+      const hk = b.tur === 'hikaye';
+      const nav = hk && !EDIT ? '<div class="hk-nav"><button type="button" data-d="-1" aria-label="Önceki sahneler">←</button><button type="button" data-d="1" aria-label="Sonraki sahneler">→</button></div>' : '';
+      const figs = items.map((o, i) => {
+        const no = (String(o.src || '').match(/(\d+)\.\w+$/) || [])[1];
+        const lbl = hk ? `<span class="sno">Sahne ${no || String(i + 1).padStart(2, '0')}</span>` : '';
+        return `<figure${M(i)}>${lbl}${mediaEl(o, n === 1)}${o.alt ? `<figcaption>${esc(o.alt)}</figcaption>` : ''}</figure>`;
+      }).join('');
+      return `<section class="block card kagit"${S}>${h.replace('</div>', nav + '</div>')}<div class="g ${hk ? 'g-hikaye' : 'g-sahne'}${EDIT ? '' : ' zoom'}">${figs}</div>${note}</section>`;
+    }
     let cls = LAYOUT[b.tur] || 'g-post';
     if (b.tur === 'video' && items.length === 2 && !items.some(o => o.buyuk)) cls += ' g-reels-2';
     const zoom = b.tur !== 'video' && b.tur !== 'logo-varyasyon' ? ' zoom' : '';
@@ -248,7 +258,7 @@
       return `<figure${c.length ? ` class="${c.join(' ')}"` : ''}${M(i)}>${mediaEl(o, n === 1 && i < 3)}</figure>`;
     }).join('');
     const cols = +b.sutun > 0 ? ` cols" style="--cols:${+b.sutun}` : '';
-    return `<section class="block card"${S}>${h}<div class="g ${cls}${EDIT ? '' : zoom}${cols}">${figs}</div>${note}</section>`;
+    return `<section class="block card${b.tur === 'kitap' ? ' kagit' : ''}"${S}>${h}<div class="g ${cls}${EDIT ? '' : zoom}${cols}">${figs}</div>${note}</section>`;
   }
 
   function renderProject() {
@@ -359,6 +369,14 @@
       lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(idx - 1); if (e.key === 'ArrowRight') show(idx + 1); });
     }
 
+    // sahne şeridi okları
+    document.addEventListener('click', e => {
+      const b = e.target.closest('.hk-nav button');
+      if (!b) return;
+      const g = b.closest('section').querySelector('.g-hikaye');
+      g.scrollBy({ left: +b.dataset.d * g.clientWidth * 0.8, behavior: 'smooth' });
+    });
+
     // önizlemede bağlantılar panelin içinde kalsın
     if (parentWin) $$('a[target="_blank"]').forEach(a => a.removeAttribute('target'));
   }
@@ -377,6 +395,10 @@
     s.setProperty('--stage-y', num(v.kartKonum, 0) + 'px');
     s.setProperty('--name-y', num(v.isimKonum, 0) + 'px');
     s.setProperty('--glow-y', num(v.pembeKonum, 0) + 'px');
+    s.setProperty('--sl-x', num(v.solKartX, 0) + 'px');
+    s.setProperty('--sl-y', num(v.solKartY, 0) + 'px');
+    s.setProperty('--sr-x', num(v.sagKartX, 0) + 'px');
+    s.setProperty('--sr-y', num(v.sagKartY, 0) + 'px');
     const f = v.yaziTipi && FONTS[v.yaziTipi];
     if (f && v.yaziTipi !== 'Instrument Serif') {
       const l = document.createElement('link');

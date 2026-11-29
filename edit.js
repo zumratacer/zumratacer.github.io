@@ -9,7 +9,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const op = (...a) => P.__zaOp(...a);
   const get = path => path.split('.').reduce((o, k) => (o == null ? o : o[k]), Z.D);
-  const TUR = [['gonderi', 'Gönderi ızgarası'], ['kare', 'Kare ızgara'], ['logo', 'Logo + görsel'], ['logo-varyasyon', 'Logo varyasyonları'], ['video', 'Video'], ['kitap', 'Görsel seçkisi'], ['foto', 'Fotoğraf ızgarası'], ['web', 'Web sitesi']];
+  const TUR = [['gonderi', 'Gönderi ızgarası'], ['kare', 'Kare ızgara'], ['logo', 'Logo + görsel'], ['logo-varyasyon', 'Logo varyasyonları'], ['video', 'Video'], ['kitap', 'Görsel seçkisi'], ['sahne', 'Büyük sahne'], ['hikaye', 'Sahne şeridi'], ['foto', 'Fotoğraf ızgarası'], ['web', 'Web sitesi']];
 
   // ---------- Stil ----------
   const css = document.createElement('style');
@@ -215,6 +215,69 @@
   // ---------- Projeler: yeni proje kartı ----------
   const plist = $('.plist');
   if (plist) plist.appendChild(btn('+ Yeni proje ekle', () => op('newProject'), 'za-add big'));
+
+  // ---------- Ana sayfa: isim, kartlar ve pembe ışık sürüklenerek taşınır ----------
+  const MOVE = [
+    ['.core', 'İsim', null, 'isimKonum'],
+    ['.ring', 'Dönen kartlar', null, 'kartKonum'],
+    ['.glow', 'Pembe ışık', null, 'pembeKonum'],
+    ['.side.left', 'Sol kart', 'solKartX', 'solKartY'],
+    ['.side.right', 'Sağ kart', 'sagKartX', 'sagKartY']
+  ];
+  if ($('.core') && getComputedStyle($('.core')).position === 'absolute') {
+    const mcss = document.createElement('style');
+    mcss.textContent = `.za-move{position:absolute;z-index:80;transform:translate(-50%,-50%);font:600 11.5px Inter,Arial,sans-serif;color:#fff;background:#101820;border:2px solid #fff;border-radius:99px;padding:5px 10px 5px 8px;cursor:grab;white-space:nowrap;box-shadow:0 6px 18px -6px rgba(0,0,0,.45);user-select:none;touch-action:none;opacity:.88}
+    .za-move:hover,.za-move.on{opacity:1;background:var(--accent);color:#101820}
+    .za-move.on{cursor:grabbing}
+    .za-moving{outline:2px dashed var(--accent);outline-offset:6px}`;
+    document.head.appendChild(mcss);
+    const g = Z.D.gorunum || (Z.D.gorunum = {});
+    const handles = [];
+    const place = () => handles.forEach(([hd, el, sel]) => {
+      const r = el.getBoundingClientRect();
+      // halka 0×0 bir merkezdir; tutamaç yörüngenin üst kenarına konur
+      const x = sel === '.glow' ? r.left + 40 : sel === '.ring' ? r.left + (+g.yorungeGenislik || 470) * 0.55 : r.left + r.width / 2;
+      const y = sel === '.ring' ? r.top - (+g.yorungeYukseklik || 135) - 30 : sel === '.glow' ? r.top + r.height - 40 : r.top - 4;
+      hd.style.left = scrollX + x + 'px'; hd.style.top = scrollY + y + 'px';
+    });
+    MOVE.forEach(([sel, label, kx, ky]) => {
+      const el = $(sel);
+      if (!el || el.classList.contains('hide') || el.offsetParent === null) return;
+      const hd = document.createElement('div');
+      hd.className = 'za-move'; hd.textContent = '✥ ' + label;
+      hd.title = 'Sürükleyerek taşı · çift tıkla: ilk yerine dön';
+      document.body.appendChild(hd);
+      handles.push([hd, el, sel]);
+      let sx, sy, ox, oy;
+      hd.addEventListener('pointerdown', e => {
+        e.preventDefault(); hd.setPointerCapture(e.pointerId); hd.classList.add('on'); el.classList.add('za-moving');
+        sx = e.clientX; sy = e.clientY; ox = +(kx && g[kx]) || 0; oy = +g[ky] || 0;
+      });
+      hd.addEventListener('pointermove', e => {
+        if (!hd.classList.contains('on')) return;
+        if (kx) g[kx] = Math.round(ox + e.clientX - sx);
+        g[ky] = Math.round(oy + e.clientY - sy);
+        window.__zaDesign && window.__zaDesign(g); place();
+      });
+      const end = () => {
+        if (!hd.classList.contains('on')) return;
+        hd.classList.remove('on'); el.classList.remove('za-moving');
+        if (kx) P.__zaSet('gorunum.' + kx, g[kx]);
+        P.__zaSet('gorunum.' + ky, g[ky]);
+      };
+      hd.addEventListener('pointerup', end);
+      hd.addEventListener('pointercancel', end);
+      hd.addEventListener('dblclick', () => {
+        if (kx) { g[kx] = 0; P.__zaSet('gorunum.' + kx, 0); }
+        g[ky] = 0; P.__zaSet('gorunum.' + ky, 0);
+        window.__zaDesign && window.__zaDesign(g); place();
+      });
+    });
+    place();
+    addEventListener('resize', place);
+    addEventListener('load', place);
+    setTimeout(place, 600);
+  }
 
   // Videolar düzenlerken sessiz ve kontrolsüz döner; görseller sürüklenmesin
   $$('img').forEach(i => { i.draggable = false; });

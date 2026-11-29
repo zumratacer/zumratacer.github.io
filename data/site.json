@@ -14,6 +14,12 @@
     "behanceAd": "behance.net/zumratacer",
     "yil": "2026"
   },
+  "menu": {
+    "anasayfa": "Ana Sayfa",
+    "projeler": "Projeler",
+    "hakkimda": "Hakkımda",
+    "iletisim": "İletişim"
+  },
   "seo": {
     "siteAdresi": "",
     "aciklama": "Zümra Ataçer, Samsun'da çalışan grafik tasarımcı. Grafik tasarım, fotoğraf ve sosyal medya.",

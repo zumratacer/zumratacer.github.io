@@ -321,6 +321,8 @@
     .za-tools button{font:inherit;color:#fff;background:rgba(255,255,255,.08);border:0;border-radius:8px;padding:7px 10px;cursor:pointer;white-space:nowrap}
     .za-tools button:hover{background:rgba(255,255,255,.18)}
     .za-tools button.on{background:var(--accent);color:#101820}
+    .za-rz{position:absolute;z-index:81;width:10px;transform:translate(-50%,-50%);border-radius:99px;background:#101820;border:2px solid #fff;cursor:ew-resize;touch-action:none;opacity:.75;box-shadow:0 4px 12px -4px rgba(0,0,0,.45)}
+    .za-rz:hover,.za-rz.on{opacity:1;background:var(--accent)}
     .za-pos{position:fixed;z-index:96;pointer-events:none;font:600 11px Inter,Arial,sans-serif;background:#e0478a;color:#fff;padding:3px 7px;border-radius:6px;display:none}`;
     document.head.appendChild(mcss);
     const g = Z.D.gorunum || (Z.D.gorunum = {});
@@ -345,7 +347,8 @@
     const setOff = (k, p) => {
       // w: kaydedildiği andaki iç genişlik; başka ekranlarda x bununla orantılanır
       const it = items.find(i => i.k === k);
-      store(k)[k] = { x: Math.round(p.x), y: Math.round(p.y), w: Math.round(fw()), e: it ? Math.round(rect(it.el, it.sel).width) : 0 };
+      const eski = store(k)[k] || {};
+      store(k)[k] = { ...eski, x: Math.round(p.x), y: Math.round(p.y), w: Math.round(fw()), e: it ? Math.round(rect(it.el, it.sel).width) : 0 };
       const e = HOME && ESKI[k]; if (e) { if (e[0]) g[e[0]] = 0; g[e[1]] = 0; } // eski alanlar artık kullanılmaz
       window.__zaDesign && window.__zaDesign(g);
     };
@@ -386,7 +389,8 @@
 
     const handles = [];
     const place = () => {
-      handles.forEach(({ hd, el, sel }) => {
+      handles.forEach(({ hd, el, sel, yerles }) => {
+        if (yerles) return yerles();
         const r = rect(el, sel);
         let x = r.left, y = r.top;
         if (sel === '.ring') { x = (r.left + r.right) / 2; y = r.bottom + 22; }
@@ -462,6 +466,60 @@
       hd.addEventListener('pointerup', end);
       hd.addEventListener('pointercancel', end);
       hd.addEventListener('dblclick', () => { setOff(k, { x: 0, y: 0 }); save(k); place(); });
+    });
+
+    // Yan kartların genişliği: kartın iç kenarındaki tutamaç sağa-sola çekilir
+    const GEN = { sol: 1, sag: -1 }; // sol kart sağ kenarından, sağ kart sol kenarından büyür
+    const genAyarla = (k, px) => {
+      const it = items.find(i => i.k === k); if (!it) return;
+      const v = Math.max(160, Math.min(420, Math.round(px)));
+      const o = off(k);
+      store(k)[k] = { ...(store(k)[k] || {}), gen: v };
+      document.documentElement.style.setProperty(`--${k}-gen`, v + 'px');
+      setOff(k, o); // yeni eni de kaydeder
+    };
+    items.filter(it => GEN[it.k]).forEach(it => {
+      const { el, k } = it, yon = GEN[k];
+      const rz = document.createElement('div');
+      rz.className = 'za-rz'; rz.title = 'Sürükle: kartın genişliği · çift tıkla: ilk genişliğe dön';
+      document.body.appendChild(rz);
+      const yerles = () => {
+        const r = el.getBoundingClientRect();
+        rz.style.left = scrollX + (yon > 0 ? r.right : r.left) + 'px';
+        rz.style.top = scrollY + r.top + r.height / 2 + 'px';
+        rz.style.height = Math.max(40, r.height - 24) + 'px';
+      };
+      handles.push({ hd: { style: {} }, el, sel: it.sel, yerles });
+      let s;
+      rz.addEventListener('pointerdown', e => {
+        e.preventDefault(); rz.setPointerCapture(e.pointerId); rz.classList.add('on'); el.classList.add('za-moving');
+        const mate = pref.simetri && ES[k] && items.find(o => o.k === ES[k]);
+        s = { x0: e.clientX, w0: el.getBoundingClientRect().width, mate };
+      });
+      rz.addEventListener('pointermove', e => {
+        if (!s) return;
+        const w = s.w0 + (e.clientX - s.x0) * yon;
+        genAyarla(k, w);
+        if (s.mate) genAyarla(s.mate.k, w);
+        pos.style.display = 'block'; pos.style.left = e.clientX + 14 + 'px'; pos.style.top = e.clientY + 14 + 'px';
+        pos.textContent = 'Genişlik ' + Math.round(el.getBoundingClientRect().width) + ' px' + (s.mate ? ' · ikisi birlikte' : '');
+        place();
+      });
+      const bitir = () => {
+        if (!s) return;
+        rz.classList.remove('on'); el.classList.remove('za-moving'); pos.style.display = 'none';
+        save(k); if (s.mate) save(s.mate.k);
+        s = null;
+      };
+      rz.addEventListener('pointerup', bitir);
+      rz.addEventListener('pointercancel', bitir);
+      rz.addEventListener('dblclick', () => {
+        [k, pref.simetri && ES[k]].filter(Boolean).forEach(kk => {
+          const o = off(kk); const st = store(kk)[kk] || {}; delete st.gen;
+          document.documentElement.style.removeProperty(`--${kk}-gen`); setOff(kk, o); save(kk);
+        });
+        place();
+      });
     });
     place();
     addEventListener('resize', place);

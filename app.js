@@ -41,6 +41,15 @@
   const moon = '<svg class="ay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
 
   const menuAd = (k, t) => ((D.menu || {})[k] || t);
+  // Menü: gizlenen hazır düğmeler çıkarılır, panelden eklenen bağlantılar sona eklenir
+  const disLink = u => /^https?:\/\//i.test(u || '');
+  const menuListe = () => {
+    const m = D.menu || {}, gz = m.gizle || {};
+    const hazir = NAV.filter(n => !gz[n[2]]).map(([h, t, k]) => ({ h, ad: menuAd(k, t), k }));
+    const ek = (m.ekstra || []).filter(e => e && e.ad && e.link).map(e => ({ h: e.link, ad: e.ad, dis: disLink(e.link) }));
+    return [...hazir, ...ek];
+  };
+  const linkAttr = l => `href="${esc(l.h)}"${l.dis ? ' target="_blank" rel="noopener"' : ''}`;
   function navHTML() {
     const g = D.genel;
     const cur = page === 'proje' ? 'projeler' : page;
@@ -48,14 +57,14 @@
     return `<a class="skip" href="#icerik">İçeriğe geç</a>
     <header class="nav">
       <a class="brand" href="index.html">${esc(g.ad)} ${esc(g.soyad)}<sup>®</sup></a>
-      <nav class="pills" aria-label="Ana menü">${NAV.map(([h, t, k]) => `<a href="${h}"${k === cur ? ' class="on" aria-current="page"' : ''}><span${K('menu.' + k)}>${esc(menuAd(k, t))}</span></a>`).join('')}</nav>
+      <nav class="pills" aria-label="Ana menü">${menuListe().map(l => `<a ${linkAttr(l)}${l.k && l.k === cur ? ' class="on" aria-current="page"' : ''}>${l.k ? `<span${K('menu.' + l.k)}>${esc(l.ad)}</span>` : esc(l.ad) + (l.dis ? ' ↗' : '')}</a>`).join('')}</nav>
       <div class="nav-r"><button class="tema-btn" type="button" aria-label="Açık / koyu tema">${sun}${moon}</button>${cta}</div>
     </header>`;
   }
 
   function footHTML() {
     const g = D.genel;
-    const links = NAV.filter(n => n[2] !== page).map(([h, t, k]) => `<a href="${h}">${esc(menuAd(k, t))}</a>`);
+    const links = menuListe().filter(l => l.k !== page).map(l => `<a ${linkAttr(l)}>${esc(l.ad)}${l.dis ? ' ↗' : ''}</a>`);
     if (g.instagram) links.push(`<a href="${esc(g.instagram)}" target="_blank" rel="noopener">Instagram ↗</a>`);
     if (g.behance) links.push(`<a href="${esc(g.behance)}" target="_blank" rel="noopener">Behance ↗</a>`);
     return `<footer class="foot">
@@ -423,6 +432,7 @@
       const p = yer[k] || {}, e = eski[k] || [];
       s.setProperty(`--${k}-x`, yatay(num(p.x, num(e[0], 0)), p.w, p.e, k));
       s.setProperty(`--${k}-y`, num(p.y, num(e[1], 0)) + 'px');
+      if (p.gen) s.setProperty(`--${k}-gen`, num(p.gen, 210) + 'px'); else s.removeProperty(`--${k}-gen`);
     });
     // İç sayfa başlık parçaları: gorunum.sayfaYer.<sayfa>.<parça> = {x, y, w}
     const sy = ((v.sayfaYer || {})[SAYFA_KODU]) || {};

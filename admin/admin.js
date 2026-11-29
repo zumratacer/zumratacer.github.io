@@ -397,8 +397,9 @@
 
   async function api(method, url, body) {
     const g = gh();
+    // no-store: GitHub'ın "son durum" yanıtı önbellekten gelirse yayın "not a fast forward" hatası verir
     const r = await fetch(`https://api.github.com/repos/${g.sahip}/${g.depo}${url}`, {
-      method, headers: { Authorization: `Bearer ${g.anahtar}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      method, cache: 'no-store', headers: { Authorization: `Bearer ${g.anahtar}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined
     });
     if (!r.ok) {

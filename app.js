@@ -412,7 +412,8 @@
     s.setProperty('--hs', num(v.baslikBoyut, 100) / 100);
     s.setProperty('--w', num(v.sayfaGenisligi, 1280) + 'px');
     s.setProperty('--name', num(v.isimBoyut, 76) + 'px');
-    root.dataset.zemin = v.zemin || 'sade';
+    root.dataset.zemin = v.zemin === 'kareli' ? 'sis' : (v.zemin || 'sade');
+    if (v.zemin === 'kareli') root.dataset.kare = '1'; else delete root.dataset.kare;
     s.setProperty('--zg', num(v.zeminYogunluk, 100) / 100);
     // Ana sayfa parçalarının konumu: gorunum.yer.<parça> = {x, y}; eski tek tek alanlar yedek olarak okunur
     const yer = v.yer || {};

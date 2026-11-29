@@ -143,8 +143,8 @@
     { id: 'tasarim', l: 'Tasarım', pv: 'index.html', design: true, intro: 'Kaydırıcıları oynattıkça sağdaki önizleme anında değişir. Beğenmezsen "Sıfırla" ile ilk hâline dön.', fields: [
       { group: 'Renk ve tema', fields: [
         { k: 'gorunum.vurgu', l: 'Vurgu rengi', t: 'color', hint: 'Butonlar, numaralar ve küçük süsler bu rengi kullanır.' },
-        { k: 'gorunum.zemin', l: 'Arka plan', t: 'select', opts: [['sade', 'Sade (düz renk)'], ['sis', 'Pembe sis ve ince doku']], hint: 'Pembe sis köşelerde çok soluk bir renk geçişi ve fark edilmeyecek kadar ince bir gren ekler. Renk, vurgu renginden gelir.' },
-        { k: 'gorunum.zeminYogunluk', l: 'Arka planın belirginliği', t: 'range', min: 20, max: 200, step: 5, unit: '%', def: 100, hint: 'Sadece "Pembe sis" seçiliyken etkilidir.' },
+        { k: 'gorunum.zemin', l: 'Arka plan', t: 'select', opts: [['sade', 'Sade (düz renk)'], ['sis', 'Pembe sis ve ince doku'], ['kareli', 'Pembe sis ve soluk kareli defter']], hint: 'Pembe sis köşelerde çok soluk bir renk geçişi ve fark edilmeyecek kadar ince bir gren ekler. Kareli seçenek bunun altına defter gibi çok silik kareler koyar. Renk, vurgu renginden gelir.' },
+        { k: 'gorunum.zeminYogunluk', l: 'Arka planın belirginliği', t: 'range', min: 20, max: 200, step: 5, unit: '%', def: 100, hint: 'Sis ve karelerin ne kadar belli olacağı. "Sade" seçiliyken etkisizdir.' },
         { k: 'gorunum.tema', l: 'Varsayılan tema', t: 'select', opts: [['sistem', 'Ziyaretçinin cihazına göre'], ['acik', 'Her zaman açık'], ['koyu', 'Her zaman koyu']] }
       ] },
       { group: 'Yazı', fields: [

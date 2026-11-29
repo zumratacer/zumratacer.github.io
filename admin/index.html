@@ -79,6 +79,20 @@
   .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .group{background:var(--surface);border-radius:16px;padding:16px 16px 4px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -18px rgba(0,0,0,.18)}
   .group>.lab{font:400 20px/1.1 var(--serif);margin-bottom:12px}
+  .pm-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .pm-top .cnt{font-size:12.5px;color:var(--muted)}
+  .pm-top .b{margin-left:auto}
+  .pm-row{display:grid;grid-template-columns:18px 54px 1fr;gap:10px;align-items:center;background:var(--surface);border-radius:14px;padding:10px 12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.05);border:1.5px solid transparent;transition:border-color .15s,opacity .15s}
+  .pm-row.drag{opacity:.4}
+  .pm-row.over{border-color:#e0478a}
+  .pm-row .grip{cursor:grab;color:var(--muted);font-size:16px;line-height:1;user-select:none;text-align:center}
+  .pm-row .th{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--line);display:block}
+  .pm-row .nm{font:400 19px/1.1 var(--serif)}
+  .pm-row .nm i{font-style:italic}
+  .pm-row .st{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;background:#e5f4ea;color:#21633a;font-family:Inter,Arial,sans-serif;font-style:normal}
+  .pm-row .st.off{background:#f1eeea;color:#7a6f63}
+  .pm-row .ops{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .pm-row .ops select{font:inherit;font-size:12.5px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit;max-width:160px}
   .note{font-size:13px;line-height:1.5;background:rgba(224,71,138,.08);border-left:3px solid #e0478a;border-radius:8px;padding:10px 12px;margin:0 0 14px}
   .strs .it{display:flex;gap:6px;margin-bottom:6px}
   .strs .it input,.strs .it textarea{flex:1}
@@ -154,6 +168,7 @@
     <button class="ico hide-s" id="devDesk" type="button" title="Bilgisayar görünümü" aria-label="Bilgisayar görünümü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
     <button class="ico hide-s" id="devMob" type="button" title="Telefon görünümü" aria-label="Telefon görünümü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></button>
     <button class="ico" id="themeBtn" type="button" title="Açık / koyu tema" aria-label="Açık / koyu tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
+    <button class="b" id="projectsBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="7" rx="1.5"/><rect x="13.5" y="14" width="7" height="7" rx="1.5"/></svg>Projeler</button>
     <button class="b" id="designBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Tasarım</button>
     <button class="b" id="settingsBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ayarlar</button>
     <span class="status" id="status">Yükleniyor…</span>

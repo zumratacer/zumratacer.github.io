@@ -89,6 +89,10 @@
       { k: 'genel.musait', l: '"Yeni projelere açığım" yazısını göster', t: 'bool' },
       { k: 'genel.musaitMetin', l: 'Müsaitlik yazısı', t: 'text' },
       { k: 'genel.ctaMetin', l: 'Sağ üstteki buton yazısı', t: 'text' },
+      { group: 'Üst menü yazıları', fields: [
+        { row: [{ k: 'menu.anasayfa', l: '1. düğme', t: 'text' }, { k: 'menu.projeler', l: '2. düğme', t: 'text' }] },
+        { row: [{ k: 'menu.hakkimda', l: '3. düğme', t: 'text' }, { k: 'menu.iletisim', l: '4. düğme', t: 'text' }] }
+      ] },
       { row: [{ k: 'genel.instagram', l: 'Instagram adresi', t: 'text' }, { k: 'genel.instagramAd', l: 'Instagram kullanıcı adı', t: 'text' }] },
       { row: [{ k: 'genel.behance', l: 'Behance adresi', t: 'text' }, { k: 'genel.behanceAd', l: 'Behance görünen ad', t: 'text' }] },
       { k: 'genel.yil', l: 'Telif yılı (alt bilgide)', t: 'text' }
@@ -518,8 +522,10 @@
     current = id;
     const open = $('#drawer').classList.contains('open');
     $('#designBtn').classList.toggle('on', open && id === 'tasarim');
-    $('#settingsBtn').classList.toggle('on', open && id !== 'tasarim' && id !== 'projeler');
+    $('#settingsBtn').classList.toggle('on', open && id !== 'tasarim' && id !== 'projeler' && id !== 'yonetim');
+    $('#projectsBtn').classList.toggle('on', open && (id === 'yonetim' || id === 'projeler'));
     const main = $('#main'); main.replaceChildren(); main.scrollTop = 0;
+    if (id === 'yonetim') { $('#drTitle').textContent = 'Projeler'; projectManager(main); return; }
     if (id === 'tasarim') {
       $('#drTitle').textContent = 'Tasarım';
       const s = SECTIONS.find(x => x.id === 'tasarim');
@@ -530,6 +536,7 @@
     if (id === 'projeler') {
       const p = getP(data, projPath);
       $('#drTitle').textContent = 'Proje ayarları';
+      main.append(h('button', { class: 'b sm ghost', type: 'button', text: '← Tüm projeler', onclick: () => select('yonetim') }));
       main.append(h('p', { class: 'intro', text: `“${p.baslik1} ${p.baslik2}” projesinin sayfada görünmeyen ayarları. Yazılar ve görseller sayfanın üstünde düzenlenir.` }));
       PROJE.filter(f => f.k !== 'bolumler').forEach(f => main.append(field(p, f)));
       return;
@@ -542,6 +549,54 @@
       main.append(d);
     });
   }
+  // ---------- Projeler yöneticisi: sırala, gizle, stil seç, kopyala, sil ----------
+  const STIL_AD = { klasik: 'Klasik', kagit: 'Masal kâğıdı', endustri: 'Endüstriyel', dergi: 'Dergi', sade: 'Sade' };
+  function projectManager(main) {
+    const list = data.projeler;
+    const redraw = () => { const y = main.scrollTop; select('yonetim'); main.scrollTop = y; };
+    const commit = () => { changed(false); reloadPreview(); redraw(); };
+    const gizli = list.filter(p => p.gizli).length;
+    main.append(h('p', { class: 'intro', text: 'Projeler sayfasında bu sırayla görünürler. Sırayı değiştirmek için soldaki ⠿ işaretinden tutup sürükle.' }));
+    main.append(h('div', { class: 'pm-top' },
+      h('span', { class: 'cnt', text: `${list.length} proje${gizli ? ` · ${gizli} gizli` : ''}` }),
+      h('button', { class: 'b sm pink', type: 'button', text: '+ Yeni proje', onclick: () => window.__zaOp('newProject') })));
+    let from = null;
+    list.forEach((p, i) => {
+      const src = p.kapak ? ((window.__ZA_MEDIA__ || {})[p.kapak] || '../' + p.kapak) : '';
+      const stil = h('select', { title: 'Sayfa stili' });
+      Object.entries(STIL_AD).forEach(([v, l]) => stil.append(new Option('Stil: ' + l, v, false, (p.stil || 'klasik') === v)));
+      stil.addEventListener('change', () => { p.stil = stil.value; commit(); showPreview('proje.html?p=' + encodeURIComponent(p.kod)); });
+      const row = h('div', { class: 'pm-row', draggable: 'true' },
+        h('span', { class: 'grip', title: 'Sürükleyerek sırala', text: '⠿' }),
+        src ? h('img', { class: 'th', src, alt: '' }) : h('span', { class: 'th' }),
+        h('div', {}, h('div', { class: 'nm' }, document.createTextNode(p.baslik1 + ' '), h('i', { text: p.baslik2 }), h('span', { class: 'st' + (p.gizli ? ' off' : ''), text: p.gizli ? 'Gizli' : 'Yayında' }))),
+        h('div', { class: 'ops' },
+          h('button', { class: 'b sm', type: 'button', text: 'Aç', onclick: () => showPreview('proje.html?p=' + encodeURIComponent(p.kod)) }),
+          h('button', { class: 'b sm', type: 'button', text: 'Ayarlar', onclick: () => { projPath = 'projeler.' + i; select('projeler'); } }),
+          stil,
+          h('button', { class: 'b sm', type: 'button', text: p.gizli ? 'Göster' : 'Gizle', onclick: () => { p.gizli = !p.gizli; commit(); } }),
+          h('button', { class: 'b sm', type: 'button', text: '↑', title: 'Yukarı', onclick: () => { if (i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; commit(); } } }),
+          h('button', { class: 'b sm', type: 'button', text: '↓', title: 'Aşağı', onclick: () => { if (i < list.length - 1) { [list[i + 1], list[i]] = [list[i], list[i + 1]]; commit(); } } }),
+          h('button', { class: 'b sm', type: 'button', text: 'Kopyala', title: 'Bu projenin bir kopyasını gizli olarak ekle', onclick: () => {
+            const c = JSON.parse(JSON.stringify(p));
+            c.kod = p.kod + '-kopya-' + Date.now().toString(36).slice(-3); c.gizli = true; c.baslik2 = (p.baslik2 + ' (kopya)').trim();
+            list.splice(i + 1, 0, c); commit(); toast('Kopya gizli olarak eklendi.');
+          } }),
+          h('button', { class: 'b sm danger', type: 'button', text: 'Sil', onclick: () => { if (confirm(`"${p.baslik1} ${p.baslik2}" projesi silinsin mi? (Yayınlamadan önce Yedek bölümünden geri alabilirsin.)`)) { list.splice(i, 1); commit(); } } })));
+      row.addEventListener('dragstart', e => { from = i; row.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
+      row.addEventListener('dragend', () => row.classList.remove('drag'));
+      row.addEventListener('dragover', e => { e.preventDefault(); row.classList.add('over'); });
+      row.addEventListener('dragleave', () => row.classList.remove('over'));
+      row.addEventListener('drop', e => {
+        e.preventDefault(); row.classList.remove('over');
+        if (from == null || from === i) return;
+        const [m] = list.splice(from, 1); list.splice(i, 0, m); from = null; commit();
+        if (!curPage.startsWith('proje.html')) showPreview('projeler.html');
+      });
+      main.append(row);
+    });
+  }
+  $('#projectsBtn').addEventListener('click', () => { const d = $('#drawer'); if (d.classList.contains('open') && current === 'yonetim') closeDrawer(); else { openDrawer('yonetim'); if (!curPage.startsWith('proje')) showPreview('projeler.html'); } });
   $('#designBtn').addEventListener('click', () => { const d = $('#drawer'); if (d.classList.contains('open') && current === 'tasarim') closeDrawer(); else openDrawer('tasarim'); });
   $('#settingsBtn').addEventListener('click', () => { const d = $('#drawer'); if (d.classList.contains('open') && current !== 'tasarim' && current !== 'projeler') closeDrawer(); else openDrawer('ayarlar'); });
   $('#drClose').addEventListener('click', closeDrawer);
@@ -616,6 +671,7 @@
       const n = { kod: 'yeni-proje-' + Date.now().toString(36).slice(-4), gizli: true, baslik1: 'Yeni', baslik2: 'proje', kapak: '', kapakKonum: '', ozet: 'Kart üzerindeki kısa açıklama.', kategoriler: [], etiketler: ['Etiket'], aciklama: 'Projeyi anlatan birkaç cümle.', bilgiler: [{ etiket: 'Müşteri', deger: 'Müşteri adı', link: '' }, { etiket: 'Yaptıklarım', deger: 'Logo, sosyal medya…', link: '' }], bolumler: [tpl('bolumler')] };
       data.projeler.push(n); changed(false); window.__ZA_DRAFT__ = data; showPreview('proje.html?p=' + n.kod);
       toast('Yeni proje eklendi. Hazır olunca Projeler sayfasından "Göster" de.');
+      if (current === 'yonetim' && $('#drawer').classList.contains('open')) select('yonetim');
       return;
     }
     else if (op === 'settings') { if (getP(data, path)) { projPath = path; openDrawer('projeler'); } return; }

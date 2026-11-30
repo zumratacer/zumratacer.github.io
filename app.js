@@ -173,6 +173,9 @@
         el.style.opacity = (0.25 + 0.75 * (depth + 1) / 2).toFixed(2);
         el.style.zIndex = depth > 0 ? 3 : 0;
         el.style.filter = depth < -0.2 ? `blur(${(-depth * 1.5).toFixed(1)}px)` : 'none';
+        // arkadaki (yarı saydam, bulanık) kartlarda arka plan bulanıklığı kapalı: yoksa ızgarada kartın izi kalıyor
+        const arka = depth < 0;
+        if (el._arka !== arka) { el._arka = arka; el.classList.toggle('arka', arka); }
       });
       requestAnimationFrame(draw);
     };

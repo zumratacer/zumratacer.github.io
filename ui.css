@@ -113,6 +113,7 @@ h1 i{display:block}
 .chip{position:absolute;left:-105px;top:-32px;width:210px;padding:13px 16px;border-radius:calc(var(--r)*.72);will-change:transform;
   background:var(--chip);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border:1px solid var(--chip-line);box-shadow:var(--shadow)}
+.chip.arka{backdrop-filter:none;-webkit-backdrop-filter:none}
 .chip b{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600}
 .num{font-style:normal;min-width:20px;height:20px;padding:0 4px;border-radius:6px;display:inline-grid;place-items:center;font-size:10.5px;font-weight:600;background:var(--rose);color:var(--ink)}
 .chip small{display:block;margin-top:3px;font-size:11.5px;color:var(--olive);line-height:1.35}

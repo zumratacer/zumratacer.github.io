@@ -137,7 +137,9 @@
     startRing();
   }
 
+  let ringGen = 0; // panelde sayfa yeniden çizilince eski dönme döngüsü durur
   function startRing() {
+    const gen = ++ringGen;
     const spin = $('#spin');
     if (!spin) return;
     const els = D.hizmetler.map((h, i) => {
@@ -157,6 +159,7 @@
     // düzenlerken kartın üstüne gelince dönme durur, rahatça tıklanır
     if (EDIT) { spin.addEventListener('mouseover', () => { hold = true; }); spin.addEventListener('mouseout', () => { hold = !!spin.querySelector('[contenteditable="true"]'); }); spin.addEventListener('focusout', () => { hold = false; }); }
     const draw = now => {
+      if (gen !== ringGen) return;
       if (!still && !hold) a += (now - last) * 0.00012 * speed;
       last = now;
       if (!spin.offsetParent) { requestAnimationFrame(draw); return; } // telefonda yörünge gizli
@@ -238,7 +241,14 @@
     const S = EDIT ? ` data-s="${x}"` : '';
     const M = k => (EDIT ? ` data-m="${x}.ogeler.${k}"` : '');
     const note = b.not || EDIT ? `<p class="hint"${K(x + '.not')}>${fmt(b.not)}</p>` : '';
-    const h = `<div class="block-h"><span class="num">${String(n).padStart(2, '0')}</span><h2><span${K(x + '.baslik1')}>${fmt(b.baslik1)}</span> <i${K(x + '.baslik2')}>${fmt(b.baslik2)}</i></h2></div>`;
+    // Başlığın iki parçası ayrı ayrı biçimlenebilir: b.bs1 / b.bs2 = {font, italik, kalin}, b.baslikBoyut (%)
+    const bsz = +b.baslikBoyut > 0 && +b.baslikBoyut !== 100 ? `font-size:${Math.max(40, Math.min(300, +b.baslikBoyut))}%;` : '';
+    const ys = (s, it) => {
+      s = s || {};
+      const st = bsz + (s.font === 'sans' ? 'font-family:var(--sans);' : '') + ((s.italik ?? it) ? 'font-style:italic;' : 'font-style:normal;') + (s.kalin ? 'font-weight:600;' : '');
+      return st === 'font-style:' + (it ? 'italic;' : 'normal;') ? '' : ` style="${st}"`;
+    };
+    const h = `<div class="block-h"><span class="num">${String(n).padStart(2, '0')}</span><h2><span${ys(b.bs1, false)}${K(x + '.baslik1')}>${fmt(b.baslik1)}</span> <i${ys(b.bs2, true)}${K(x + '.baslik2')}>${fmt(b.baslik2)}</i></h2></div>`;
     if (b.tur === 'web') {
       const [desk, mob] = items;
       return `<section class="block card"${S}>${h}<div class="web">
@@ -278,12 +288,24 @@
   const renk = v => (/^#[0-9a-f]{3,8}$/i.test(v || '') ? v : '');
   function sayfaHTML(b, n, x, h, note, S, M) {
     const C = 12, R = Math.max(1, Math.min(60, Math.round(+b.satir) || 8));
-    const ar = ORANLAR[b.oran] || C / R;
+    // oran 'ozel': sayfanın alt kenarı sürüklenince en/boy oranı serbestçe saklanır
+    const ar = (b.oran === 'ozel' && +b.ar > 0 ? +b.ar : ORANLAR[b.oran]) || C / R;
     const gap = b.bosluk === '' || b.bosluk == null ? 12 : Math.max(0, Math.min(60, +b.bosluk || 0));
-    const st = `--ar:${ar.toFixed(4)};--sr:${R};--gap:${gap}px${renk(b.zemin) ? `;--pz:${renk(b.zemin)}` : ''}`;
+    const gen = Math.max(30, Math.min(100, +b.genislik || 100)); // sayfa genişliği %: içerik orantılı küçülür
+    const st = `--ar:${ar.toFixed(4)};--sr:${R};--gap:${gap}px${renk(b.zemin) ? `;--pz:${renk(b.zemin)}` : ''}${gen < 100 ? `;width:${gen}%` : ''}`;
     const cl = (v, a, z) => Math.max(a, Math.min(z, Math.round(+v) || a));
     const figs = (b.ogeler || []).map((o, i) => {
       const X = cl(o.x, 1, C), Y = cl(o.y, 1, R), W = cl(o.w, 1, C - X + 1), H = cl(o.h, 1, R - Y + 1);
+      const area = `grid-area:${Y} / ${X} / span ${H} / span ${W}${renk(o.zemin) ? `;--bz:${renk(o.zemin)}` : ''}`;
+      if (o.tur === 'yazi') {
+        // Yazı kutusu: yazı boyutu sayfa genişliğine orantılıdır (1200 px genişlikte o.boyut px)
+        const fs = Math.max(6, Math.min(400, +o.boyut || 32));
+        const ys = [`font-size:calc(100cqw * ${(fs / 1200).toFixed(5)})`, o.font === 'sans' ? 'font-family:var(--sans)' : 'font-family:var(--serif)',
+          o.italik ? 'font-style:italic' : '', o.kalin ? 'font-weight:600' : '', renk(o.renk) ? 'color:' + renk(o.renk) : '',
+          'text-align:' + ({ orta: 'center', sag: 'right' }[o.hizala] || 'left'), 'justify-content:' + ({ orta: 'center', alt: 'flex-end' }[o.dikey] || 'flex-start')].filter(Boolean).join(';');
+        const metin = fmt(o.metin).replace(/\n/g, '<br>');
+        return `<figure class="yz${o.golge ? ' gl' : ''}" style="${area};${ys}"${M(i)}><p${K(`${x}.ogeler.${i}.metin`)}>${metin}</p></figure>`;
+      }
       const pos = /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(o.konum || '') ? o.konum : '';
       const sc = Math.max(1, Math.min(4, +o.olcek || 1));
       const ms = [pos ? `object-position:${pos}` : '', sc > 1 ? `transform:scale(${sc});transform-origin:${pos || '50% 50%'}` : ''].filter(Boolean).join(';');
@@ -292,15 +314,17 @@
       if (o.src) md = isVideo(o.src)
         ? `<video src="${esc(media(o.src))}"${sa}${o.kapak ? ` poster="${esc(media(o.kapak))}"` : ''} muted loop playsinline autoplay preload="metadata" aria-label="${esc(o.alt)}"></video>`
         : `<img src="${esc(media(o.src))}" alt="${esc(o.alt)}"${sa}${n === 1 ? '' : ' loading="lazy"'}>`;
-      else if (EDIT) md = '<span class="bos">Görseli buraya sürükle<br>ya da çift tıkla</span>';
+      else if (EDIT) md = '<span class="bos">Görsel bırak<br>ya da çift tıkla</span>';
       const fr = o.cerceve === 'telefon' ? 'tel' : o.cerceve === 'tarayici' ? 'tar' : '';
       if (fr === 'tel') md = `<div class="cv">${md}</div>`;
       if (fr === 'tar') md = `<div class="cv"><div class="bar"><i></i><i></i><i></i></div><div class="vw">${md}</div></div>`;
-      const c = [fr, o.sigdir ? 'sig' : ''].filter(Boolean).join(' ');
-      return `<figure${c ? ` class="${c}"` : ''} style="grid-area:${Y} / ${X} / span ${H} / span ${W}${renk(o.zemin) ? `;--bz:${renk(o.zemin)}` : ''}"${M(i)}>${md}</figure>`;
+      // gölge: çerçevelerde varsayılan açık, düz kutularda kapalı
+      const golge = o.golge ?? !!fr;
+      const c = [fr, o.sigdir ? 'sig' : '', golge ? 'gl' : '', !o.src ? 'bosk' : ''].filter(Boolean).join(' ');
+      return `<figure${c ? ` class="${c}"` : ''} style="${area}"${M(i)}>${md}</figure>`;
     }).join('');
-    const bas = b.baslik1 || b.baslik2 || EDIT;
-    return `<section class="block sayfa-b${b.kose === 'duz' ? ' duz' : ''}"${S}>${bas ? h : ''}<div class="pg" style="${st}"${EDIT ? ` data-pg="${x}"` : ''}>${figs}</div>${b.not || EDIT ? note : ''}</section>`;
+    const bas = (b.baslik1 || b.baslik2) && !b.baslikGizli;
+    return `<section class="block sayfa-b${b.kose === 'duz' ? ' duz' : ''}"${S}>${bas ? h : ''}<div class="pg${renk(b.zemin) ? ' zem' : ''}" style="${st}"${EDIT ? ` data-pg="${x}"` : ''}>${figs}</div>${b.not ? note : ''}</section>`;
   }
 
   function renderProject() {
@@ -385,6 +409,8 @@
       document.body.appendChild(t);
       t.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
       const on = () => t.classList.toggle('on', scrollY > 600);
+      if (totopOn) removeEventListener('scroll', totopOn);
+      totopOn = on;
       addEventListener('scroll', on, { passive: true }); on();
     }
 
@@ -399,30 +425,36 @@
     // görsel büyütme (oklarla gezinilebilir)
     const lb = $('#lightbox');
     if (lb) {
-      const img = $('img', lb);
-      let list = [], idx = 0;
-      const show = i => { idx = (i + list.length) % list.length; const t = list[idx]; img.src = t.currentSrc || t.src; img.alt = t.alt; };
-      document.addEventListener('click', e => {
-        const t = e.target.closest('.zoom img');
-        if (!t) return;
-        list = $$('.zoom img'); show(list.indexOf(t)); lb.showModal();
-      });
-      $('.lb-nav.l', lb).addEventListener('click', e => { e.stopPropagation(); show(idx - 1); });
-      $('.lb-nav.r', lb).addEventListener('click', e => { e.stopPropagation(); show(idx + 1); });
+      $('.lb-nav.l', lb).addEventListener('click', e => { e.stopPropagation(); lbShow(lbIdx - 1); });
+      $('.lb-nav.r', lb).addEventListener('click', e => { e.stopPropagation(); lbShow(lbIdx + 1); });
       lb.addEventListener('click', e => { if (!e.target.closest('.lb-nav')) lb.close(); });
-      lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(idx - 1); if (e.key === 'ArrowRight') show(idx + 1); });
+      lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') lbShow(lbIdx - 1); if (e.key === 'ArrowRight') lbShow(lbIdx + 1); });
     }
 
-    // sahne şeridi okları
-    document.addEventListener('click', e => {
-      const b = e.target.closest('.hk-nav button');
-      if (!b) return;
-      const g = b.closest('section').querySelector('.g-hikaye');
-      g.scrollBy({ left: +b.dataset.d * g.clientWidth * 0.8, behavior: 'smooth' });
-    });
+    // belgeye bağlı dinleyiciler bir kez eklenir (panelde sayfa yeniden çizilse de çoğalmaz)
+    if (!bhOnce) {
+      bhOnce = true;
+      document.addEventListener('click', e => {
+        const t = e.target.closest('.zoom img'), lbx = $('#lightbox');
+        if (!t || !lbx) return;
+        lbList = $$('.zoom img'); lbShow(lbList.indexOf(t)); lbx.showModal();
+      });
+      // sahne şeridi okları
+      document.addEventListener('click', e => {
+        const b = e.target.closest('.hk-nav button');
+        if (!b) return;
+        const g = b.closest('section').querySelector('.g-hikaye');
+        g.scrollBy({ left: +b.dataset.d * g.clientWidth * 0.8, behavior: 'smooth' });
+      });
+    }
 
     // önizlemede bağlantılar panelin içinde kalsın
     if (parentWin) $$('a[target="_blank"]').forEach(a => a.removeAttribute('target'));
+  }
+  let bhOnce = false, totopOn = null, lbList = [], lbIdx = 0;
+  function lbShow(i) {
+    const img = $('#lightbox img'); if (!img || !lbList.length) return;
+    lbIdx = (i + lbList.length) % lbList.length; const t = lbList[lbIdx]; img.src = t.currentSrc || t.src; img.alt = t.alt;
   }
 
   // ---------- Tasarım ayarları (panelden) ----------
@@ -435,7 +467,9 @@
   // sayfanın iç genişliği (kaydırma çubuğu hariç, kenar boşlukları düşülmüş)
   let fwMax = 1280;
   const fitFw = max => { if (max) fwMax = max; root.style.setProperty('--fw', Math.min(document.documentElement.clientWidth, fwMax) - 80 + 'px'); };
-  addEventListener('resize', () => fitFw());
+  // İç sayfalardaki pembe ışık, başlığın tam ortasına oturur (başlığın üstünde geri bağlantısı ya da bilgi kutuları olsa da)
+  const glowOrtala = () => { const ph = $('.page-head'), t = ph && $('h1', ph); if (t) ph.style.setProperty('--gly', Math.round(t.offsetTop + t.offsetHeight / 2) + 'px'); };
+  addEventListener('resize', () => { fitFw(); glowOrtala(); });
   function applyDesign(v) {
     const s = root.style;
     if (v.vurgu) s.setProperty('--accent', v.vurgu);
@@ -484,12 +518,14 @@
     s.setProperty('--glowic', v.isikIc === false ? 'none' : 'block');
     const f = v.yaziTipi && FONTS[v.yaziTipi];
     if (f && v.yaziTipi !== 'Instrument Serif') {
-      const l = document.createElement('link');
-      l.rel = 'stylesheet';
-      l.href = `https://fonts.googleapis.com/css2?family=${f}:ital@0;1&display=swap`;
-      document.head.appendChild(l);
+      const href = `https://fonts.googleapis.com/css2?family=${f}:ital@0;1&display=swap`;
+      if (!$(`link[href="${href}"]`)) {
+        const l = document.createElement('link');
+        l.rel = 'stylesheet'; l.href = href;
+        document.head.appendChild(l);
+      }
       s.setProperty('--serif', `"${v.yaziTipi}",Georgia,serif`);
-    }
+    } else s.removeProperty('--serif');
   }
 
   window.__zaDesign = v => applyDesign(v || {}); // panel önizlemesi için
@@ -502,21 +538,38 @@
     return r.json();
   }
 
-  load().then(data => {
-    D = data;
+  function boot(first) {
     const v = D.gorunum = D.gorunum || {};
     applyDesign(v);
-    if (!storedTheme() && (v.tema === 'acik' || v.tema === 'koyu')) applyTheme(v.tema);
+    if (first && !storedTheme() && (v.tema === 'acik' || v.tema === 'koyu')) applyTheme(v.tema);
+    const y = scrollY;
     ({ anasayfa: renderHome, projeler: renderProjects, proje: renderProject, hakkimda: renderAbout, iletisim: renderContact }[page] || renderHome)();
     behaviours();
     fitFw(); // içerik gelince kaydırma çubuğu çıkmış olabilir
+    glowOrtala(); if (document.fonts) document.fonts.ready.then(glowOrtala);
     document.body.classList.add('ready');
+    if (!first) scrollTo(0, y);
     if (EDIT) {
       window.__ZA = { D, page, parent: parentWin, sayfaKodu: page === 'anasayfa' ? '' : SAYFA_KODU };
-      const s = document.createElement('script');
-      s.src = 'edit.js?v=' + Date.now();
-      document.body.appendChild(s);
+      if (window.__zaEditInit) window.__zaEditInit();
+      else {
+        const s = document.createElement('script');
+        s.src = 'edit.js?v=' + Date.now();
+        document.head.appendChild(s);
+      }
     }
+  }
+  // Panel bir şeyi değiştirince sayfa baştan yüklenmez; taslaktan yeniden çizilir (kaydırma yeri korunur)
+  if (EDIT) window.__zaRender = () => {
+    if (!D) return;
+    try { D = JSON.parse(JSON.stringify(parentWin.__ZA_DRAFT__)); } catch (e) { return; }
+    if (window.__zaEditAbort) window.__zaEditAbort.abort();
+    boot(false);
+  };
+
+  load().then(data => {
+    D = data;
+    boot(true);
   }).catch(err => {
     document.body.innerHTML = '<p style="padding:40px;font-family:sans-serif">Sayfa yüklenemedi. Lütfen yenileyin.</p>';
     console.error(err);

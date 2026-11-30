@@ -76,7 +76,7 @@
 
   // b: veri yolu öneki (ör. 'hakkimda') — baslik1 / baslik2 / leadKey alanları düzenlenebilir olur
   const head = (kicker, b1, b2, lead, extra = '', b = '', leadKey = 'aciklama') => `<section class="page-head">
-      ${extra}<p class="kicker">✦ ${esc(kicker)}</p>
+      <div class="glow ic" aria-hidden="true"></div>${extra}<p class="kicker">✦ ${esc(kicker)}</p>
       <h1><span${b ? K(b + '.baslik1') : ''}>${fmt(b1)}</span><i${b ? K(b + '.baslik2') : ''}>${fmt(b2)}</i></h1>
       ${lead || (EDIT && b && leadKey) ? `<p class="lead"${b ? K(b + '.' + leadKey) : ''}>${fmt(lead)}</p>` : ''}
     </section>`;
@@ -429,7 +429,7 @@
   const FONTS = { 'Instrument Serif': 'Instrument+Serif', 'Playfair Display': 'Playfair+Display', 'Fraunces': 'Fraunces', 'Cormorant Garamond': 'Cormorant+Garamond', 'DM Serif Display': 'DM+Serif+Display' };
   const num = (x, d) => (x === '' || x == null || isNaN(+x) ? d : +x);
   const YERLER = ['baslik', 'aciklama', 'butonlar', 'rozet', 'isim', 'kartlar', 'pembe', 'sol', 'sag', 'altSol', 'altSag', 'navMarka', 'navMenu', 'navButon'];
-  const IC_YERLER = ['geri', 'ust', 'baslik', 'aciklama', 'bilgi', 'filtre'];
+  const IC_YERLER = ['geri', 'ust', 'baslik', 'aciklama', 'bilgi', 'filtre', 'pembe'];
   // her iç sayfanın ve her projenin konumları ayrı saklanır
   const SAYFA_KODU = page === 'proje' ? 'proje-' + (new URLSearchParams(location.search).get('p') || '') : page;
   // sayfanın iç genişliği (kaydırma çubuğu hariç, kenar boşlukları düşülmüş)
@@ -474,6 +474,14 @@
       s.setProperty(`--s-${k}-x`, yatay(p.x, p.w, p.e, k));
       s.setProperty(`--s-${k}-y`, num(p.y, 0) + 'px');
     });
+    // Pembe ışık: genel ayar + istenirse sayfaya özel ayar; sayfa bazında gizlenebilir
+    const isk = { ...(v.isik || {}), ...(((v.sayfaIsik || {})[SAYFA_KODU]) || {}) };
+    s.setProperty('--gb', num(isk.boy, 100) / 100);
+    s.setProperty('--gy', num(isk.yog, 55) / 100);
+    s.setProperty('--gyum', num(isk.yum, 0) + 'px');
+    if (renk(isk.renk)) s.setProperty('--gr', isk.renk); else s.removeProperty('--gr');
+    if ((v.isikGizli || {})[SAYFA_KODU]) root.dataset.isikYok = '1'; else delete root.dataset.isikYok;
+    s.setProperty('--glowic', v.isikIc === false ? 'none' : 'block');
     const f = v.yaziTipi && FONTS[v.yaziTipi];
     if (f && v.yaziTipi !== 'Instrument Serif') {
       const l = document.createElement('link');

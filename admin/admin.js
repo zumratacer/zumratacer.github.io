@@ -555,7 +555,7 @@
     current = id;
     const open = $('#drawer').classList.contains('open');
     $('#designBtn').classList.toggle('on', open && id === 'tasarim');
-    $('#settingsBtn').classList.toggle('on', open && id !== 'tasarim' && id !== 'projeler' && id !== 'yonetim');
+    $('#settingsBtn').classList.toggle('on', open && id !== 'tasarim' && id !== 'projeler' && id !== 'yonetim' && id !== 'secim');
     $('#projectsBtn').classList.toggle('on', open && (id === 'yonetim' || id === 'projeler'));
     const main = $('#main'); main.replaceChildren(); main.scrollTop = 0;
     if (id === 'yonetim') { $('#drTitle').textContent = 'Projeler'; projectManager(main); return; }

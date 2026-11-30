@@ -9,7 +9,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const op = (...a) => P.__zaOp(...a);
   const get = path => path.split('.').reduce((o, k) => (o == null ? o : o[k]), Z.D);
-  const TUR = [['gonderi', 'Gönderi ızgarası'], ['kare', 'Kare ızgara'], ['logo', 'Logo + görsel'], ['logo-varyasyon', 'Logo varyasyonları'], ['video', 'Video'], ['kitap', 'Görsel seçkisi'], ['sahne', 'Büyük sahne'], ['hikaye', 'Sahne şeridi'], ['foto', 'Fotoğraf ızgarası'], ['web', 'Web sitesi']];
+  const TUR = [['gonderi', 'Gönderi ızgarası'], ['kare', 'Kare ızgara'], ['logo', 'Logo + görsel'], ['logo-varyasyon', 'Logo varyasyonları'], ['video', 'Video'], ['kitap', 'Görsel seçkisi'], ['sahne', 'Büyük sahne'], ['hikaye', 'Sahne şeridi'], ['foto', 'Fotoğraf ızgarası'], ['web', 'Web sitesi'], ['sunum', 'Sunum sayfaları']];
 
   // ---------- Stil ----------
   const css = document.createElement('style');
@@ -194,6 +194,7 @@
     sahne: PAPER + R(18, 6, 84, 56, '#c9b494', '.9') + R(36, 67, 48, 3, '#5b4a3a', '.6') ,
     hikaye: PAPER + R(8, 14, 44, 34, '#c9b494', '.9') + R(56, 14, 44, 34, '#c9b494', '.9') + R(104, 14, 16, 34, '#c9b494', '.5') + R(8, 52, 30, 3, '#5b4a3a', '.6') + R(56, 52, 30, 3, '#5b4a3a', '.6') + `<circle cx="92" cy="66" r="5" fill="none" stroke="#5b4a3a" stroke-opacity=".6"/><circle cx="106" cy="66" r="5" fill="none" stroke="#5b4a3a" stroke-opacity=".6"/>`,
     foto: R(6, 6, 52, 32) + R(62, 6, 24, 32) + R(90, 6, 24, 32) + R(6, 42, 24, 32) + R(34, 42, 24, 32) + R(62, 42, 52, 32),
+    sunum: R(10, 4, 100, 22) + R(10, 28, 100, 26, '#101820', '.8') + R(10, 56, 100, 20),
     web: R(6, 8, 80, 64, '#fff', '1') + `<rect x="6" y="8" width="80" height="64" rx="3" fill="none" stroke="currentColor" stroke-opacity=".3"/>` + R(6, 8, 80, 8, 'currentColor', '.15') + R(12, 22, 68, 18) + R(12, 44, 32, 22) + R(48, 44, 32, 22) + R(92, 14, 22, 52, '#fff', '1', 5) + `<rect x="92" y="14" width="22" height="52" rx="5" fill="none" stroke="currentColor" stroke-opacity=".45"/>` + R(95, 22, 16, 14) + R(95, 40, 16, 20)
   };
   const ACIK = {
@@ -206,7 +207,8 @@
     sahne: 'Kâğıt zeminde tek büyük görsel, altında açıklaması.',
     hikaye: 'Yana kaydırılan görsel şeridi, oklarla gezilir.',
     foto: 'Fotoğraflar için 4 sütunlu ızgara, bazıları geniş.',
-    web: 'Tarayıcı penceresinde kaydırılan site + telefon görünümü.'
+    web: 'Tarayıcı penceresinde kaydırılan site + telefon görünümü.',
+    sunum: 'Behance sunumu gibi: sayfalar tam genişlikte, kırpılmadan alt alta.'
   };
   const lcss = document.createElement('style');
   lcss.textContent = `.za-pick{position:fixed;inset:0;z-index:200;background:rgba(16,24,32,.45);display:grid;place-items:center;padding:20px}

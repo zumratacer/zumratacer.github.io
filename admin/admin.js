@@ -999,7 +999,7 @@
     if (s.k === 'baslik') { if (ana) { Y('Başlık', 'anasayfa.baslik1'); Y('İtalik satır', 'anasayfa.baslik2'); } add(R('gorunum.baslikBoyut', 'Başlık büyüklüğü (bütün sayfalarda)', 60, 150, 1, '%', 100)); }
     if (s.k === 'aciklama' && ana) Y('Açıklama', 'anasayfa.aciklama', true);
     if (s.k === 'butonlar') { Y('Pembe buton', 'anasayfa.buton1'); Y('İkinci buton (boş bırakırsan gizlenir)', 'anasayfa.buton2'); }
-    if (s.k === 'rozet') { Y('Dönen yazı (sonuna bir boşluk bırak)', 'anasayfa.rozet'); add(tog('gorunum.rozetGoster', 'Dönen yuvarlak yazıyı göster', true, true)); }
+    if (s.k === 'rozet') { Y('Dönen yazı (sonuna bir boşluk bırak)', 'anasayfa.rozet'); add(R('gorunum.rozetBoyut', 'Büyüklük', 60, 240, 1, 'px', 110)); add(tog('gorunum.rozetGoster', 'Dönen yuvarlak yazıyı göster', true, true)); }
     if (s.k === 'kartlar') {
       add(R('gorunum.yorungeGenislik', 'Halkanın genişliği', 260, 600, 5, 'px', 470, 'Büyütünce kartlar ismin iki yanında daha uzağa açılır.', false));
       add(R('gorunum.yorungeYukseklik', 'Halkanın yüksekliği', 60, 220, 5, 'px', 135, '', false));
@@ -1161,6 +1161,7 @@
     else if (op === 'toggle') setP(data, path, !getP(data, path));
     else if (op === 'del') { const [arr, i] = parentOf(path); arr.splice(i, 1); }
     else if (op === 'move') { const [arr, i] = parentOf(path); const j = i + arg; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    else if (op === 'tasi') { const [arr, i] = parentOf(path); const j = Math.max(0, Math.min(arr.length - 1, +arg)); if (j === i) return; const [x] = arr.splice(i, 1); arr.splice(j, 0, x); }
     else if (op === 'add') { let arr = getP(data, path); if (!Array.isArray(arr)) { arr = []; setP(data, path, arr); } arr.push(tpl(path)); }
     else if (op === 'files') {
       let arr = getP(data, path); if (!Array.isArray(arr)) { arr = []; setP(data, path, arr); }

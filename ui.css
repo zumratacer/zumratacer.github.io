@@ -104,7 +104,7 @@ h1 i{display:block}
   background:radial-gradient(closest-side,var(--gr,var(--rose)) 0%,color-mix(in srgb,var(--gr,var(--rose)) 86%,transparent) 18%,color-mix(in srgb,var(--gr,var(--rose)) 62%,transparent) 36%,color-mix(in srgb,var(--gr,var(--rose)) 38%,transparent) 54%,color-mix(in srgb,var(--gr,var(--rose)) 18%,transparent) 71%,color-mix(in srgb,var(--gr,var(--rose)) 6%,transparent) 86%,transparent 100%)}
 :root[data-isik-yok] .glow{display:none}
 .page-head{position:relative;isolation:isolate}
-.glow.ic{display:var(--glowic,block);top:var(--gly,55%);z-index:-1;width:calc(560px * var(--gb,1));height:calc(260px * var(--gb,1))}
+.glow.ic{display:var(--glowic,block);left:var(--glx,50%);top:var(--gly,55%);z-index:-1;width:calc(560px * var(--gb,1));height:calc(260px * var(--gb,1))}
 .core{position:absolute;left:50%;top:240px;transform:translate(-50%,-50%);text-align:center;z-index:2;white-space:nowrap}
 .core b{display:block;font:400 var(--name,76px)/1 var(--serif);letter-spacing:-.02em}
 .core b em{font-style:italic}

@@ -495,7 +495,21 @@
   let fwMax = 1280;
   const fitFw = max => { if (max) fwMax = max; root.style.setProperty('--fw', Math.min(document.documentElement.clientWidth, fwMax) - 80 + 'px'); };
   // İç sayfalardaki pembe ışık, başlığın tam ortasına oturur (başlığın üstünde geri bağlantısı ya da bilgi kutuları olsa da)
-  const glowOrtala = () => { const ph = $('.page-head'), t = ph && $('h1', ph); if (t) ph.style.setProperty('--gly', Math.round(t.offsetTop + t.offsetHeight / 2) + 'px'); };
+  // Yatayda da yazının kendisine göre ortalanır (başlık sola yaslıysa ışık da solda, yazının arkasında durur)
+  const glowOrtala = () => {
+    const ph = $('.page-head'), t = ph && $('h1', ph); if (!t) return;
+    // açılış animasyonundaki kaymalardan etkilenmesin diye yerleşim (offset) değerleri kullanılır
+    let x = 0, y = 0, el = t;
+    while (el && el !== ph) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+    if (el !== ph) { const pr = ph.getBoundingClientRect(), tr = t.getBoundingClientRect(); x = tr.left - pr.left; y = tr.top - pr.top; }
+    const rg = document.createRange(); rg.selectNodeContents(t);
+    const tr = t.getBoundingClientRect(), rr = rg.getBoundingClientRect(), sc = tr.width / (t.offsetWidth || 1) || 1;
+    const w = Math.min(t.offsetWidth, rr.width / sc), al = getComputedStyle(t).textAlign;
+    const cx = al === 'center' ? t.offsetWidth / 2 : al === 'right' || al === 'end' ? t.offsetWidth - w / 2 : w / 2;
+    const cy = rr.height ? (rr.top - tr.top + rr.height / 2) / sc : t.offsetHeight / 2;
+    ph.style.setProperty('--gly', Math.round(y + cy) + 'px');
+    ph.style.setProperty('--glx', Math.round(x + cx) + 'px');
+  };
   addEventListener('resize', () => { fitFw(); glowOrtala(); });
   function applyDesign(v) {
     const s = root.style;
@@ -575,6 +589,8 @@
     behaviours();
     fitFw(); // içerik gelince kaydırma çubuğu çıkmış olabilir
     glowOrtala(); if (document.fonts) document.fonts.ready.then(glowOrtala);
+    // başlığın açılış animasyonu bitince son yerine göre bir kez daha ortala
+    const phEl = $('.page-head'); if (phEl) { phEl.addEventListener('animationend', glowOrtala); setTimeout(glowOrtala, 1600); }
     document.body.classList.add('ready');
     if (!first) scrollTo(0, y);
     if (EDIT) {

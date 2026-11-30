@@ -220,7 +220,7 @@
   }
 
   // ---------- Proje detay ----------
-  const LAYOUT = { logo: 'g-2', kare: 'g-kimlik', gonderi: 'g-post', video: 'g-reels', 'logo-varyasyon': 'g-pmlogo', kitap: 'g-kitap', foto: 'g-foto' };
+  const LAYOUT = { logo: 'g-2', kare: 'g-kimlik', gonderi: 'g-post', video: 'g-reels', 'logo-varyasyon': 'g-pmlogo', kitap: 'g-kitap', foto: 'g-foto', sunum: 'g-sunum' };
 
   function mediaEl(o, eager) {
     const src = esc(media(o.src));
@@ -258,7 +258,7 @@
     }
     let cls = LAYOUT[b.tur] || 'g-post';
     if (b.tur === 'video' && items.length === 2 && !items.some(o => o.buyuk)) cls += ' g-reels-2';
-    const zoom = b.tur !== 'video' && b.tur !== 'logo-varyasyon' ? ' zoom' : '';
+    const zoom = b.tur !== 'video' && b.tur !== 'logo-varyasyon' && b.tur !== 'sunum' ? ' zoom' : '';
     const figs = items.map((o, i) => {
       const c = [];
       if (o.buyuk) c.push(b.tur === 'video' ? 'film' : (b.tur === 'foto' ? 'wide' : 'big'));

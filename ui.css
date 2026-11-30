@@ -203,6 +203,9 @@ h1 i{display:block}
 .g video{width:100%;height:100%;object-fit:cover;display:block}
 .g-foto{grid-template-columns:repeat(4,1fr);grid-auto-rows:260px}
 .g-foto .wide{grid-column:span 2}
+.g-sunum{grid-template-columns:1fr;gap:0;border-radius:calc(var(--r)*.64);overflow:hidden}
+.g-sunum figure{border-radius:0;background:none}
+.g-sunum img,.g-sunum video{height:auto;object-fit:contain;display:block}
 /* kitap / çizim projeleri: kâğıt zemin */
 .kagit{--paper:#f5ede0;--paper-ink:#5b4a3a;background:var(--paper)}
 .kagit .block-h h2{color:var(--paper-ink)}

@@ -142,12 +142,65 @@
       sec.tur === 'logo-varyasyon' ? btn('Koyu zemin', () => op('toggle', m + '.koyu'), o.koyu ? 'on' : '') : null,
       sec.tur === 'logo' ? btn('Logo kutusu', () => op('toggle', m + '.logo'), o.logo ? 'on' : '') : null,
       btn('Açıklama', () => { const v = prompt('Görselin açıklaması (Google ve görme engelliler için):', o.alt || ''); if (v != null) op('set', m + '.alt', v); }),
+      o.src ? btn('✥ Kaydır', () => panMode(el, m, o), '', 'Görseli kutunun içinde sürükleyerek kaydır') : null,
       btn('←', () => op('move', m, -1), '', 'Öne al'),
       btn('→', () => op('move', m, 1), '', 'Arkaya al'),
       btn('Sil', () => { if (confirmDel('Bu görsel')) op('del', m); }, 'del')
     ];
   }
+  // ---------- Görseli kutunun içinde kaydırma ----------
+  const pcss = document.createElement('style');
+  pcss.textContent = `.za-pan{cursor:grab!important;outline:2px solid var(--accent)!important;outline-offset:2px}
+  .za-pan.tut{cursor:grabbing!important}
+  .za-pan img,.za-pan video{pointer-events:none;transition:none!important;transform:none!important}`;
+  document.head.appendChild(pcss);
+  let panOff = null;
+  function panMode(fig, m, o) {
+    if (panOff) panOff();
+    const media = fig.querySelector('img,video');
+    if (!media) return;
+    fl.style.display = 'none';
+    fig.classList.add('za-pan');
+    tip('Görseli sürükleyerek kaydır. Çift tıklarsan ortalanır, Esc ile çıkarsın.');
+    const cur = (getComputedStyle(media).objectPosition || '50% 50%').split(' ').map(v => parseFloat(v));
+    let x = isNaN(cur[0]) ? 50 : cur[0], y = isNaN(cur[1]) ? 50 : cur[1];
+    let sx, sy, ox, oy, drag = false;
+    const over = () => {
+      const bw = media.clientWidth, bh = media.clientHeight;
+      const nw = media.naturalWidth || media.videoWidth || bw, nh = media.naturalHeight || media.videoHeight || bh;
+      const s = getComputedStyle(media).objectFit === 'contain' ? Math.min(bw / nw, bh / nh) : Math.max(bw / nw, bh / nh);
+      return [nw * s - bw, nh * s - bh];
+    };
+    const put = () => { media.style.objectPosition = `${x.toFixed(1)}% ${y.toFixed(1)}%`; };
+    const clamp = v => Math.max(0, Math.min(100, v));
+    const down = e => { e.preventDefault(); e.stopPropagation(); drag = true; sx = e.clientX; sy = e.clientY; ox = x; oy = y; fig.classList.add('tut'); };
+    const move = e => {
+      if (!drag) return;
+      const [vx, vy] = over();
+      if (Math.abs(vx) > 1) x = clamp(ox - (e.clientX - sx) / vx * 100);
+      if (Math.abs(vy) > 1) y = clamp(oy - (e.clientY - sy) / vy * 100);
+      put();
+    };
+    const save = () => op('set', m + '.konum', `${Math.round(x)}% ${Math.round(y)}%`);
+    const up = () => { if (!drag) return; drag = false; fig.classList.remove('tut'); off(); save(); };
+    const dbl = e => { e.preventDefault(); e.stopPropagation(); x = 50; y = 50; put(); off(); op('set', m + '.konum', ''); };
+    const key = e => { if (e.key === 'Escape') off(); };
+    const stop = e => { if (e.target.closest('.za-pan')) { e.preventDefault(); e.stopPropagation(); } };
+    function off() {
+      fig.classList.remove('za-pan', 'tut');
+      fig.removeEventListener('mousedown', down); fig.removeEventListener('dblclick', dbl);
+      removeEventListener('mousemove', move); removeEventListener('mouseup', up); removeEventListener('keydown', key);
+      document.removeEventListener('click', stop, true);
+      panOff = null;
+    }
+    fig.addEventListener('mousedown', down); fig.addEventListener('dblclick', dbl);
+    addEventListener('mousemove', move); addEventListener('mouseup', up); addEventListener('keydown', key);
+    document.addEventListener('click', stop, true);
+    panOff = off;
+  }
+
   document.addEventListener('mouseover', e => {
+    if (panOff) return;
     const m = e.target.closest('[data-m]');
     if (m) { showFloat(m, mediaButtons(m)); return; }
     const li = e.target.closest('[data-li]');

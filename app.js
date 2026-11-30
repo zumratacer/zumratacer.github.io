@@ -225,10 +225,11 @@
   function mediaEl(o, eager) {
     const src = esc(media(o.src));
     if (!o.src) return EDIT ? '<span class="bos">Görsel seç</span>' : '';
+    const pos = /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(o.konum || '') ? ` style="object-position:${o.konum}"` : '';
     if (isVideo(o.src)) {
-      return `<video src="${src}"${o.kapak ? ` poster="${esc(media(o.kapak))}"` : ''} muted loop playsinline ${o.buyuk ? '' : 'autoplay '}${EDIT ? '' : 'controls '}preload="metadata" aria-label="${esc(o.alt)}"></video>`;
+      return `<video src="${src}"${pos}${o.kapak ? ` poster="${esc(media(o.kapak))}"` : ''} muted loop playsinline ${o.buyuk ? '' : 'autoplay '}${EDIT ? '' : 'controls '}preload="metadata" aria-label="${esc(o.alt)}"></video>`;
     }
-    return `<img src="${src}" alt="${esc(o.alt)}"${eager ? '' : ' loading="lazy"'}>`;
+    return `<img src="${src}" alt="${esc(o.alt)}"${pos}${eager ? '' : ' loading="lazy"'}>`;
   }
 
   function sectionHTML(b, n, x) {

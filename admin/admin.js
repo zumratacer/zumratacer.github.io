@@ -43,7 +43,8 @@
     ['sahne', 'Büyük sahne (tek görsel + açıklama, kâğıt zemin)'],
     ['hikaye', 'Sahne şeridi (yana kayan, numaralı, kâğıt zemin)'],
     ['foto', 'Fotoğraf ızgarası (Büyük = geniş)'],
-    ['web', 'Web sitesi (1. öğe masaüstü, 2. öğe telefon ekranı)']
+    ['web', 'Web sitesi (1. öğe masaüstü, 2. öğe telefon ekranı)'],
+    ['sunum', 'Sunum sayfaları (Behance gibi: tam genişlik, kırpmadan alt alta)']
   ];
   const OGE = [
     { k: 'src', l: 'Görsel / video', t: 'media' },

@@ -139,7 +139,8 @@
     },
     "isik": {
       "yog": 50,
-      "yum": 5
+      "yum": 0,
+      "boy": 90
     }
   },
   "anasayfa": {

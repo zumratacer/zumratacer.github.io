@@ -74,6 +74,16 @@
   .za-pan{cursor:grab!important;outline:2px solid var(--accent)!important;outline-offset:2px}
   .za-pan.tut{cursor:grabbing!important}
   .za-pan img,.za-pan video{pointer-events:none;transition:none!important;transform:none!important}
+  [data-sections]>[data-s]{position:relative}
+  .za-grip{position:absolute;right:0;top:6px;z-index:7;display:flex;align-items:center;gap:5px;font:500 11.5px Inter,Arial,sans-serif;color:#2f6fed;background:#fff;border:1.5px solid #2f6fed;border-radius:99px;padding:4px 10px 4px 8px;cursor:grab;opacity:.35;transition:opacity .15s;touch-action:none;user-select:none}
+  .za-grip b{font-size:14px;line-height:1;letter-spacing:-1px}
+  [data-s]:hover>.za-grip,.za-grip:focus-visible{opacity:1}
+  [data-s].za-tasinan{opacity:.35}
+  .za-sirala,.za-sirala *{cursor:grabbing!important}
+  .za-ins.za-yer::before{border-top:3px solid #2f6fed}
+  .za-ins.za-yer button,.za-add.za-yer{opacity:1;outline:3px solid #2f6fed}
+  [data-li].za-li-tut{opacity:.4}
+  [data-li].za-li-hedef{outline:2.5px solid #2f6fed;outline-offset:3px;border-radius:6px}
   .za-tasinir{cursor:move}
   .za-tasinir [data-k]{cursor:inherit}
   .za-g{position:fixed;z-index:90;pointer-events:none;background:#e0478a;display:none}
@@ -162,7 +172,7 @@
 
   // ---------- Seçim ----------
   // secim: {tip, yol | k, ...}  tip = parca | kutu | yazi | sayfa | bolum | oge | liste | proje
-  const UI = '.za-tools,.za-sel,.za-ins,.za-add,.za-tip,.za-pick,input,select,textarea';
+  const UI = '.za-tools,.za-sel,.za-ins,.za-add,.za-grip,.za-tip,.za-pick,input,select,textarea';
   const anahtar = s => s ? s.tip + ':' + (s.yol || s.k) : '';
   let secim = null, secEl = null, uzerinde = null, ilkSecim = false, yut = false;
   const AD = { kutu: 'Görsel kutusu', yazi: 'Yazı kutusu', sayfa: 'Sayfa', bolum: 'Bölüm', oge: 'Görsel', liste: 'Öğe', proje: 'Proje kartı' };
@@ -220,6 +230,7 @@
       const tt = secim.tip === 'parca' ? (PARCA.boyutlu(secim.k) ? ['a', 'b', 'c', 'd'] : []) : (TUTAMAC[secim.tip] || []);
       box.querySelectorAll('.tt').forEach(t => { t.style.display = tt.some(c => t.classList.contains(c)) ? 'block' : 'none'; });
       if (secim.tip === 'sayfa') secEl.classList.add('za-acik');
+      if (!sessiz && secim.tip === 'parca' && secEl.querySelectorAll('[data-li]').length > 1) tip('İçindeki öğelerin sırasını değiştirmek için birini tutup diğerinin üstüne sürükle.', 3500);
     }
     P.__zaSecili = spekOf(secim);
     place();
@@ -257,6 +268,7 @@
       return;
     }
     if (!ayni) { sec(h); if (!yazida) ilkSecim = true; }
+    if (h.tip === 'liste') listeBas(e, h);
   }, true);
 
   on(document, 'click', e => {
@@ -370,7 +382,10 @@
     const o = get(m); if (!o) return;
     const M = metric(pg);
     const st = { x: +o.x || 1, y: +o.y || 1, w: +o.w || 1, h: +o.h || 1 };
-    const sx = e.clientX, sy = e.clientY; let cur = { ...st }, oyna = false;
+    const sx = e.clientX, sy = e.clientY; let cur = { ...st }, oyna = false, esi = null;
+    // Başka bir kutunun üstüne bırakılırsa ikisi yer değiştirir (Alt basılıyken serbest taşır)
+    const digerleri = [...pg.querySelectorAll(':scope > figure[data-m]')].filter(f => f !== fig);
+    const rects = digerleri.map(f => [f, f.getBoundingClientRect()]);
     e.preventDefault();
     surukle = true;
     const mv = ev => {
@@ -378,14 +393,27 @@
       if (!oyna) { oyna = true; ilkSecim = false; pg.classList.add('za-on'); fig.classList.add('za-tut'); }
       const dx = Math.round((ev.clientX - sx) / (M.cw + M.gx)), dy = Math.round((ev.clientY - sy) / (M.rh + M.gy));
       cur = { ...st, x: clamp(st.x + dx, 1, C12 - st.w + 1), y: clamp(st.y + dy, 1, M.R - st.h + 1) };
+      const yeni = ev.altKey ? null : ((rects.find(([, r]) => ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) || [])[0] || null);
+      if (yeni !== esi) { if (esi) esi.classList.remove('za-hedef'); esi = yeni; if (esi) esi.classList.add('za-hedef'); }
       area(fig, cur); place();
-      showOlcu(ev, `sütun ${cur.x} · satır ${cur.y}`);
+      showOlcu(ev, esi ? 'Bırak: yer değiştirsinler' : `sütun ${cur.x} · satır ${cur.y}`);
     };
     const up = () => {
       removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       surukle = null; hideOlcu(); pg.classList.remove('za-on'); fig.classList.remove('za-tut');
+      if (esi) esi.classList.remove('za-hedef');
       if (!oyna) return;
       yut = true; setTimeout(() => { yut = false; }, 0);
+      if (esi) {
+        const s = pg.dataset.pg, nb = JSON.parse(JSON.stringify(get(s)));
+        const a = nb.ogeler[+m.split('.').pop()], b = nb.ogeler[+esi.dataset.m.split('.').pop()];
+        if (a && b) {
+          const yer = ['x', 'y', 'w', 'h'], ay = yer.map(k => a[k]);
+          yer.forEach(k => { a[k] = b[k]; }); yer.forEach((k, n) => { b[k] = ay[n]; });
+          op('set', s, nb);
+          return;
+        }
+      }
       if (['x', 'y'].every(k => cur[k] === st[k])) return;
       ['x', 'y'].forEach(k => P.__zaSet(m + '.' + k, cur[k]));
       Object.assign(o, cur); place();
@@ -529,6 +557,74 @@
     [...secs.children].filter(c => c.matches('[data-s]')).forEach((sec, i) => secs.insertBefore(ekle(i), sec));
     const n = secs.querySelectorAll(':scope > [data-s]').length;
     secs.appendChild(btn('+ Sayfa ekle  ·  boş sayfa ya da hazır şablon', () => P.__zaSayfaSec && P.__zaSayfaSec(yol, n), 'za-add big'));
+    // Sayfaların sırası: sağ üstteki "Taşı" tutamacından yukarı / aşağı sürükle
+    [...secs.querySelectorAll(':scope > [data-s]')].forEach((s, i) => {
+      const g = document.createElement('div'); g.className = 'za-grip'; g.title = 'Sürükle: bu sayfayı yukarı ya da aşağı taşı';
+      g.innerHTML = '<b>⋮⋮</b> Taşı';
+      on(g, 'pointerdown', e => { if (e.button === 0) siraBas(e, s, i, yol); });
+      s.prepend(g);
+    });
+  }
+  function siraBas(e, s, i, yol) {
+    e.preventDefault(); e.stopPropagation();
+    const list = [...secs.querySelectorAll(':scope > [data-s]')];
+    const yerler = [...secs.querySelectorAll(':scope > .za-ins'), secs.querySelector(':scope > .za-add')];
+    let k = i, oyna = false, akis = 0;
+    surukle = true; hov.style.display = 'none';
+    const isaret = () => yerler.forEach((y, j) => y && y.classList.toggle('za-yer', oyna && j === k && k !== i && k !== i + 1));
+    const kay = setInterval(() => { if (akis) scrollBy(0, akis); }, 16);
+    const mv = ev => {
+      if (!oyna) { if (Math.abs(ev.clientY - e.clientY) < 5) return; oyna = true; s.classList.add('za-tasinan'); document.documentElement.classList.add('za-sirala'); }
+      k = list.findIndex(x => { const r = x.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
+      if (k < 0) k = list.length;
+      akis = ev.clientY < 70 ? -14 : ev.clientY > innerHeight - 70 ? 14 : 0;
+      isaret();
+      showOlcu(ev, k === i || k === i + 1 ? 'Yerinde' : `Sayfa ${k > i ? k : k + 1}. sıraya`);
+    };
+    const up = () => {
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      clearInterval(kay); surukle = null; hideOlcu();
+      s.classList.remove('za-tasinan'); document.documentElement.classList.remove('za-sirala');
+      oyna = false; isaret();
+      if (k === i || k === i + 1) return;
+      const j = k > i ? k - 1 : k, b = get(yol + '.' + i) || {};
+      const spek = b.tur === 'sayfa' ? { tip: 'sayfa', yol: yol + '.' + j, ad: 'Sayfa ' + (j + 1) } : { tip: 'bolum', yol: yol + '.' + j, ad: 'Bölüm ' + (j + 1) };
+      P.__zaSecili = spek;
+      op('tasi', yol + '.' + i, j);
+      P.__zaInspect && P.__zaInspect(spek);
+    };
+    on(window, 'pointermove', mv); on(window, 'pointerup', up); on(window, 'pointercancel', up);
+  }
+
+  // Liste öğesinin sırası (etiketler, bilgi kutuları…): öğeyi başka bir öğenin üstüne sürükle
+  function listeBas(e, h) {
+    const el = h.el, list = el.parentElement.closest('[data-list]'); if (!list) return;
+    const kardes = [...list.querySelectorAll('[data-li]')].filter(x => x.parentElement.closest('[data-list]') === list);
+    const i = kardes.indexOf(el); if (i < 0 || kardes.length < 2) return;
+    const sx = e.clientX, sy = e.clientY; let oyna = false, hedef = null;
+    const mv = ev => {
+      if (!oyna) { if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return; oyna = true; surukle = true; ilkSecim = false; el.classList.add('za-li-tut'); }
+      document.getSelection().removeAllRanges();
+      let en = null, ed = Infinity;
+      kardes.forEach(x => { const r = x.getBoundingClientRect(); const d = Math.hypot(Math.max(r.left - ev.clientX, 0, ev.clientX - r.right), Math.max(r.top - ev.clientY, 0, ev.clientY - r.bottom)); if (d < ed) { ed = d; en = x; } });
+      if (ed > 60) en = null;
+      if (hedef !== en) { if (hedef) hedef.classList.remove('za-li-hedef'); hedef = en; if (hedef && hedef !== el) hedef.classList.add('za-li-hedef'); }
+      showOlcu(ev, hedef && hedef !== el ? `${kardes.indexOf(hedef) + 1}. sıraya` : 'Başka bir öğenin üstüne bırak');
+    };
+    const up = () => {
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      hideOlcu(); el.classList.remove('za-li-tut'); if (hedef) hedef.classList.remove('za-li-hedef');
+      if (!oyna) return;
+      surukle = null; yut = true; setTimeout(() => { yut = false; }, 0);
+      const j = hedef ? kardes.indexOf(hedef) : i;
+      if (j === i || j < 0) return;
+      const ly = list.dataset.list, spek = { tip: 'liste', yol: ly + '.' + j, ad: 'Öğe' };
+      if (h.link) spek.link = ly + '.' + j + '.link';
+      P.__zaSecili = spek;
+      op('tasi', h.yol, j);
+      P.__zaInspect && P.__zaInspect(spek);
+    };
+    on(window, 'pointermove', mv); on(window, 'pointerup', up); on(window, 'pointercancel', up);
   }
 
   // ---------- Listelere ekleme düğmesi ----------
@@ -638,6 +734,7 @@
       pembe: { yol: isikYolu, min: 30, max: 260, def: 100, orta: true },
       isim: { yol: () => 'isimBoyut', min: 40, max: 160, def: 76, orta: true },
       baslik: { yol: () => 'baslikBoyut', min: 60, max: 150, def: 100, orta: true },
+      rozet: { yol: () => 'rozetBoyut', min: 60, max: 240, def: 110 },
       sol: { gen: 1 }, sag: { gen: -1 }
     };
 
@@ -765,7 +862,7 @@
       const mv = ev => {
         const d = (ev.clientX - x0) * yon * (b.orta ? 2 : 1);
         const v = Math.max(b.min, Math.min(b.max, Math.round(v0 * (r0.width + d) / r0.width)));
-        setG(yol, v); design(); son = v;
+        setG(yol, v); design(); son = v; place();
         showOlcu(ev, 'Büyüklük %' + Math.round(v / b.def * 100));
       };
       const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); surukle = null; hideOlcu(); if (son != null) { P.__zaSet('gorunum.' + yol, son); P.__zaInspect && P.__zaInspect(spek(it)); } };

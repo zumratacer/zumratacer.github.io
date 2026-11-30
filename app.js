@@ -113,7 +113,7 @@
           ${a.buton2 ? `<a class="btn light" href="hakkimda.html"><span class="dot">✦</span><span${K('anasayfa.buton2')}>${esc(a.buton2)}</span></a>` : ''}
         </div>
       </section>
-      <div class="badge${D.gorunum.rozetGoster === false ? ' hide' : ''}" aria-hidden="true"${EDIT ? ' data-prompt="anasayfa.rozet" title="Dönen yazıyı değiştirmek için tıkla"' : ''}>
+      <div class="badge${D.gorunum.rozetGoster === false ? ' hide' : ''}" aria-hidden="true"${EDIT ? ' title="Tıkla: ayarları sağda açılır · sürükle: taşı"' : ''}>
         <svg viewBox="0 0 100 100"><defs><path id="circ" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>
         <text><textPath href="#circ" textLength="234" lengthAdjust="spacingAndGlyphs">${esc(a.rozet)}</textPath></text></svg>
         <span class="star">✦</span>
@@ -286,6 +286,10 @@
   // ---------- Serbest sayfa: 12 sütunlu ızgara, kutular istenen hücrelere oturur ----------
   const ORANLAR = { '16:9': 16 / 9, '3:2': 1.5, '4:3': 4 / 3, '21:9': 21 / 9, '1:1': 1, '4:5': 0.8 };
   const renk = v => (/^#[0-9a-f]{3,8}$/i.test(v || '') ? v : '');
+  // Videolarda ses düğmesi (videolar sessiz başlar; tıklanan videonun sesi açılır, diğerleri susar)
+  const SES = '<button class="ses" type="button" aria-label="Sesi aç" aria-pressed="false" title="Sesi aç / kapat">'
+    + '<svg class="k" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'
+    + '<svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>';
   function sayfaHTML(b, n, x, h, note, S, M) {
     const C = 12, R = Math.max(1, Math.min(60, Math.round(+b.satir) || 8));
     // oran 'ozel': sayfanın alt kenarı sürüklenince en/boy oranı serbestçe saklanır
@@ -312,7 +316,7 @@
       const sa = ms ? ` style="${ms}"` : '';
       let md = '';
       if (o.src) md = isVideo(o.src)
-        ? `<video src="${esc(media(o.src))}"${sa}${o.kapak ? ` poster="${esc(media(o.kapak))}"` : ''} muted loop playsinline autoplay preload="metadata" aria-label="${esc(o.alt)}"></video>`
+        ? `<video src="${esc(media(o.src))}"${sa}${o.kapak ? ` poster="${esc(media(o.kapak))}"` : ''} muted loop playsinline autoplay preload="metadata" aria-label="${esc(o.alt)}"></video>${EDIT ? '' : SES}`
         : `<img src="${esc(media(o.src))}" alt="${esc(o.alt)}"${sa}${n === 1 ? '' : ' loading="lazy"'}>`;
       else if (EDIT) md = '<span class="bos">Görsel bırak<br>ya da çift tıkla</span>';
       const fr = o.cerceve === 'telefon' ? 'tel' : o.cerceve === 'tarayici' ? 'tar' : '';
@@ -446,12 +450,35 @@
         const g = b.closest('section').querySelector('.g-hikaye');
         g.scrollBy({ left: +b.dataset.d * g.clientWidth * 0.8, behavior: 'smooth' });
       });
+      // video ses düğmesi: tıklanan videonun sesi açılır, diğerleri susar
+      document.addEventListener('click', e => {
+        const b = e.target.closest('.ses'); if (!b) return;
+        const v = b.parentElement.querySelector('video'); if (!v) return;
+        const ac = v.muted;
+        $$('.ses').forEach(x => { const w = x.parentElement.querySelector('video'); if (w && w !== v) w.muted = true; sesIsaret(x, false); });
+        v.muted = !ac; if (ac) { v.play().catch(() => {}); }
+        sesIsaret(b, ac);
+      });
     }
+    // sesi olmayan videolarda düğme gizlenir (tarayıcı söyleyebiliyorsa)
+    $$('.ses').forEach(b => {
+      const v = b.parentElement.querySelector('video'); if (!v) return;
+      const bak = () => {
+        let sesli = null;
+        if ('mozHasAudio' in v) sesli = v.mozHasAudio;
+        else if (v.audioTracks) sesli = v.audioTracks.length > 0;
+        else if ('webkitAudioDecodedByteCount' in v) sesli = v.webkitAudioDecodedByteCount > 0;
+        if (sesli === false) b.hidden = true;
+      };
+      const tu = () => { if (v.currentTime > 0.6) { v.removeEventListener('timeupdate', tu); bak(); } };
+      v.addEventListener('timeupdate', tu);
+    });
 
     // önizlemede bağlantılar panelin içinde kalsın
     if (parentWin) $$('a[target="_blank"]').forEach(a => a.removeAttribute('target'));
   }
   let bhOnce = false, totopOn = null, lbList = [], lbIdx = 0;
+  const sesIsaret = (b, acik) => { b.classList.toggle('acik', acik); b.setAttribute('aria-pressed', acik ? 'true' : 'false'); b.setAttribute('aria-label', acik ? 'Sesi kapat' : 'Sesi aç'); };
   function lbShow(i) {
     const img = $('#lightbox img'); if (!img || !lbList.length) return;
     lbIdx = (i + lbList.length) % lbList.length; const t = lbList[lbIdx]; img.src = t.currentSrc || t.src; img.alt = t.alt;
@@ -478,6 +505,7 @@
     s.setProperty('--hs', num(v.baslikBoyut, 100) / 100);
     s.setProperty('--w', num(v.sayfaGenisligi, 1280) + 'px');
     s.setProperty('--name', num(v.isimBoyut, 76) + 'px');
+    s.setProperty('--rozet', num(v.rozetBoyut, 110) + 'px');
     root.dataset.zemin = v.zemin === 'kareli' ? 'sis' : (v.zemin || 'sade');
     if (v.zemin === 'kareli') root.dataset.kare = '1'; else delete root.dataset.kare;
     s.setProperty('--zg', num(v.zeminYogunluk, 100) / 100);

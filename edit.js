@@ -135,7 +135,7 @@
   function mediaButtons(el) {
     const m = el.dataset.m, o = get(m) || {};
     const sec = get(parentPath(parentPath(m))) || {};
-    const big = { video: 'Yatay / tam genişlik', foto: 'Geniş', kare: 'Büyük', kitap: 'Büyük', gonderi: null, logo: null, 'logo-varyasyon': null, web: null }[sec.tur];
+    const big = { video: 'Yatay / tam genişlik', foto: 'Geniş', kare: 'Büyük', kitap: 'Büyük', gonderi: null, logo: null, 'logo-varyasyon': 'Kutuyu doldur', web: null }[sec.tur];
     return [
       btn('↺ Değiştir', async () => { const [f] = await pickFiles(false); if (!f) return; const p = await P.__zaAddFile(f); if (p) op('set', m + '.src', p); }, '', 'Görseli ya da videoyu değiştir'),
       big ? btn(big, () => op('toggle', m + '.buyuk'), o.buyuk ? 'on' : '') : null,

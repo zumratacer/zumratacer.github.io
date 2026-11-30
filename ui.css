@@ -238,6 +238,8 @@ h1 i{display:block}
 .g-pmlogo .wide{grid-row:span 2}
 .g-pmlogo .span2{grid-column:span 2;background:#fff}
 .g-pmlogo .dark{background:#151515;border-color:#151515}
+.g-pmlogo .big{padding:0;border:0;background:none}
+.g-pmlogo .big img,.g-pmlogo .big video{object-fit:cover}
 
 .web{display:grid;grid-template-columns:1fr 250px;gap:26px;align-items:end}
 .browser{border-radius:calc(var(--r)*.64);overflow:hidden;background:var(--surface);border:1px solid var(--line)}

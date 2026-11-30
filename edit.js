@@ -9,7 +9,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const op = (...a) => P.__zaOp(...a);
   const get = path => path.split('.').reduce((o, k) => (o == null ? o : o[k]), Z.D);
-  const TUR = [['gonderi', 'Gönderi ızgarası'], ['kare', 'Kare ızgara'], ['logo', 'Logo + görsel'], ['logo-varyasyon', 'Logo varyasyonları'], ['video', 'Video'], ['kitap', 'Görsel seçkisi'], ['sahne', 'Büyük sahne'], ['hikaye', 'Sahne şeridi'], ['foto', 'Fotoğraf ızgarası'], ['web', 'Web sitesi'], ['sunum', 'Sunum sayfaları']];
+  const TUR = [['gonderi', 'Gönderi ızgarası'], ['kare', 'Kare ızgara'], ['logo', 'Logo + görsel'], ['logo-varyasyon', 'Logo varyasyonları'], ['video', 'Video'], ['kitap', 'Görsel seçkisi'], ['sahne', 'Büyük sahne'], ['hikaye', 'Sahne şeridi'], ['foto', 'Fotoğraf ızgarası'], ['web', 'Web sitesi'], ['sunum', 'Sunum sayfaları'], ['sayfa', 'Serbest sayfa']];
 
   // ---------- Stil ----------
   const css = document.createElement('style');
@@ -53,7 +53,7 @@
   const btn = (label, fn, cls, title) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; if (title) b.title = title; b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(e); }); return b; };
   const pickFiles = (multi, accept) => new Promise(res => {
     const i = document.createElement('input'); i.type = 'file'; i.multiple = !!multi; i.accept = accept || 'image/*,video/mp4,video/webm';
-    i.addEventListener('change', () => res([...i.files])); i.click();
+    i.addEventListener('change', () => res([...i.files])); i.addEventListener('cancel', () => res([])); i.click();
   });
   const confirmDel = what => confirm(`${what} silinsin mi?`);
 
@@ -135,6 +135,7 @@
   function mediaButtons(el) {
     const m = el.dataset.m, o = get(m) || {};
     const sec = get(parentPath(parentPath(m))) || {};
+    if (sec.tur === 'sayfa') return kutuButtons(el, m, o);
     const big = { video: 'Yatay / tam genişlik', foto: 'Geniş', kare: 'Büyük', kitap: 'Büyük', gonderi: null, logo: null, 'logo-varyasyon': 'Kutuyu doldur', web: null }[sec.tur];
     return [
       btn('↺ Değiştir', async () => { const [f] = await pickFiles(false); if (!f) return; const p = await P.__zaAddFile(f); if (p) op('set', m + '.src', p); }, '', 'Görseli ya da videoyu değiştir'),
@@ -248,6 +249,7 @@
     hikaye: PAPER + R(8, 14, 44, 34, '#c9b494', '.9') + R(56, 14, 44, 34, '#c9b494', '.9') + R(104, 14, 16, 34, '#c9b494', '.5') + R(8, 52, 30, 3, '#5b4a3a', '.6') + R(56, 52, 30, 3, '#5b4a3a', '.6') + `<circle cx="92" cy="66" r="5" fill="none" stroke="#5b4a3a" stroke-opacity=".6"/><circle cx="106" cy="66" r="5" fill="none" stroke="#5b4a3a" stroke-opacity=".6"/>`,
     foto: R(6, 6, 52, 32) + R(62, 6, 24, 32) + R(90, 6, 24, 32) + R(6, 42, 24, 32) + R(34, 42, 24, 32) + R(62, 42, 52, 32),
     sunum: R(10, 4, 100, 22) + R(10, 28, 100, 26, '#101820', '.8') + R(10, 56, 100, 20),
+    sayfa: R(6, 6, 64, 68) + R(74, 6, 40, 30) + R(74, 40, 18, 34, '#101820', '.8') + R(96, 40, 18, 34),
     web: R(6, 8, 80, 64, '#fff', '1') + `<rect x="6" y="8" width="80" height="64" rx="3" fill="none" stroke="currentColor" stroke-opacity=".3"/>` + R(6, 8, 80, 8, 'currentColor', '.15') + R(12, 22, 68, 18) + R(12, 44, 32, 22) + R(48, 44, 32, 22) + R(92, 14, 22, 52, '#fff', '1', 5) + `<rect x="92" y="14" width="22" height="52" rx="5" fill="none" stroke="currentColor" stroke-opacity=".45"/>` + R(95, 22, 16, 14) + R(95, 40, 16, 20)
   };
   const ACIK = {
@@ -261,7 +263,8 @@
     hikaye: 'Yana kaydırılan görsel şeridi, oklarla gezilir.',
     foto: 'Fotoğraflar için 4 sütunlu ızgara, bazıları geniş.',
     web: 'Tarayıcı penceresinde kaydırılan site + telefon görünümü.',
-    sunum: 'Behance sunumu gibi: sayfalar tam genişlikte, kırpılmadan alt alta.'
+    sunum: 'Behance sunumu gibi: sayfalar tam genişlikte, kırpılmadan alt alta.',
+    sayfa: 'Izgaralı boş sayfa: kutuları sürükle, köşeden boyutla, içine görsel ya da video bırak.'
   };
   const lcss = document.createElement('style');
   lcss.textContent = `.za-pick{position:fixed;inset:0;z-index:200;background:rgba(16,24,32,.45);display:grid;place-items:center;padding:20px}
@@ -289,17 +292,288 @@
     const sub = document.createElement('p'); sub.className = 'sub'; sub.textContent = 'Birine tıkla, bölüm hemen o düzene geçer. Görsellerin silinmez; istediğin zaman geri dönebilirsin.';
     const grid = document.createElement('div'); grid.className = 'grid';
     TUR.forEach(([v, l]) => {
-      const c = btn('', () => { close(); if (v !== cur) op('set', s + '.tur', v); }, 'c' + (v === cur ? ' on' : ''));
+      const c = btn('', () => { close(); if (v === cur) return; if (v === 'sayfa') op('set', s, sayfayaCevir(get(s))); else op('set', s + '.tur', v); }, 'c' + (v === cur ? ' on' : ''));
       c.innerHTML = `<svg viewBox="0 0 120 80" aria-hidden="true">${SKETCH[v] || ''}</svg><b>${l}${v === cur ? ' · şu anki' : ''}</b><small>${ACIK[v] || ''}</small>`;
       grid.append(c);
     });
     box.append(x, h, sub, grid); ov.append(box); document.body.append(ov);
   }
 
+  // ---------- Serbest sayfa: ızgara, kutu sürükle / boyutla, şablonlar ----------
+  const C12 = 12;
+  const ORAN = [['16:9', 'Yatay 16:9', 7, 16 / 9], ['3:2', 'Yatay 3:2', 8, 1.5], ['4:3', 'Yatay 4:3', 9, 4 / 3], ['21:9', 'Panorama 21:9', 5, 21 / 9], ['1:1', 'Kare 1:1', 12, 1], ['4:5', 'Dikey 4:5', 15, .8], ['serbest', 'Serbest yükseklik', 8, 0]];
+  const oranOf = (o, R) => (ORAN.find(r => r[0] === o) || [])[3] || C12 / R;
+  const T = (ad, acik, oran, satir, k, zemin) => ({ ad, acik, oran, satir, k, zemin });
+  const SABLON = [
+    T('Tam görsel', 'Tek büyük görsel, kenardan kenara.', '16:9', 7, [[1, 1, 12, 7]]),
+    T('İkili', 'İki eşit görsel yan yana.', '16:9', 7, [[1, 1, 6, 7], [7, 1, 6, 7]]),
+    T('Büyük + iki küçük', 'Solda büyük, sağda üst üste iki görsel.', '3:2', 8, [[1, 1, 8, 8], [9, 1, 4, 4], [9, 5, 4, 4]]),
+    T('Mozaik', 'Dört görsel, farklı boylarda.', '3:2', 8, [[1, 1, 5, 8], [6, 1, 7, 4], [6, 5, 3, 4], [9, 5, 4, 4]]),
+    T('Üç telefon', 'Üç ekranı telefon çerçevesinde göster.', '16:9', 7, [[1, 1, 4, 7, 'telefon'], [5, 1, 4, 7, 'telefon'], [9, 1, 4, 7, 'telefon']], '#efece8'),
+    T('Tarayıcı + telefon', 'Web sitesi: masaüstü ve mobil birlikte.', '16:9', 7, [[1, 1, 9, 7, 'tarayici'], [10, 1, 3, 7, 'telefon']], '#efece8'),
+    T('Gönderi üçlüsü', 'Instagram 4:5 gönderileri ya da bir carousel.', 'serbest', 5, [[1, 1, 4, 5], [5, 1, 4, 5], [9, 1, 4, 5]]),
+    T('Gönderi ızgarası', '3×3 Instagram profili gibi.', 'serbest', 15, [0, 1, 2].flatMap(r => [0, 1, 2].map(c => [1 + c * 4, 1 + r * 5, 4, 5]))),
+    T('Logo sayfası', 'Büyük logo, yanında koyu ve açık hâlleri.', '16:9', 7, [[1, 1, 8, 7], [9, 1, 4, 4], [9, 5, 4, 3]]),
+    T('Dört kare', 'Dört eşit görsel yan yana.', 'serbest', 3, [[1, 1, 3, 3], [4, 1, 3, 3], [7, 1, 3, 3], [10, 1, 3, 3]])
+  ];
+  const kutu = (g, o = {}) => ({ src: o.src || '', alt: o.alt || '', kapak: o.kapak || '', x: g[0], y: g[1], w: g[2], h: g[3], cerceve: g[4] || o.cerceve || '', sigdir: !!o.sigdir, konum: o.konum || (g[4] === 'tarayici' ? '50% 0%' : ''), olcek: o.olcek || 1, zemin: o.zemin || '' });
+  const yeniSayfa = t => ({ tur: 'sayfa', baslik1: '', baslik2: '', not: '', url: '', sutun: '', oran: t.oran, satir: t.satir, bosluk: 12, zemin: t.zemin || '', kose: '', ogeler: (t.k || []).map(g => kutu(g)) });
+  const sabloUygula = (b, t) => {
+    const eski = (b.ogeler || []).filter(o => o.src);
+    const ogeler = t.k.map((g, i) => kutu(g, eski[i]));
+    const s = { ...b, tur: 'sayfa', oran: t.oran, satir: t.satir, zemin: t.zemin || b.zemin || '', ogeler };
+    eski.slice(t.k.length).forEach(o => yerlestir(s, o, 4, 4));
+    return s;
+  };
+  // Boş yer bul; yoksa serbest sayfada aşağı doğru büyü
+  function yerlestir(s, o, w, h) {
+    const R = +s.satir || 8, dolu = new Set();
+    (s.ogeler || []).forEach(k => { for (let y = +k.y; y < +k.y + +k.h; y++) for (let x = +k.x; x < +k.x + +k.w; x++) dolu.add(x + ',' + y); });
+    const bos = (x, y) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (dolu.has(i + ',' + j)) return false; return true; };
+    for (let y = 1; y + h - 1 <= R; y++) for (let x = 1; x + w - 1 <= C12; x++) if (bos(x, y)) { s.ogeler.push(kutu([x, y, w, h], o)); return true; }
+    if (s.oran === 'serbest' || !s.oran) { s.satir = R + h; s.ogeler.push(kutu([1, R + 1, w, h], o)); return true; }
+    s.ogeler.push(kutu([1, 1, w, h], o)); return false;
+  }
+  function sayfayaCevir(b) {
+    const s = { ...b, tur: 'sayfa', oran: 'serbest', satir: 1, bosluk: 12, zemin: '', kose: '', ogeler: [] };
+    s.satir = 0;
+    (b.ogeler || []).forEach(o => yerlestir(s, o, 4, 4));
+    s.satir = Math.max(4, s.satir);
+    return s;
+  }
+  const enAlt = b => Math.max(1, ...(b.ogeler || []).map(k => +k.y + +k.h - 1));
+
+  function sketch(oran, satir, k, zemin) {
+    const ar = oranOf(oran, satir), W = 120, H = Math.min(120, W / ar), cw = W / C12, rh = H / satir;
+    let s = `<rect width="${W}" height="${H}" rx="4" fill="${zemin || '#f3f2f1'}"/>`;
+    k.forEach(g => {
+      const x = (g[0] - 1) * cw + 1.5, y = (g[1] - 1) * rh + 1.5, w = g[2] * cw - 3, h = g[3] * rh - 3;
+      if (g[4] === 'telefon') { const pw = Math.min(w, h * 9 / 19.5), ph = pw * 19.5 / 9; s += `<rect x="${x + (w - pw) / 2}" y="${y + (h - ph) / 2}" width="${pw}" height="${ph}" rx="${pw * .15}" fill="#101820" fill-opacity=".85"/>`; }
+      else if (g[4] === 'tarayici') s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#fff"/><rect x="${x}" y="${y}" width="${w}" height="${Math.min(5, h * .12)}" fill="#c9c6c2"/>`;
+      else s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#101820" fill-opacity=".22"/>`;
+    });
+    return `<svg viewBox="0 0 ${W} ${H.toFixed(2)}" aria-hidden="true">${s}</svg>`;
+  }
+  function pickSayfa(s, yeniYol) {
+    const ov = document.createElement('div'); ov.className = 'za-pick';
+    const box = document.createElement('div'); box.className = 'in';
+    const close = () => { ov.remove(); removeEventListener('keydown', esc); };
+    const esc = e => { if (e.key === 'Escape') close(); };
+    addEventListener('keydown', esc);
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    const sec = (t, sub) => { const h = document.createElement('h4'); h.textContent = t; const p = document.createElement('p'); p.className = 'sub'; p.textContent = sub; const g = document.createElement('div'); g.className = 'grid'; box.append(h, p, g); return g; };
+    const sec0 = document.createElement('h3'); sec0.textContent = yeniYol ? 'Yeni sayfa ekle' : 'Şablon uygula';
+    box.append(btn('Kapat ✕', close, 'x'), sec0);
+    const sec1 = document.createElement('p'); sec1.className = 'sub';
+    sec1.textContent = yeniYol ? 'Boş bir sayfa seç ya da hazır bir şablonla başla. Sonra kutuları sürükleyip köşeden boyutlandırabilir, içlerine görsel/video bırakabilirsin.' : 'Görsellerin sırayla yeni şablonun kutularına yerleşir, hiçbiri silinmez.';
+    box.append(sec1);
+    const uygula = t => { close(); if (yeniYol) { const arr = get(yeniYol) || []; op('set', yeniYol + '.' + arr.length, yeniSayfa(t)); tip('Sayfa eklendi. Boş kutuya çift tıkla ya da görseli üzerine sürükle.'); } else op('set', s, sabloUygula(get(s), t)); };
+    if (yeniYol) {
+      const g = sec('Boş sayfa', 'Önce boyutunu seç; ızgara hazır gelir, kutuları sen çizersin (boş hücrelerde sürükle).');
+      ORAN.forEach(([v, l, satir]) => { const c = btn('', () => uygula({ oran: v, satir, k: [] }), 'c'); c.innerHTML = sketch(v, satir, []) + `<b>${l}</b>`; g.append(c); });
+    }
+    const g2 = sec('Hazır şablonlar', 'Kutular yerinde gelir; içlerini doldurman yeterli.');
+    SABLON.forEach(t => { const c = btn('', () => uygula(t), 'c'); c.innerHTML = sketch(t.oran, t.satir, t.k, t.zemin) + `<b>${t.ad}</b><small>${t.acik}</small>`; g2.append(c); });
+    if (yeniYol) {
+      const g3 = sec('Klasik bölüm', 'Eski otomatik düzenler (gönderi ızgarası, web sitesi, video…).');
+      const c = btn('', () => { close(); op('add', yeniYol); }, 'c'); c.innerHTML = `<svg viewBox="0 0 120 80" aria-hidden="true">${SKETCH.gonderi}</svg><b>Klasik bölüm</b><small>Sonra "Düzen" menüsünden türünü seçersin.</small>`; g3.append(c);
+    }
+    ov.append(box); document.body.append(ov);
+  }
+
+  const scss = document.createElement('style');
+  scss.textContent = `.za-pick h4{font:600 14px Inter,Arial,sans-serif;margin:18px 0 2px}
+  .za-cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(var(--sr),minmax(0,1fr));gap:inherit;z-index:0;opacity:0;transition:opacity .15s}
+  .pg[data-pg]:hover>.za-cells,.pg.za-on>.za-cells{opacity:1}
+  .za-cells i{border:1px dashed color-mix(in srgb,var(--accent) 60%,transparent);border-radius:4px;cursor:crosshair}
+  .pg[data-pg]{overflow:visible;min-height:60px}
+  .pg[data-pg]>figure{cursor:move;touch-action:none;user-select:none}
+  .pg[data-pg]>figure img,.pg[data-pg]>figure video{pointer-events:none;-webkit-user-drag:none}
+  .pg[data-pg]>figure.za-pan img,.pg[data-pg]>figure.za-pan video{pointer-events:none}
+  .pg[data-pg] .bos{min-height:0;text-align:center;padding:6px;line-height:1.35}
+  .za-rs{position:absolute;right:5px;bottom:5px;width:16px;height:16px;border-radius:5px;background:var(--accent);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:nwse-resize;z-index:6;opacity:0;transition:opacity .15s}
+  .pg[data-pg]>figure:hover>.za-rs,.pg.za-on .za-rs{opacity:1}
+  .za-draw{z-index:4;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent);border-radius:6px;pointer-events:none}
+  .pg>figure.za-tut{z-index:5;box-shadow:0 0 0 2px var(--accent),0 16px 40px -12px rgba(0,0,0,.45);opacity:.92}
+  .pg>figure.za-hedef{box-shadow:0 0 0 3px var(--accent)}
+  .za-olcu{position:fixed;z-index:80;background:#101820;color:#fff;font:600 12px Inter,sans-serif;padding:4px 9px;border-radius:99px;pointer-events:none;display:none}
+  .za-bar input[type=color]{width:28px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+  .za-bar .lbl{opacity:.75;padding:0 2px}`;
+  document.head.appendChild(scss);
+  const olcu = Object.assign(document.createElement('div'), { className: 'za-olcu' });
+  document.body.appendChild(olcu);
+  const showOlcu = (e, t) => { olcu.textContent = t; olcu.style.display = 'block'; olcu.style.left = e.clientX + 14 + 'px'; olcu.style.top = e.clientY + 14 + 'px'; };
+
+  const sel = (opts, val, fn, title) => {
+    const x = document.createElement('select'); if (title) x.title = title;
+    opts.forEach(([v, l]) => x.append(new Option(l, v, false, String(val ?? '') === String(v))));
+    x.addEventListener('change', () => fn(x.value)); x.addEventListener('click', e => e.stopPropagation());
+    return x;
+  };
+  const renkSec = (val, fn, title) => {
+    const i = document.createElement('input'); i.type = 'color'; i.value = /^#[0-9a-f]{6}$/i.test(val || '') ? val : '#ffffff'; i.title = title;
+    i.addEventListener('click', e => e.stopPropagation()); i.addEventListener('change', () => fn(i.value));
+    return i;
+  };
+  function sayfaBar(s, b) {
+    const R = +b.satir || 8;
+    const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = R + ' satır';
+    return [
+      btn('▦ Düzen ▾', () => pickLayout(s, b.tur), '', 'Bölüm türünü değiştir'),
+      btn('⊞ Şablon', () => pickSayfa(s, null), '', 'Hazır bir şablon uygula (görseller korunur)'),
+      sel(ORAN.map(o => [o[0], o[1]]), b.oran || 'serbest', v => op('set', s + '.oran', v), 'Sayfanın boyutu'),
+      btn('−', () => { if (R - 1 < enAlt(b)) { tip('En alttaki kutu bu satırda; önce onu yukarı taşı ya da küçült.'); return; } op('set', s + '.satir', R - 1); }, '', 'Bir satır azalt'),
+      lbl,
+      btn('+', () => op('set', s + '.satir', R + 1), '', 'Bir satır ekle'),
+      sel([['0', 'Boşluksuz'], ['6', 'Az boşluk'], ['12', 'Boşluk'], ['24', 'Geniş boşluk']], b.bosluk ?? 12, v => op('set', s + '.bosluk', +v), 'Kutular arası boşluk'),
+      sel([['', 'Yuvarlak köşe'], ['duz', 'Düz köşe']], b.kose || '', v => op('set', s + '.kose', v), 'Köşeler'),
+      renkSec(b.zemin, v => op('set', s + '.zemin', v), 'Sayfa zemin rengi'),
+      b.zemin ? btn('Zemin ✕', () => op('set', s + '.zemin', ''), '', 'Zemin rengini kaldır') : null,
+      btn('+ Görsel / video', async () => {
+        const fs = await pickFiles(true); if (!fs.length) return;
+        const nb = JSON.parse(JSON.stringify(get(s))); let tasti = false;
+        for (const f of fs) { const p = await P.__zaAddFile(f); if (p && !yerlestir(nb, { src: p, alt: f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') }, 4, 4)) tasti = true; }
+        op('set', s, nb); if (tasti) tip('Sayfada yer kalmadı; yeni kutular sol üstte, sürükleyip yerleştir.');
+      }, 'on'),
+      btn('↑', () => op('move', s, -1), '', 'Sayfayı yukarı taşı'),
+      btn('↓', () => op('move', s, 1), '', 'Sayfayı aşağı taşı'),
+      btn('Sil', () => { if (confirmDel('Bu sayfa ve içindeki kutular')) op('del', s); }, 'del')
+    ].filter(Boolean);
+  }
+  function kutuButtons(el, m, o) {
+    const media = () => el.querySelector('img,video');
+    const olc = d => {
+      const v = Math.round(Math.max(1, Math.min(4, (+o.olcek || 1) + d)) * 10) / 10;
+      o.olcek = v; P.__zaSet(m + '.olcek', v);
+      const md = media(); if (md) { md.style.transform = v > 1 ? `scale(${v})` : ''; md.style.transformOrigin = o.konum || '50% 50%'; }
+    };
+    const CER = [['', 'Çerçeve yok'], ['telefon', 'Telefon'], ['tarayici', 'Tarayıcı']];
+    return [
+      btn(o.src ? '↺ Değiştir' : '+ Görsel', async () => { const [f] = await pickFiles(false); if (!f) return; const p = await P.__zaAddFile(f); if (p) op('set', m + '.src', p); }, o.src ? '' : 'on', 'Görsel ya da video seç'),
+      sel(CER, o.cerceve || '', v => { const n = { ...get(m), cerceve: v }; if (v === 'tarayici' && !n.konum) n.konum = '50% 0%'; op('set', m, n); }, 'Kutunun çerçevesi'),
+      btn(o.sigdir ? 'Sığdır' : 'Doldur', () => op('toggle', m + '.sigdir'), '', o.sigdir ? 'Şu an görselin tamamı görünüyor; tıkla, kutuyu doldursun' : 'Şu an görsel kutuyu dolduruyor (kırpılıyor); tıkla, tamamı görünsün'),
+      o.src ? btn('✥ Kaydır', () => panMode(el, m, o), '', 'Görseli kutunun içinde kaydır (kırpma noktası)') : null,
+      o.src ? btn('−', () => olc(-.1), '', 'Uzaklaştır') : null,
+      o.src ? btn('+', () => olc(.1), '', 'Yakınlaştır') : null,
+      renkSec(o.zemin, v => op('set', m + '.zemin', v), 'Kutu zemin rengi'),
+      btn('⧉', () => { const s = parentPath(parentPath(m)); const nb = JSON.parse(JSON.stringify(get(s))); yerlestir(nb, { ...o }, +o.w, +o.h); op('set', s, nb); }, '', 'Kutunun kopyasını ekle'),
+      btn('Öne', () => op('move', m, 1), '', 'Üst üste binince öne getir'),
+      btn('Açıklama', () => { const v = prompt('Görselin açıklaması (Google ve görme engelliler için):', o.alt || ''); if (v != null) op('set', m + '.alt', v); }),
+      btn('Sil', () => { if (confirmDel('Bu kutu')) op('del', m); }, 'del')
+    ];
+  }
+
+  $$('.pg[data-pg]').forEach(pg => {
+    const s = pg.dataset.pg, b = get(s);
+    const R = Math.max(1, +b.satir || 8);
+    const cells = document.createElement('div'); cells.className = 'za-cells';
+    for (let i = 0; i < C12 * R; i++) { const c = document.createElement('i'); c.dataset.x = i % C12 + 1; c.dataset.y = Math.floor(i / C12) + 1; cells.append(c); }
+    pg.prepend(cells);
+    const metric = () => {
+      const r = pg.getBoundingClientRect(), cs = getComputedStyle(pg);
+      const gx = parseFloat(cs.columnGap) || 0, gy = parseFloat(cs.rowGap) || 0;
+      return { r, gx, gy, cw: (r.width - gx * (C12 - 1)) / C12, rh: (r.height - gy * (R - 1)) / R };
+    };
+    const clamp = (v, a, z) => Math.max(a, Math.min(z, v));
+    const cellAt = (e, M) => ({ x: clamp(Math.floor((e.clientX - M.r.left) / (M.cw + M.gx)) + 1, 1, C12), y: clamp(Math.floor((e.clientY - M.r.top) / (M.rh + M.gy)) + 1, 1, R) });
+    const area = (el, g) => { el.style.gridArea = `${g.y} / ${g.x} / span ${g.h} / span ${g.w}`; };
+
+    // Kutuyu taşı / boyutla
+    $$(':scope > figure[data-m]', pg).forEach(fig => {
+      const m = fig.dataset.m;
+      const rs = document.createElement('span'); rs.className = 'za-rs'; rs.title = 'Boyutlandır'; fig.append(rs);
+      fig.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || panOff || e.target.closest('.za-bar')) return;
+        const o = get(m); if (!o) return;
+        const M = metric(), boyut = e.target === rs;
+        const st = { x: +o.x || 1, y: +o.y || 1, w: +o.w || 1, h: +o.h || 1 };
+        const sx = e.clientX, sy = e.clientY; let cur = { ...st }, oyna = false;
+        e.preventDefault(); fig.setPointerCapture(e.pointerId);
+        const mv = ev => {
+          if (!oyna && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 5) return;
+          if (!oyna) { oyna = true; pg.classList.add('za-on'); fig.classList.add('za-tut'); fl.style.display = 'none'; }
+          const dx = Math.round((ev.clientX - sx) / (M.cw + M.gx)), dy = Math.round((ev.clientY - sy) / (M.rh + M.gy));
+          cur = boyut ? { ...st, w: clamp(st.w + dx, 1, C12 - st.x + 1), h: clamp(st.h + dy, 1, R - st.y + 1) }
+            : { ...st, x: clamp(st.x + dx, 1, C12 - st.w + 1), y: clamp(st.y + dy, 1, R - st.h + 1) };
+          area(fig, cur);
+          showOlcu(ev, boyut ? `${cur.w} × ${cur.h}` : `sütun ${cur.x} · satır ${cur.y}`);
+        };
+        const up = () => {
+          fig.removeEventListener('pointermove', mv); fig.removeEventListener('pointerup', up); fig.removeEventListener('pointercancel', up);
+          olcu.style.display = 'none'; pg.classList.remove('za-on'); fig.classList.remove('za-tut');
+          if (!oyna || ['x', 'y', 'w', 'h'].every(k => cur[k] === st[k])) return;
+          ['x', 'y', 'w', 'h'].forEach(k => { P.__zaSet(m + '.' + k, cur[k]); });
+          Object.assign(get(m), cur);
+        };
+        fig.addEventListener('pointermove', mv); fig.addEventListener('pointerup', up); fig.addEventListener('pointercancel', up);
+      });
+      fig.addEventListener('dblclick', async e => {
+        if (panOff) return; e.preventDefault();
+        const [f] = await pickFiles(false); if (!f) return;
+        const p = await P.__zaAddFile(f); if (p) op('set', m + '.src', p);
+      });
+    });
+
+    // Boş hücrelerde sürükleyerek yeni kutu çiz
+    cells.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || panOff) return;
+      const M = metric(), a = cellAt(e, M);
+      const d = document.createElement('div'); d.className = 'za-draw'; pg.append(d);
+      let g = { x: a.x, y: a.y, w: 1, h: 1 };
+      const calc = ev => { const c = cellAt(ev, M); g = { x: Math.min(a.x, c.x), y: Math.min(a.y, c.y), w: Math.abs(c.x - a.x) + 1, h: Math.abs(c.y - a.y) + 1 }; area(d, g); showOlcu(ev, `${g.w} × ${g.h}`); };
+      calc(e); pg.classList.add('za-on'); e.preventDefault(); cells.setPointerCapture(e.pointerId);
+      const mv = ev => calc(ev);
+      const up = async () => {
+        cells.removeEventListener('pointermove', mv); cells.removeEventListener('pointerup', up);
+        olcu.style.display = 'none'; pg.classList.remove('za-on');
+        const nb = JSON.parse(JSON.stringify(get(s)));
+        const [f] = await pickFiles(false);
+        const p = f ? await P.__zaAddFile(f) : '';
+        d.remove();
+        nb.ogeler = nb.ogeler || [];
+        nb.ogeler.push(kutu([g.x, g.y, g.w, g.h], p ? { src: p, alt: f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') } : {}));
+        op('set', s, nb);
+      };
+      cells.addEventListener('pointermove', mv); cells.addEventListener('pointerup', up);
+    });
+
+    // Masaüstünden dosya sürükle-bırak
+    let hedef = null;
+    const isaretle = el => { if (hedef === el) return; if (hedef) hedef.classList.remove('za-hedef'); hedef = el; if (el) el.classList.add('za-hedef'); };
+    pg.addEventListener('dragover', e => {
+      if (!e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+      pg.classList.add('za-on'); isaretle(e.target.closest('figure[data-m]'));
+    });
+    pg.addEventListener('dragleave', e => { if (!pg.contains(e.relatedTarget)) { pg.classList.remove('za-on'); isaretle(null); } });
+    pg.addEventListener('drop', async e => {
+      const fs = [...(e.dataTransfer ? e.dataTransfer.files : [])].filter(f => /^(image|video)\//.test(f.type));
+      if (!fs.length) return;
+      e.preventDefault(); pg.classList.remove('za-on');
+      const fig = e.target.closest('figure[data-m]'); isaretle(null);
+      if (fig && fs.length === 1) { const p = await P.__zaAddFile(fs[0]); if (p) op('set', fig.dataset.m + '.src', p); return; }
+      const M = metric(), c = cellAt(e, M);
+      const nb = JSON.parse(JSON.stringify(get(s))); nb.ogeler = nb.ogeler || [];
+      let ilk = true;
+      for (const f of fs) {
+        const p = await P.__zaAddFile(f); if (!p) continue;
+        const o = { src: p, alt: f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') };
+        if (ilk && !fig) { const w = Math.min(4, C12 - c.x + 1), h = Math.min(4, R - c.y + 1); nb.ogeler.push(kutu([c.x, c.y, w, h], o)); }
+        else yerlestir(nb, o, 4, 4);
+        ilk = false;
+      }
+      op('set', s, nb);
+    });
+  });
+  // Sayfa dışına bırakılan dosya tarayıcıda açılmasın
+  document.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+  document.addEventListener('drop', e => { if (!e.target.closest || !e.target.closest('.pg[data-pg]')) e.preventDefault(); });
+
   // ---------- Bölüm araç çubukları ----------
   $$('[data-s]').forEach(sec => {
     const s = sec.dataset.s, b = get(s);
     const bar = document.createElement('div'); bar.className = 'za-bar';
+    if (b.tur === 'sayfa') { bar.append(...sayfaBar(s, b)); sec.appendChild(bar); return; }
     const tur = btn('▦ ' + ((TUR.find(t => t[0] === b.tur) || [, 'Düzen'])[1]) + ' ▾', () => pickLayout(s, b.tur), '', 'Bölümün düzenini değiştir (örnek çizimleriyle)');
     const col = document.createElement('select');
     [['', 'Sütun: otomatik'], ['2', '2 sütun'], ['3', '3 sütun'], ['4', '4 sütun'], ['5', '5 sütun']].forEach(([v, l]) => col.append(new Option(l, v, false, String(b.sutun || '') === v)));
@@ -313,7 +587,7 @@
   });
   const secs = $('[data-sections]');
   if (secs) {
-    const add = btn('+ Yeni bölüm ekle', () => op('add', secs.dataset.sections), 'za-add big');
+    const add = btn('+ Sayfa ekle  ·  boyut ya da hazır şablon seç', () => pickSayfa(null, secs.dataset.sections), 'za-add big');
     secs.appendChild(add);
   }
 

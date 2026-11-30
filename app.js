@@ -257,6 +257,7 @@
       }).join('');
       return `<section class="block card kagit"${S}>${h.replace('</div>', nav + '</div>')}<div class="g ${hk ? 'g-hikaye' : 'g-sahne'}${EDIT ? '' : ' zoom'}">${figs}</div>${note}</section>`;
     }
+    if (b.tur === 'sayfa') return sayfaHTML(b, n, x, h, note, S, M);
     let cls = LAYOUT[b.tur] || 'g-post';
     if (b.tur === 'video' && items.length === 2 && !items.some(o => o.buyuk)) cls += ' g-reels-2';
     const zoom = b.tur !== 'video' && b.tur !== 'logo-varyasyon' && b.tur !== 'sunum' ? ' zoom' : '';
@@ -270,6 +271,36 @@
     }).join('');
     const cols = +b.sutun > 0 ? ` cols" style="--cols:${+b.sutun}` : '';
     return `<section class="block card${b.tur === 'kitap' ? ' kagit' : ''}"${S}>${h}<div class="g ${cls}${EDIT ? '' : zoom}${cols}">${figs}</div>${note}</section>`;
+  }
+
+  // ---------- Serbest sayfa: 12 sütunlu ızgara, kutular istenen hücrelere oturur ----------
+  const ORANLAR = { '16:9': 16 / 9, '3:2': 1.5, '4:3': 4 / 3, '21:9': 21 / 9, '1:1': 1, '4:5': 0.8 };
+  const renk = v => (/^#[0-9a-f]{3,8}$/i.test(v || '') ? v : '');
+  function sayfaHTML(b, n, x, h, note, S, M) {
+    const C = 12, R = Math.max(1, Math.min(60, Math.round(+b.satir) || 8));
+    const ar = ORANLAR[b.oran] || C / R;
+    const gap = b.bosluk === '' || b.bosluk == null ? 12 : Math.max(0, Math.min(60, +b.bosluk || 0));
+    const st = `--ar:${ar.toFixed(4)};--sr:${R};--gap:${gap}px${renk(b.zemin) ? `;--pz:${renk(b.zemin)}` : ''}`;
+    const cl = (v, a, z) => Math.max(a, Math.min(z, Math.round(+v) || a));
+    const figs = (b.ogeler || []).map((o, i) => {
+      const X = cl(o.x, 1, C), Y = cl(o.y, 1, R), W = cl(o.w, 1, C - X + 1), H = cl(o.h, 1, R - Y + 1);
+      const pos = /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(o.konum || '') ? o.konum : '';
+      const sc = Math.max(1, Math.min(4, +o.olcek || 1));
+      const ms = [pos ? `object-position:${pos}` : '', sc > 1 ? `transform:scale(${sc});transform-origin:${pos || '50% 50%'}` : ''].filter(Boolean).join(';');
+      const sa = ms ? ` style="${ms}"` : '';
+      let md = '';
+      if (o.src) md = isVideo(o.src)
+        ? `<video src="${esc(media(o.src))}"${sa}${o.kapak ? ` poster="${esc(media(o.kapak))}"` : ''} muted loop playsinline autoplay preload="metadata" aria-label="${esc(o.alt)}"></video>`
+        : `<img src="${esc(media(o.src))}" alt="${esc(o.alt)}"${sa}${n === 1 ? '' : ' loading="lazy"'}>`;
+      else if (EDIT) md = '<span class="bos">Görseli buraya sürükle<br>ya da çift tıkla</span>';
+      const fr = o.cerceve === 'telefon' ? 'tel' : o.cerceve === 'tarayici' ? 'tar' : '';
+      if (fr === 'tel') md = `<div class="cv">${md}</div>`;
+      if (fr === 'tar') md = `<div class="cv"><div class="bar"><i></i><i></i><i></i></div><div class="vw">${md}</div></div>`;
+      const c = [fr, o.sigdir ? 'sig' : ''].filter(Boolean).join(' ');
+      return `<figure${c ? ` class="${c}"` : ''} style="grid-area:${Y} / ${X} / span ${H} / span ${W}${renk(o.zemin) ? `;--bz:${renk(o.zemin)}` : ''}"${M(i)}>${md}</figure>`;
+    }).join('');
+    const bas = b.baslik1 || b.baslik2 || EDIT;
+    return `<section class="block sayfa-b${b.kose === 'duz' ? ' duz' : ''}"${S}>${bas ? h : ''}<div class="pg" style="${st}"${EDIT ? ` data-pg="${x}"` : ''}>${figs}</div>${b.not || EDIT ? note : ''}</section>`;
   }
 
   function renderProject() {

@@ -112,8 +112,8 @@
         "y": -10
       },
       "navMenu": {
-        "x": 29,
-        "y": 13,
+        "x": 165,
+        "y": 20,
         "w": 1520,
         "e": 348
       },
@@ -124,7 +124,17 @@
         "e": 175
       }
     },
-    "zemin": "kareli"
+    "zemin": "kareli",
+    "sayfaYer": {
+      "proje-yeni-proje-e2ii": {
+        "pembe": {
+          "x": 0,
+          "y": -34,
+          "w": 1520,
+          "e": 560
+        }
+      }
+    }
   },
   "anasayfa": {
     "baslik1": "Bakılan değil,",
@@ -215,7 +225,517 @@
       "ad": "Fotoğraf"
     }
   ],
-  "projeler": [],
+  "projeler": [
+    {
+      "kod": "pm-dergi",
+      "gizli": false,
+      "stil": "dergi",
+      "baslik1": "PM",
+      "baslik2": "Dergi",
+      "kapak": "img/yuklenen/pm-kapak-mx3glrnn.jpg",
+      "kapakKonum": "",
+      "ozet": "Play Medya için PM Dergi: logo, görsel kimlik, web arayüzü, uygulama ikonu, Instagram gönderileri ve tanıtım videoları.",
+      "aciklama": "PM Dergi’nin logosunu ve görsel kimliğini tasarladım; web sitesinin arayüzünü, uygulama ikonunu, Instagram röportaj gönderilerini ve tanıtım videolarını hazırladım.",
+      "kategoriler": [
+        "marka",
+        "grafik",
+        "sosyal",
+        "web",
+        "video"
+      ],
+      "etiketler": [
+        "Logo",
+        "Görsel kimlik",
+        "Web arayüzü",
+        "Sosyal medya",
+        "Hareket tasarımı"
+      ],
+      "bilgiler": [
+        {
+          "etiket": "Müşteri",
+          "deger": "Play Medya",
+          "link": ""
+        },
+        {
+          "etiket": "Yaptıklarım",
+          "deger": "Logo, kimlik, web arayüzü, sosyal medya, video",
+          "link": ""
+        },
+        {
+          "etiket": "Canlı site",
+          "deger": "pmdergi.com.tr ↗",
+          "link": "https://pmdergi.com.tr"
+        }
+      ],
+      "bolumler": [
+        {
+          "tur": "sayfa",
+          "baslik1": "Logo",
+          "baslik2": "tasarımı",
+          "not": "",
+          "url": "",
+          "oran": "ozel",
+          "satir": 8,
+          "bosluk": 12,
+          "zemin": "",
+          "kose": "",
+          "genislik": 100,
+          "ogeler": [
+            {
+              "src": "img/yuklenen/pm-logo-01-mx3hx4a5.png",
+              "alt": "PM Dergi logosu, açık zemin",
+              "kapak": "",
+              "x": 1,
+              "y": 5,
+              "w": 8,
+              "h": 4,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": "#f4f1ec"
+            },
+            {
+              "src": "img/yuklenen/pm-logo-03-mx3hwr94.png",
+              "alt": "pm logo 03",
+              "kapak": "",
+              "x": 9,
+              "y": 5,
+              "w": 4,
+              "h": 4,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/logo-koyu-zemin-ortali-mx3hxrod.png",
+              "alt": "logo koyu zemin ortali",
+              "kapak": "",
+              "x": 1,
+              "y": 1,
+              "w": 12,
+              "h": 4,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            }
+          ],
+          "ar": 1.5608
+        },
+        {
+          "tur": "sayfa",
+          "baslik1": "Logo",
+          "baslik2": "animasyonu",
+          "not": "",
+          "url": "",
+          "oran": "16:9",
+          "satir": 7,
+          "bosluk": 12,
+          "zemin": "",
+          "kose": "",
+          "genislik": 100,
+          "ogeler": [
+            {
+              "src": "video/yuklenen/pm-logo-animasyon-mx3glrnn.mp4",
+              "alt": "PM Dergi logo animasyonu",
+              "kapak": "",
+              "x": 1,
+              "y": 1,
+              "w": 12,
+              "h": 7,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": "#101820"
+            }
+          ]
+        },
+        {
+          "tur": "sayfa",
+          "baslik1": "Kimlik",
+          "baslik2": "sistemi",
+          "not": "",
+          "url": "",
+          "oran": "serbest",
+          "satir": 9,
+          "bosluk": 12,
+          "zemin": "",
+          "kose": "",
+          "genislik": 100,
+          "ogeler": [
+            {
+              "src": "img/yuklenen/pm-sembol-yapi-mx3gls24.jpg",
+              "alt": "Sembolün yapısı",
+              "kapak": "",
+              "x": 1,
+              "y": 1,
+              "w": 12,
+              "h": 6,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-renkler-mx3gls06.jpg",
+              "alt": "Renk paleti",
+              "kapak": "",
+              "x": 1,
+              "y": 7,
+              "w": 6,
+              "h": 3,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-tipografi-mx3gls3a.jpg",
+              "alt": "Tipografi",
+              "kapak": "",
+              "x": 7,
+              "y": 7,
+              "w": 6,
+              "h": 3,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            }
+          ]
+        },
+        {
+          "tur": "sayfa",
+          "baslik1": "Web",
+          "baslik2": "arayüzü",
+          "not": "",
+          "url": "",
+          "oran": "16:9",
+          "satir": 7,
+          "bosluk": 12,
+          "zemin": "",
+          "kose": "",
+          "genislik": 100,
+          "ogeler": [
+            {
+              "src": "img/yuklenen/pm-web-masaustu-mx3gls5s.jpg",
+              "alt": "PM Dergi masaüstü ana sayfa",
+              "kapak": "",
+              "x": 1,
+              "y": 1,
+              "w": 9,
+              "h": 7,
+              "cerceve": "tarayici",
+              "sigdir": false,
+              "konum": "50% 0%",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-web-mobil-ana-sayfa-mx3gls6p.jpg",
+              "alt": "PM Dergi mobil ana sayfa",
+              "kapak": "",
+              "x": 10,
+              "y": 1,
+              "w": 3,
+              "h": 7,
+              "cerceve": "telefon",
+              "sigdir": false,
+              "konum": "50% 0%",
+              "olcek": 1,
+              "zemin": ""
+            }
+          ]
+        },
+        {
+          "tur": "sayfa",
+          "baslik1": "Ekranlarda",
+          "baslik2": "PM Dergi",
+          "not": "",
+          "url": "",
+          "oran": "3:2",
+          "satir": 8,
+          "bosluk": 12,
+          "zemin": "",
+          "kose": "",
+          "genislik": 100,
+          "ogeler": [
+            {
+              "src": "img/yuklenen/pm-ekran-tablet-web-site-mx3glriu.jpg",
+              "alt": "Tablette PM Dergi web sitesi",
+              "kapak": "",
+              "x": 7,
+              "y": 1,
+              "w": 6,
+              "h": 4,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-ekran-telefon-mobil-site-mx3glrkn.jpg",
+              "alt": "Telefonda mobil site",
+              "kapak": "",
+              "x": 1,
+              "y": 1,
+              "w": 6,
+              "h": 8,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-ekran-uygulama-ikonu-mx3glrnc.jpg",
+              "alt": "Uygulama ikonu",
+              "kapak": "",
+              "x": 7,
+              "y": 5,
+              "w": 6,
+              "h": 4,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            }
+          ]
+        },
+        {
+          "tur": "sayfa",
+          "baslik1": "Instagram",
+          "baslik2": "gönderileri",
+          "not": "",
+          "url": "",
+          "oran": "serbest",
+          "satir": 15,
+          "bosluk": 12,
+          "zemin": "",
+          "kose": "",
+          "genislik": 100,
+          "ogeler": [
+            {
+              "src": "img/yuklenen/pm-post-bircag-kilic-1-mx3glrol.jpg",
+              "alt": "Röportaj gönderisi, bircag kilic, 1. kart",
+              "kapak": "",
+              "x": 1,
+              "y": 1,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-post-bircag-kilic-2-mx3glrp9.jpg",
+              "alt": "Röportaj gönderisi, bircag kilic, 2. kart",
+              "kapak": "",
+              "x": 5,
+              "y": 1,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-post-bircag-kilic-3-mx3glrrg.jpg",
+              "alt": "Röportaj gönderisi, bircag kilic, 3. kart",
+              "kapak": "",
+              "x": 9,
+              "y": 1,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-post-didem-sezer-1-mx3glrt6.jpg",
+              "alt": "Röportaj gönderisi, didem sezer, 1. kart",
+              "kapak": "",
+              "x": 1,
+              "y": 6,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-post-didem-sezer-2-mx3glrub.jpg",
+              "alt": "Röportaj gönderisi, didem sezer, 2. kart",
+              "kapak": "",
+              "x": 5,
+              "y": 6,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-post-didem-sezer-3-mx3glrve.jpg",
+              "alt": "Röportaj gönderisi, didem sezer, 3. kart",
+              "kapak": "",
+              "x": 9,
+              "y": 6,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-post-hande-safak-cepni-1-mx3glrx3.jpg",
+              "alt": "Röportaj gönderisi, hande safak cepni, 1. kart",
+              "kapak": "",
+              "x": 1,
+              "y": 11,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-post-hande-safak-cepni-2-mx3glrxq.jpg",
+              "alt": "Röportaj gönderisi, hande safak cepni, 2. kart",
+              "kapak": "",
+              "x": 5,
+              "y": 11,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/pm-post-hande-safak-cepni-3-mx3glryh.jpg",
+              "alt": "Röportaj gönderisi, hande safak cepni, 3. kart",
+              "kapak": "",
+              "x": 9,
+              "y": 11,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            }
+          ]
+        },
+        {
+          "tur": "sayfa",
+          "baslik1": "Tanıtım",
+          "baslik2": "videoları",
+          "not": "",
+          "url": "",
+          "oran": "serbest",
+          "satir": 7,
+          "bosluk": 12,
+          "zemin": "",
+          "kose": "",
+          "genislik": 100,
+          "ogeler": [
+            {
+              "src": "video/pm-teaser.mp4",
+              "alt": "PM Dergi tanıtım videosu",
+              "kapak": "video/pm-teaser.jpg",
+              "x": 3,
+              "y": 1,
+              "w": 4,
+              "h": 7,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "video/pm-reels.mp4",
+              "alt": "PM Dergi reels videosu",
+              "kapak": "video/pm-reels.jpg",
+              "x": 7,
+              "y": 1,
+              "w": 4,
+              "h": 7,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kod": "yeni-proje-e2ii",
+      "gizli": true,
+      "baslik1": "Yeni",
+      "baslik2": "proje",
+      "kapak": "",
+      "kapakKonum": "",
+      "ozet": "Kart üzerindeki kısa açıklama.",
+      "kategoriler": [],
+      "etiketler": [
+        "Etiket"
+      ],
+      "aciklama": "Projeyi anlatan birkaç cümle.",
+      "bilgiler": [
+        {
+          "etiket": "Müşteri",
+          "deger": "Müşteri adı",
+          "link": ""
+        },
+        {
+          "etiket": "Yaptıklarım",
+          "deger": "Logo, sosyal medya…",
+          "link": ""
+        }
+      ],
+      "bolumler": [
+        {
+          "tur": "gonderi",
+          "baslik1": "Yeni",
+          "baslik2": "bölüm",
+          "url": "",
+          "not": "",
+          "sutun": "",
+          "ogeler": []
+        }
+      ]
+    }
+  ],
   "hakkimda": {
     "baslik1": "Merhaba,",
     "baslik2": "ben Zümra.",

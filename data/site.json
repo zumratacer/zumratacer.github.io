@@ -697,43 +697,6 @@
           ]
         }
       ]
-    },
-    {
-      "kod": "yeni-proje-e2ii",
-      "gizli": true,
-      "baslik1": "Yeni",
-      "baslik2": "proje",
-      "kapak": "",
-      "kapakKonum": "",
-      "ozet": "Kart üzerindeki kısa açıklama.",
-      "kategoriler": [],
-      "etiketler": [
-        "Etiket"
-      ],
-      "aciklama": "Projeyi anlatan birkaç cümle.",
-      "bilgiler": [
-        {
-          "etiket": "Müşteri",
-          "deger": "Müşteri adı",
-          "link": ""
-        },
-        {
-          "etiket": "Yaptıklarım",
-          "deger": "Logo, sosyal medya…",
-          "link": ""
-        }
-      ],
-      "bolumler": [
-        {
-          "tur": "gonderi",
-          "baslik1": "Yeni",
-          "baslik2": "bölüm",
-          "url": "",
-          "not": "",
-          "sutun": "",
-          "ogeler": []
-        }
-      ]
     }
   ],
   "hakkimda": {

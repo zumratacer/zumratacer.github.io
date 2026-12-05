@@ -563,7 +563,6 @@
         "Çocuk Kitabı",
         "İllüstrasyon",
         "Karakter Tasarımı",
-        "Sanat Yönetimi",
         "Storyboard",
         "Görsel Hikâye Anlatımı"
       ],
@@ -576,7 +575,7 @@
         },
         {
           "etiket": "Yaptıklarım",
-          "deger": "Sanat yönetimi, karakter ve mekân tasarımı, sahne kurgusu, sunum",
+          "deger": "karakter ve mekân tasarımı, sahne kurgusu, sunum",
           "link": ""
         },
         {

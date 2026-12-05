@@ -92,6 +92,36 @@
   .za-pick b{font-weight:600;font-size:13.5px}
   .za-pick small{color:#6b6f73;font-size:12px;line-height:1.35}
   .za-pick .x{all:unset;float:right;cursor:pointer;font-size:13px;padding:5px 12px;border-radius:99px;background:#f0eeec}
+  .za-pick svg.dzik{color:#c4bdb5;background:#f6f5f3;padding:10px 14px;aspect-ratio:50/36;height:auto}
+  .za-pick button.c:hover svg.dzik{color:#b8607a}
+  .za-pick .yigin.dzy{flex-direction:row;flex-wrap:wrap}
+  .za-pick .yigin.dzy svg{width:calc(50% - 2px);padding:6px 8px;background:#fff}
+  .za-pick .kw{display:flex;flex-direction:column;gap:4px}
+  .za-pick .kw .sil{all:unset;cursor:pointer;font-size:12px;color:#b2392b;align-self:flex-start;padding:2px 6px}
+  /* hazır düzen seçici */
+  .dzsec{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+  .dzkat{grid-column:1/-1;font-size:11.5px;color:var(--muted);margin-top:6px}
+  .dzb{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px 7px;display:grid;gap:4px;justify-items:center;cursor:pointer;color:var(--muted);font-size:11px;line-height:1.2;text-align:center}
+  .dzb svg{width:46px;height:33px;color:#c4bdb5}
+  .dzb:hover{border-color:#cfcbc5;color:var(--ink)}
+  .dzb.on{border-color:#b8607a;background:color-mix(in srgb,var(--accent) 18%,#fff);color:var(--ink)}
+  .dzb.on svg{color:#b8607a}
+  .yv{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+  .yv:last-of-type{border-bottom:0}
+  .yv .pv{width:48px;height:48px;border-radius:8px;overflow:hidden;background:var(--well);border:1px solid var(--line);cursor:pointer;position:relative;display:grid;place-items:center;color:var(--muted);font-size:18px;padding:0}
+  .yv .pv img,.yv .pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .yv.bos .pv{border:1.5px dashed #cfcbc5}
+  .yv .yt{min-width:0}
+  .yv .yt b{display:block;font-weight:500;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .yv .yt small{display:block;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .yv .yo{display:flex;gap:0}
+  .yv .yo .b{padding:4px 7px}
+  .uyari{background:#fdf0dc;color:#8a5a12;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.5;margin:0 0 12px}
+  .uyari .b{margin-top:6px}
+  .palr{display:grid;gap:6px}
+  .pal{display:grid;grid-template-columns:44px 1fr 86px 30px;gap:6px;align-items:center}
+  .pal input.renk{width:44px}
+  .pal input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fcfcfb;outline:none;font-size:12.5px}
   .main h2{font:400 30px/1.1 var(--serif);margin-bottom:4px}
   .main h2 i{font-style:italic}
   .intro{color:var(--muted);margin-bottom:16px;font-size:13px}
@@ -113,7 +143,7 @@
   .pm-top .b{margin-left:auto}
   .pm-row{display:grid;grid-template-columns:18px 54px 1fr;gap:10px;align-items:center;background:var(--surface);border-radius:14px;padding:10px 12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.05);border:1.5px solid transparent;transition:border-color .15s,opacity .15s}
   .pm-row.drag{opacity:.4}
-  .pm-row.over{border-color:#e0478a}
+  .pm-row.over{border-color:#b8607a}
   .pm-row .grip{cursor:grab;color:var(--muted);font-size:16px;line-height:1;user-select:none;text-align:center}
   .pm-row .th{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--line);display:block}
   .pm-row .nm{font:400 19px/1.1 var(--serif)}
@@ -122,7 +152,7 @@
   .pm-row .st.off{background:#f1eeea;color:#7a6f63}
   .pm-row .ops{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .pm-row .ops select{font:inherit;font-size:12.5px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit;max-width:160px}
-  .note{font-size:13px;line-height:1.5;background:rgba(224,71,138,.08);border-left:3px solid #e0478a;border-radius:8px;padding:10px 12px;margin:0 0 14px}
+  .note{font-size:13px;line-height:1.5;background:rgba(211,154,168,.14);border-left:3px solid #b8607a;border-radius:8px;padding:10px 12px;margin:0 0 14px}
   .strs .it{display:flex;gap:6px;margin-bottom:6px}
   .strs .it input,.strs .it textarea{flex:1}
   .cats{display:flex;flex-wrap:wrap;gap:8px}
@@ -213,6 +243,6 @@
     </aside>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="admin.js?v=20261130e"></script>
+  <script src="admin.js?v=20261205a"></script>
 </body>
 </html>

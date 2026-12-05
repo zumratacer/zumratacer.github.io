@@ -452,6 +452,22 @@
     const g = gh();
     if (!g.sahip || !g.depo || !g.anahtar) { toast('Önce yayın ayarlarını doldur.'); select('yayin'); return; }
     if (!isDirty()) { toast('Yayınlanacak bir değişiklik yok.'); return; }
+    // Yayından önce kısa denetim: boş kutular, yarım kalan gönderi satırı (gizli projeler hariç)
+    const sorun = [];
+    (data.projeler || []).filter(p => !p.gizli).forEach(p => (p.bolumler || []).forEach((b, i) => {
+      const ad = `${p.baslik1} ${p.baslik2}`.trim() + ` · ${i + 1}. bölüm`;
+      if (b.tur === 'duzen') {
+        const n = (DZ[b.duzen] || {}).n;
+        const bos = n > 0 ? Array.from({ length: n }, (_, j) => (b.ogeler || [])[j]).filter(o => !(o && o.src)).length : 0;
+        if (bos) sorun.push(`${ad}: ${bos} boş kutu`);
+        if (n === 0 && !(b.ogeler || []).some(o => o && o.src)) sorun.push(`${ad}: hiç görsel yok`);
+        if (b.duzen === 'akis') { const k = (b.ogeler || []).filter(o => o && o.src).length; if (k % 3) sorun.push(`${ad}: ${k} gönderi, son satır yarım`); }
+      } else if (b.tur === 'sayfa') {
+        const bos = (b.ogeler || []).filter(o => o.tur !== 'yazi' && !o.src).length;
+        if (bos) sorun.push(`${ad}: ${bos} boş kutu`);
+      }
+    }));
+    if (sorun.length && !confirm('Yayından önce bir bak:\n\n• ' + sorun.slice(0, 12).join('\n• ') + (sorun.length > 12 ? `\n• … ve ${sorun.length - 12} tane daha` : '') + '\n\nYine de yayınlansın mı?')) { toast('Yayınlanmadı. Boş kutuları doldurup tekrar dene.'); return; }
     const btn = $('#publish'); btn.disabled = true;
     const log = $('#publog');
     const say = t => { updateStatus(t, 'dirty'); if (log) log.textContent += t + '\n'; };
@@ -566,7 +582,7 @@
     if (id === 'tasarim') {
       $('#drTitle').textContent = 'Site geneli';
       const s = SECTIONS.find(x => x.id === 'tasarim');
-      main.append(h('div', { class: 'note' }, h('b', { text: 'Nasıl çalışır?' }), h('div', { style: 'margin-top:6px', text: 'Önizlemede bir şeye tıkla (yazı, kart, ışık, buton, sayfa, görsel…): o şeyin ayarları burada açılır. Sürükleyerek taşırsın, mavi çerçevenin tutamaçlarından çekerek boyutlandırırsın. Boş bir yere tıklayınca bu sayfaya, sitenin genel ayarlarına dönersin.' })));
+      main.append(h('div', { class: 'note' }, h('b', { text: 'Nasıl çalışır?' }), h('div', { style: 'margin-top:6px', text: 'Önizlemede bir şeye tıkla (yazı, kart, ışık, buton, sayfa, görsel…): o şeyin ayarları burada açılır. Sürükleyerek taşırsın, pembe çerçevenin tutamaçlarından çekerek boyutlandırırsın. Boş bir yere tıklayınca bu sayfaya, sitenin genel ayarlarına dönersin.' })));
       s.fields.forEach(f => main.append(field(data, f)));
       return;
     }
@@ -666,6 +682,72 @@
   })();
   window.__zaSayfaLib = LIB;
 
+  // ---------- Hazır düzenler (bölüm türü "duzen"; çizimi app.js'te) ----------
+  const R_ = (x, y, w, hh, ek = 'fill="currentColor"') => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="2" ${ek}/>`;
+  const D_ = (id, ad, n, kat, acik, ip, ik) => ({ id, ad, n, kat, acik, ip, ik });
+  const DUZEN = [
+    D_('logo', 'Logo sunumu', 3, 'marka', 'Logo koyu, açık ve vurgu zeminde; zemin renklerini sen seçersin.', ['Logo (büyük kutu)', 'Logo / sembol', 'Logo / sembol'], R_(0, 2, 27, 26) + R_(29, 2, 15, 12, 'fill="currentColor" opacity=".6"') + R_(29, 16, 15, 12, 'fill="currentColor" opacity=".35"')),
+    D_('palet', 'Renk paleti', -1, 'marka', 'Renk kodlarıyla palet; görsel gerekmez.', [], R_(0, 2, 16, 26, 'fill="#101820"') + R_(18, 2, 11, 26, 'fill="#d39aa8"') + R_(31, 2, 7, 26, 'fill="#e9e2d6" stroke="#ccc"') + R_(40, 2, 4, 26, 'fill="#2b3a49"')),
+    D_('buyuk', 'Büyük ve iki', 3, 'marka', 'Solda büyük görsel, sağda üst üste iki görsel.', ['Ana görsel', 'Görsel', 'Görsel'], R_(0, 2, 28, 26) + R_(30, 2, 14, 12) + R_(30, 16, 14, 12)),
+    D_('mozaik', 'Mozaik', 5, 'marka', 'Bir büyük, dört küçük görsel; uygulamalar ve detaylar için.', ['Ana görsel', 'Görsel', 'Görsel', 'Görsel', 'Görsel'], R_(0, 2, 22, 26) + R_(24, 2, 9, 12) + R_(35, 2, 9, 12) + R_(24, 16, 9, 12) + R_(35, 16, 9, 12)),
+    D_('yazili', 'Görsel ve yazı', 1, 'marka', 'Bir görsel ve yanında başlık ile kısa açıklama.', ['Görsel'], R_(0, 3, 24, 24) + R_(28, 8, 16, 3) + R_(28, 14, 12, 2, 'fill="currentColor" opacity=".6"') + R_(28, 18, 14, 2, 'fill="currentColor" opacity=".6"')),
+    D_('akis', 'Gönderi akışı', 0, 'sosyal', 'Instagram profili gibi 3 sütun; istediğin kadar gönderi.', ['Gönderi'], [0, 1, 2].map(i => [0, 1].map(j => R_(6 + i * 11, 4 + j * 12, 10, 11)).join('')).join('')),
+    D_('yukselen', 'Yükselen üçlü', 3, 'sosyal', 'Üç dik görsel, ortadaki yukarıda; öne çıkan gönderiler için.', ['Dik görsel', 'Dik görsel', 'Dik görsel'], R_(0, 8, 13, 18) + R_(15.5, 3, 13, 18) + R_(31, 8, 13, 18)),
+    D_('serit', 'Kayan şerit', 0, 'sosyal', 'Yana kaydırılan görseller; carousel ve seriler için.', ['Görsel'], R_(0, 4, 12, 22) + R_(14, 4, 12, 22) + R_(28, 4, 12, 22) + R_(42, 4, 4, 22, 'fill="currentColor" opacity=".5"')),
+    D_('reels', 'Dikey videolar', 0, 'video', 'Reels ve story videoları yan yana.', ['Dikey video'], R_(4, 1, 10, 28) + R_(17, 1, 10, 28) + R_(30, 1, 10, 28)),
+    D_('video', 'Tek video', 1, 'video', 'Tek bir yatay video, geniş ve sesi açılabilir.', ['Yatay video'], R_(0, 3, 44, 25) + '<path d="M19 10l8 5-8 5z" fill="#fff"/>'),
+    D_('tam', 'Tam sayfa', 1, 'video', 'Tek büyük görsel ya da video, sayfa genişliğinde.', ['Görsel ya da video'], R_(0, 2, 44, 26)),
+    D_('kapak', 'Kitap kapağı', 1, 'yayin', 'Kapak, renkli zemin üstünde kitap gibi gölgeli.', ['Kapak (2:3)'], R_(0, 1, 44, 28, 'fill="currentColor" opacity=".25"') + R_(16, 4, 13, 22)),
+    D_('acilim', 'Kitap açılımı', 2, 'yayin', 'Açık kitap gibi çift sayfa, ortada cilt gölgesi.', ['Sol sayfa', 'Sağ sayfa'], R_(0, 1, 44, 28, 'fill="currentColor" opacity=".25"') + R_(6, 5, 16, 20) + R_(22, 5, 16, 20, 'fill="currentColor" opacity=".7"')),
+    D_('kaydir', 'Kaydırmalı ikili', 2, 'yayin', 'Büyük dik görsel ve aşağıda küçük görsel ile not.', ['Dik görsel', 'Kare görsel'], R_(0, 1, 24, 26) + R_(28, 9, 16, 16)),
+    D_('cihaz', 'Cihaz sahnesi', 2, 'web', 'Tarayıcı penceresi ve önünde telefon.', ['Masaüstü ekran görüntüsü', 'Telefon ekranı'], R_(0, 2, 36, 22, 'fill="currentColor" opacity=".6"') + R_(33, 11, 10, 18)),
+    D_('telefon', 'Telefon sahnesi', 3, 'web', 'Renkli zeminde üç telefon ekranı.', ['Telefon ekranı', 'Telefon ekranı', 'Telefon ekranı'], R_(0, 1, 44, 28, 'fill="currentColor" opacity=".3"') + R_(8, 7, 8, 16) + R_(18, 4, 8, 20) + R_(28, 7, 8, 16))
+  ];
+  const DZ = Object.fromEntries(DUZEN.map(d => [d.id, d]));
+  const DZ_KAT = [['marka', 'Marka sunumu'], ['sosyal', 'Sosyal medya'], ['video', 'Video ve tam görsel'], ['yayin', 'Kitap ve yayın'], ['web', 'Web ve ekranlar']];
+  const dzIkon = id => `<svg class="dzik" viewBox="-3 -3 50 36" aria-hidden="true">${DZ[id].ik}</svg>`;
+  const PALET0 = () => [{ ad: 'Ana renk', hex: '#101820' }, { ad: 'Vurgu', hex: '#d39aa8' }, { ad: 'Zemin', hex: '#e9e2d6' }];
+  const bosOge = () => ({ src: '', alt: '', kapak: '' });
+  function yeniDuzen(id, b1 = '', b2 = '') {
+    const d = DZ[id], b = { tur: 'duzen', duzen: id, baslik1: b1, baslik2: b2, not: '', ogeler: d.n > 0 ? Array.from({ length: d.n }, bosOge) : [] };
+    if (id === 'palet') b.renkler = PALET0();
+    if (id === 'logo') b.zeminler = ['#101820', '#f4f1ec', '#d39aa8'];
+    return b;
+  }
+  // Düzen değişir; görseller silinmez, sırayla yeni düzenin yuvalarına geçer (fazlası saklanır)
+  function duzenDegis(b, id) {
+    const n = DZ[id].n, dolu = (b.ogeler || []).filter(o => o && o.src);
+    b.duzen = id;
+    b.ogeler = n > 0 ? [...dolu, ...Array.from({ length: Math.max(0, n - dolu.length) }, bosOge)] : dolu;
+    if (id === 'palet' && !(b.renkler || []).length) b.renkler = PALET0();
+    if (id === 'logo' && !b.zeminler) b.zeminler = ['#101820', '#f4f1ec', '#d39aa8'];
+  }
+  // Dosyaları yerleştir: önce boş yuvalar, sonra sona
+  function duzeneKoy(b, ogeler) {
+    const n = DZ[b.duzen] ? DZ[b.duzen].n : 0; b.ogeler = b.ogeler || [];
+    ogeler.forEach(o => { const j = n > 0 ? b.ogeler.findIndex((x, k) => k < n && !(x && x.src)) : -1; if (j >= 0) b.ogeler[j] = { ...b.ogeler[j], ...o }; else b.ogeler.push(o); });
+    return n > 0 ? Math.max(0, b.ogeler.filter(o => o && o.src).length - n) : 0;
+  }
+  // Hazır düzeni tuvale (serbest sayfaya) çevir: görseller benzer yerleşimle kutulara geçer
+  function duzenTuval(b) {
+    const d = b.duzen, g = (b.ogeler || []).filter(o => o && o.src);
+    const s = { tur: 'sayfa', baslik1: b.baslik1 || '', baslik2: b.baslik2 || '', not: b.not || '', url: '', oran: 'serbest', satir: 0, bosluk: 12, zemin: '', kose: '', genislik: 100, ogeler: [] };
+    const koy = (gg, o) => s.ogeler.push(LIB.kutu(gg, o));
+    const yer = {
+      tam: [[1, 1, 12, 6]], video: [[1, 1, 12, 7]], kapak: [[5, 1, 4, 6]], acilim: [[1, 1, 6, 8], [7, 1, 6, 8]],
+      buyuk: [[1, 1, 8, 8], [9, 1, 4, 4], [9, 5, 4, 4]], logo: [[1, 1, 7, 8], [8, 1, 5, 4], [8, 5, 5, 4]],
+      kaydir: [[1, 1, 7, 9], [8, 3, 5, 5]], yukselen: [[1, 2, 4, 6], [5, 1, 4, 6], [9, 2, 4, 6]],
+      mozaik: [[1, 1, 6, 6], [7, 1, 3, 3], [10, 1, 3, 3], [7, 4, 3, 3], [10, 4, 3, 3]], yazili: [[1, 1, 7, 6]],
+      telefon: [[1, 1, 4, 8, 'telefon'], [5, 1, 4, 8, 'telefon'], [9, 1, 4, 8, 'telefon']], cihaz: [[1, 1, 9, 7, 'tarayici'], [10, 1, 3, 7, 'telefon']]
+    }[d];
+    if (yer) g.forEach((o, i) => { if (yer[i]) koy(yer[i], { ...o, zemin: d === 'logo' ? ((b.zeminler || [])[i] || '') : '', sigdir: d === 'logo' || o.sigdir }); else LIB.yerlestir(s, LIB.kutu([1, 1, 4, 4], o)); });
+    else { const w = d === 'reels' ? 4 : 4, hh = d === 'reels' ? 7 : 5; g.forEach((o, i) => koy([1 + (i % 3) * 4, 1 + Math.floor(i / 3) * hh, w, hh], o)); }
+    if (d === 'yazili') koy([8, 1, 5, 6, 'yazi'], { metin: `${b.yaziBaslik || 'Başlık'}`, boyut: 44, dikey: 'orta' });
+    if (d === 'palet') (b.renkler || []).forEach((r, i) => s.ogeler.push({ tur: 'yazi', metin: `${r.ad}\n${r.hex.toUpperCase()}`, x: 1 + i * 2, y: 1, w: 2, h: 6, font: 'sans', italik: false, kalin: false, boyut: 16, hizala: 'sol', dikey: 'alt', renk: '', zemin: r.hex }));
+    s.satir = Math.max(1, ...s.ogeler.map(k => +k.y + +k.h - 1));
+    return s;
+  }
+
   // ---------- Şablon seçiciler (sayfa ve proje) ----------
   const kart = (svg, ad, acik, fn) => { const c = h('button', { type: 'button', class: 'c', onclick: fn }); c.innerHTML = svg + `<b>${esc(ad)}</b>` + (acik ? `<small>${esc(acik)}</small>` : ''); return c; };
   function secici(baslik, alt) {
@@ -678,45 +760,67 @@
     const bolum = (t, sub) => { const g = h('div', { class: 'grid' }); box.append(h('h4', { text: t }), sub ? h('p', { class: 'sub', text: sub }) : '', g); return g; };
     return { close, bolum };
   }
-  // arrYol dizisinin index sırasına yeni sayfa ekler; uygulaYol verilirse o sayfaya şablon uygular
+  // Kendi şablonun: tuvaldeki kutuların yerleşimi (görseller olmadan) saklanır
+  const kendiSablon = t => { const s = LIB.yeniSayfa(t); if (t.ar) s.ar = t.ar; if (t.bosluk != null) s.bosluk = t.bosluk; if (t.kose) s.kose = t.kose; return s; };
+  // arrYol dizisinin index sırasına yeni bölüm ekler; uygulaYol verilirse o tuvale şablon uygular
   function sayfaSec(arrYol, index, uygulaYol) {
-    const m = secici(uygulaYol ? 'Şablon uygula' : 'Yeni sayfa',
-      uygulaYol ? 'Görsellerin sırayla yeni şablonun kutularına yerleşir; hiçbiri silinmez.' : 'Hazır bir şablon seç ya da boş bir sayfayla başla. Sonra kutuları sürükleyip kenarlarından boyutlandırırsın.');
+    const m = secici(uygulaYol ? 'Şablon uygula' : 'Yeni bölüm',
+      uygulaYol ? 'Görsellerin sırayla yeni şablonun kutularına yerleşir; hiçbiri silinmez.' : 'Hazır bir düzen seç: kutular yerinde gelir, görselleri üstlerine bırakırsın. Kendi düzenini kurmak istersen en alttaki tuvali seç.');
+    const yerlestirB = (b, mesaj) => {
+      let arr = veri(arrYol); if (!Array.isArray(arr)) { arr = []; setP(data, arrYol, arr); }
+      const i = Math.min(index ?? arr.length, arr.length);
+      arr.splice(i, 0, b);
+      const yol = arrYol + '.' + i;
+      const sp = b.tur === 'sayfa' ? { tip: 'sayfa', yol, ad: 'Sayfa ' + (i + 1) } : { tip: 'bolum', yol, ad: 'Bölüm ' + (i + 1) };
+      uygula(sp); window.__zaInspect(sp);
+      setTimeout(() => { try { const el = frame.contentDocument.querySelector(`[data-s="${yol}"]`); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 80);
+      toast(mesaj);
+    };
     const ekle = t => {
       m.close();
       if (uygulaYol) { setP(data, uygulaYol, LIB.sabloUygula(veri(uygulaYol), t)); uygula(); return; }
-      let arr = veri(arrYol); if (!Array.isArray(arr)) { arr = []; setP(data, arrYol, arr); }
-      const i = Math.min(index ?? arr.length, arr.length);
-      arr.splice(i, 0, LIB.yeniSayfa(t));
-      const sp = { tip: 'sayfa', yol: arrYol + '.' + i, ad: 'Sayfa ' + (i + 1) };
-      uygula(sp); window.__zaInspect(sp);
-      setTimeout(() => { try { const el = frame.contentDocument.querySelector(`[data-pg="${sp.yol}"]`); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 80);
-      toast('Sayfa eklendi. Boş kutuya görsel sürükle ya da çift tıkla.');
+      yerlestirB(t.kendi ? kendiSablon(t) : LIB.yeniSayfa(t), 'Tuval eklendi. Boş kutuya görsel sürükle ya da boş hücrelerde sürükleyerek yeni kutu çiz.');
     };
-    const g = m.bolum('Hazır şablonlar', 'Kutular yerinde gelir; içlerini doldurman yeterli.');
-    LIB.SABLON.forEach(t => g.append(kart(LIB.sketch(t), t.ad, t.acik, () => ekle(t))));
     if (!uygulaYol) {
-      const g2 = m.bolum('Boş sayfa', 'Sadece ölçüsünü seç; kutuları boş hücrelerde sürükleyerek kendin çizersin.');
-      LIB.ORAN.forEach(([v, l, satir]) => { const t = { oran: v, satir, k: [] }; g2.append(kart(LIB.sketch(t), l, '', () => ekle(t))); });
+      DZ_KAT.forEach(([k, ad]) => {
+        const g = m.bolum(ad, '');
+        DUZEN.filter(d => d.kat === k).forEach(d => g.append(kart(dzIkon(d.id), d.ad, d.acik, () => { m.close(); yerlestirB(yeniDuzen(d.id, 'Yeni', 'bölüm'), 'Bölüm eklendi. Görselleri kutulara sürükle ya da kutuya çift tıkla.'); })));
+      });
+      const ks = data.sablonlar || [];
+      if (ks.length) {
+        const gk = m.bolum('Kendi şablonların', 'Tuvalde "Şablon olarak kaydet" dediğin düzenler.');
+        ks.forEach((t, j) => {
+          const c = kart(LIB.sketch(t), t.ad, '', () => ekle({ ...t, kendi: true }));
+          const sil = h('button', { type: 'button', class: 'sil', text: 'Sil', title: 'Bu şablonu listeden kaldır', onclick: e => { e.stopPropagation(); if (!confirm(`"${t.ad}" şablonu silinsin mi?`)) return; ks.splice(j, 1); changed(false); m.close(); sayfaSec(arrYol, index); } });
+          g_ekle(gk, c, sil);
+        });
+      }
+      const g2 = m.bolum('Tuval: kendin kur', 'Boş bir çalışma yüzeyi. Kutuları boş hücrelerde sürükleyerek çizersin; kutular 12 sütunlu ızgaraya oturur.');
+      LIB.ORAN.forEach(([v, l, satir]) => { const t = { oran: v, satir, k: [] }; g2.append(kart(LIB.sketch(t), 'Boş tuval · ' + l, '', () => ekle(t))); });
     }
+    const g = m.bolum(uygulaYol ? 'Tuval şablonları' : 'Tuval şablonları (sonra serbestçe değiştirilebilir)', 'Kutular yerinde gelir; içlerini doldurman yeterli.');
+    LIB.SABLON.forEach(t => g.append(kart(LIB.sketch(t), t.ad, t.acik, () => ekle(t))));
   }
+  const g_ekle = (g, c, sil) => { const w = h('div', { class: 'kw' }, c, sil); g.append(w); };
   window.__zaSayfaSec = (yol, i) => sayfaSec(yol, i);
+  // [ad, açıklama, [[başlık, italik kısım, düzen]]]; düzen "tuval" = boş serbest sayfa
   const PROJE_SABLON = [
-    ['Boş proje', 'Tek boş sayfa; gerisini sen kurarsın.', []],
-    ['Marka kimliği', 'Logo, renk ve yazı, sosyal medya ve bir uygulama görseli.', ['Logo sayfası', 'İkili', 'Gönderi üçlüsü', 'Tam görsel']],
-    ['Sosyal medya', 'Gönderi ızgarası ve reels videoları.', ['Gönderi ızgarası', 'İki reels', 'Gönderi üçlüsü']],
-    ['Web sitesi', 'Masaüstü + mobil ekranlar ve telefon görünümleri.', ['Tarayıcı + telefon', 'Üç telefon', 'Tam görsel']],
-    ['Video / reels', 'Dikey videolar ve yatay bir film.', ['İki reels', 'Üç reels', 'Tam görsel']],
-    ['Kitap / yayın', 'Kapak, iç sayfalar ve sayfa yayılımları.', ['Başlık sayfası', 'İkili', 'Mozaik', 'Tam görsel']]
+    ['Marka kimliği sunumu', 'Logo, renk paleti, yazı, uygulamalar ve sosyal medya.', [['Logo', '', 'logo'], ['Renk', 'paleti', 'palet'], ['Yazı', 'karakteri', 'yazili'], ['Uygulamalar', '', 'mozaik'], ['Sosyal', 'medya', 'yukselen']]],
+    ['Sosyal medya', 'Gönderiler profil gibi, öne çıkanlar ve dikey videolar.', [['Gönderiler', '', 'akis'], ['Öne', 'çıkanlar', 'yukselen'], ['Reels', '', 'reels']]],
+    ['Sadece logo', 'Logo tek başına: sunum, animasyon ve varyasyonlar.', [['Logo', '', 'logo'], ['Logo', 'animasyonu', 'tam'], ['Varyasyonlar', '', 'buyuk']]],
+    ['Video', 'Tek bir video işi ve ondan kareler.', [['Film', '', 'video'], ['Kareler', '', 'serit']]],
+    ['Kitap ve yayın', 'Kapak, iç sayfa açılımları ve detaylar.', [['Kapak', '', 'kapak'], ['İç', 'sayfalar', 'acilim'], ['Bir açılım', 'daha', 'acilim'], ['Detaylar', '', 'kaydir']]],
+    ['Web sitesi', 'Tarayıcı ve telefonda arayüz, ekranlar.', [['Ana', 'sayfa', 'cihaz'], ['Mobil', '', 'telefon'], ['Ekranlar', '', 'mozaik']]],
+    ['Boş proje', 'Tek boş tuval; düzeni kendin kurarsın.', [['', '', 'tuval']]]
   ];
+  const projeBolumu = ([b1, b2, id]) => (id === 'tuval' ? LIB.yeniSayfa({ oran: '16:9', satir: 7, k: [] }) : yeniDuzen(id, b1, b2));
   function projeSec() {
-    const m = secici('Yeni proje', 'Bir başlangıç seç. Sayfalar hazır gelir; görsellerini kutulara sürükleyip bırakman yeterli. Sonradan sayfa ekleyip silebilirsin.');
+    const m = secici('Yeni proje', 'İşin türüne göre bir başlangıç seç. Bölümler hazır gelir; görsellerini kutulara sürükleyip bırakman yeterli. Her şeyi sonra değiştirebilirsin.');
     const g = m.bolum('Proje şablonları', '');
-    PROJE_SABLON.forEach(([ad, acik, sayfalar]) => {
-      const ts = sayfalar.length ? sayfalar.map(n => LIB.SABLON.find(t => t.ad === n)) : [{ oran: '16:9', satir: 7, k: [] }];
-      const c = kart(`<div class="yigin">${ts.map(t => LIB.sketch(t)).join('')}</div>`, ad, acik, () => {
+    PROJE_SABLON.forEach(([ad, acik, bolumler]) => {
+      const c = kart(`<div class="yigin dzy">${bolumler.slice(0, 4).map(x => (x[2] === 'tuval' ? LIB.sketch({ oran: '16:9', satir: 7, k: [] }) : dzIkon(x[2]))).join('')}</div>`, ad, acik + ' ' + bolumler.map(x => `${x[0]} ${x[1]}`.trim()).filter(Boolean).join(', '), () => {
         m.close();
-        const n = { kod: 'yeni-proje-' + Date.now().toString(36).slice(-4), gizli: true, stil: 'klasik', baslik1: 'Yeni', baslik2: 'proje', kapak: '', kapakKonum: '', ozet: 'Kart üzerindeki kısa açıklama.', kategoriler: [], etiketler: ['Etiket'], aciklama: 'Projeyi anlatan birkaç cümle.', bilgiler: [{ etiket: 'Müşteri', deger: 'Müşteri adı', link: '' }, { etiket: 'Yaptıklarım', deger: 'Logo, sosyal medya…', link: '' }], bolumler: ts.map(t => LIB.yeniSayfa(t)) };
+        const n = { kod: 'yeni-proje-' + Date.now().toString(36).slice(-4), gizli: true, stil: 'klasik', baslik1: 'Yeni', baslik2: 'proje', kapak: '', kapakKonum: '', ozet: 'Kart üzerindeki kısa açıklama.', kategoriler: [], etiketler: ['Etiket'], aciklama: 'Projeyi anlatan birkaç cümle.', bilgiler: [{ etiket: 'Müşteri', deger: 'Müşteri adı', link: '' }, { etiket: 'Yaptıklarım', deger: 'Logo, sosyal medya…', link: '' }], bolumler: bolumler.map(projeBolumu) };
         data.projeler.push(n); secAyarla(null); changed(false); window.__ZA_DRAFT__ = data; showPreview('proje.html?p=' + n.kod);
         toast('Yeni proje eklendi (gizli). Hazır olunca proje kartından "Görünsün" de.');
         if (current === 'yonetim' && $('#drawer').classList.contains('open')) select('yonetim');
@@ -809,6 +913,10 @@
       silYol(s.yol); uygula(null); toast('Sayfa silindi. Geri almak için Ctrl+Z.');
       return;
     }
+    if (s.tip === 'oge') {
+      const by = ustYol(ustYol(s.yol)), b = veri(by) || {};
+      if (b.tur === 'duzen' && (DZ[b.duzen] || {}).n > 0) { setP(data, s.yol, bosOge()); uygula(); toast('Kutu boşaltıldı. Geri almak için Ctrl+Z.'); return; }
+    }
     if (s.tip === 'proje') { const p = veri(s.yol); if (p && confirm(`"${p.baslik1} ${p.baslik2}" projesi silinsin mi? (Ctrl+Z ile geri alabilirsin)`)) { silYol(s.yol); uygula(null); } return; }
     silYol(s.yol); uygula(null);
   };
@@ -845,6 +953,29 @@
       medyaSatiri(o, s, dug('Yazı kutusu yap', () => { setP(data, s.yol, LIB.kutu([o.x, o.y, o.w, o.h, 'yazi'])); uygula({ ...s, tip: 'yazi', ad: 'Yazı kutusu' }); })),
       vid ? h('div', { class: 'fld', style: 'margin-top:10px' }, h('label', { text: 'Video kapağı (yüklenene kadar görünen görsel, isteğe bağlı)' }),
         satirB(dug(o.kapak ? '↺ Kapağı değiştir' : '+ Kapak seç', async () => { const [f] = await dosyaSec('image/*'); if (!f) return; const p = await addFile(f); if (p) { o.kapak = p; uygula(); } }), o.kapak ? dug('Kaldır', () => { o.kapak = ''; uygula(); }) : null)) : null));
+    // Kırpılma denetimi: görselin oranı kutudan çok farklıysa uyar, tek tıkla kutuyu görsele uydur
+    if (o.src && !o.cerceve && !o.sigdir) {
+      const yer = h('div');
+      main.append(yer);
+      const bak = () => {
+        let fig, md; try { fig = frame.contentDocument.querySelector(`.pg [data-m="${s.yol}"]`); md = fig && fig.querySelector('img,video'); } catch (e) {}
+        if (!md) return;
+        const nw = md.naturalWidth || md.videoWidth, nh = md.naturalHeight || md.videoHeight;
+        if (!nw || !nh) { md.addEventListener(md.tagName === 'IMG' ? 'load' : 'loadedmetadata', bak, { once: true }); return; }
+        const oran = nw / nh, kut = fig.clientWidth / fig.clientHeight, fark = Math.max(oran / kut, kut / oran);
+        if (fark < 1.18) return;
+        const pg = fig.parentElement, gap = parseFloat(getComputedStyle(pg).rowGap) || 0, R = +veri(s.sayfa).satir || 8;
+        const satirPx = (pg.clientHeight - gap * (R - 1)) / R;
+        yer.replaceChildren(h('div', { class: 'uyari' }, `Görselin yaklaşık %${Math.round((1 - 1 / fark) * 100)}'i kırpılıyor. `,
+          dug('Kutuyu görsele uydur', () => {
+            const yeniH = Math.max(1, Math.round((fig.clientWidth / oran + gap) / (satirPx + gap)));
+            const sb = veri(s.sayfa); o.h = yeniH;
+            const alt = +o.y + yeniH - 1; if (alt > (+sb.satir || 8)) LIB.satirDegis(sb, alt);
+            uygula(); toast('Kutunun yüksekliği görselin oranına göre ayarlandı.');
+          }, 'pink'), ' ', dug('Tamamı görünsün', () => { o.sigdir = true; uygula(); })));
+      };
+      setTimeout(bak, 60);
+    }
     main.append(grp('Çerçeve',
       seg('', [['', 'Yok'], ['telefon', 'Telefon'], ['tarayici', 'Tarayıcı penceresi']], o.cerceve || '', v => { o.cerceve = v; if (v === 'tarayici' && !o.konum) o.konum = '50% 0%'; uygula(); }),
       seg('Gölge', [['1', 'Var'], ['0', 'Yok']], (o.golge ?? !!o.cerceve) ? '1' : '0', v => { o.golge = v === '1'; uygula(); })));
@@ -875,11 +1006,24 @@
   function sayfaView(main, s, b) {
     const arr = veri(ustYol(s.yol)), i = sonNo(s.yol);
     const R = +b.satir || 8, enAlt = Math.max(1, ...(b.ogeler || []).map(k => +k.y + +k.h - 1));
-    main.append(h('p', { class: 'intro', text: 'Sayfayı Illustrator\'daki çalışma yüzeyi (artboard) gibi düşün. Önizlemede sağ kenardaki mavi tutamaçtan çek: sayfa içindekilerle birlikte orantılı büyür / küçülür. Alt kenardan çek: sayfa uzar / kısalır. Boş hücrelerde sürükle: yeni kutu çizersin.' }));
+    main.append(h('p', { class: 'intro', text: 'Sayfayı Illustrator\'daki çalışma yüzeyi (artboard) gibi düşün. Önizlemede sağ kenardaki pembe tutamaçtan çek: sayfa içindekilerle birlikte orantılı büyür / küçülür. Alt kenardan çek: sayfa uzar / kısalır. Boş hücrelerde sürükle: yeni kutu çizersin.' }));
     main.append(grp('İçerik', satirB(
       dug('+ Görsel / video', async () => { const fs = await dosyaSec(null, true); if (!fs.length) return; for (const f of fs) { const p = await addFile(f); if (p) LIB.yerlestir(b, LIB.kutu([1, 1, 4, 4], { src: p, alt: adOf(f) })); } uygula(); }, 'pink'),
       dug('+ Yazı kutusu', () => { LIB.yerlestir(b, LIB.kutu([1, 1, 6, 2, 'yazi'])); const sp = { tip: 'yazi', yol: s.yol + '.ogeler.' + (b.ogeler.length - 1), sayfa: s.yol, ad: 'Yazı kutusu' }; uygula(sp); window.__zaInspect(sp); }),
-      dug('⊞ Şablon uygula', () => sayfaSec(null, null, s.yol)))));
+      dug('⊞ Şablon uygula', () => sayfaSec(null, null, s.yol)),
+      dug('☆ Şablon olarak kaydet', () => {
+        const ad = prompt('Bu düzeni şablon olarak kaydet. Adı ne olsun?', 'Benim düzenim'); if (!ad) return;
+        const k = (b.ogeler || []).map(o => o.tur === 'yazi'
+          ? [+o.x, +o.y, +o.w, +o.h, 'yazi', { metin: o.metin, boyut: o.boyut, font: o.font, italik: o.italik, kalin: o.kalin, hizala: o.hizala, dikey: o.dikey }]
+          : [+o.x, +o.y, +o.w, +o.h, o.cerceve || '', { sigdir: !!o.sigdir, zemin: o.zemin || '' }]);
+        (data.sablonlar = data.sablonlar || []).push({ ad: ad.slice(0, 40), acik: '', oran: b.oran || 'serbest', ar: b.ar, satir: +b.satir || 8, bosluk: b.bosluk, kose: b.kose || '', k });
+        changed(false); toast(`"${ad}" kaydedildi. "Bölüm ekle"de Kendi şablonların altında çıkar.`);
+      }, '', 'Kutuların yerleşimini (görseller olmadan) sonra tekrar kullanmak için sakla'))));
+    const ust = []; const K_ = b.ogeler || [];
+    K_.forEach((a, i) => K_.forEach((c, j) => { if (i < j && +a.x < +c.x + +c.w && +c.x < +a.x + +a.w && +a.y < +c.y + +c.h && +c.y < +a.y + +a.h) ust.push([i, j]); }));
+    if (ust.length) main.append(h('p', { class: 'uyari', text: `${ust.length} yerde kutular üst üste biniyor. İstediğin buysa sorun yok; değilse kutuyu taşı ya da "Öne getir / Arkaya gönder" ile sırasını seç.` }));
+    const bos = K_.filter(o => o.tur !== 'yazi' && !o.src).length;
+    if (bos) main.append(h('p', { class: 'uyari', text: `${bos} boş kutu var. Sitede boş görünür; görsel bırak ya da kutuyu sil.` }));
     const oranSel = h('select', {}, [...LIB.ORAN.map(([v, l]) => h('option', { value: v, text: l })), b.oran === 'ozel' ? h('option', { value: 'ozel', text: 'Elle ayarlandı' }) : null]);
     oranSel.value = b.oran || 'serbest';
     oranSel.addEventListener('change', () => { b.oran = oranSel.value; delete b.ar; uygula(); });
@@ -918,7 +1062,92 @@
       dug('Sayfayı sil', () => window.__zaSil(), 'danger'))));
   }
 
+  // ---------- Hazır düzenli bölüm ----------
+  function duzenView(main, s, b) {
+    const d = DZ[b.duzen] || DZ.buyuk, Y = s.yol;
+    b.ogeler = b.ogeler || [];
+    main.append(h('p', { class: 'intro', text: `${d.ad}: ${d.acik} Görselleri önizlemedeki kutulara bırakabilir, bir kutuyu tutup diğerinin üstüne sürükleyerek yerlerini değiştirebilirsin.` }));
+    // Düzen seçici
+    const ds = h('div', { class: 'dzsec' });
+    DZ_KAT.forEach(([k, ad]) => {
+      ds.append(h('div', { class: 'dzkat', text: ad }));
+      DUZEN.filter(x => x.kat === k).forEach(x => {
+        const bt = h('button', { type: 'button', class: 'dzb' + (x.id === d.id ? ' on' : ''), title: x.acik, onclick: () => { if (x.id === d.id) return; duzenDegis(b, x.id); uygula(); toast(x.ad + ' düzeni. Görsellerin korundu.'); } });
+        bt.innerHTML = dzIkon(x.id) + `<span>${esc(x.ad)}</span>`; ds.append(bt);
+      });
+    });
+    main.append(grp('Düzen', ds, h('p', { class: 'hint', text: 'Düzen değişince görseller silinmez; sırayla yeni düzenin kutularına geçer.' }),
+      satirB(dug('Tuvale çevir ve kendin düzenle', () => { setP(data, Y, duzenTuval(b)); uygula({ tip: 'sayfa', yol: Y, ad: sayfaAd(Y) }); toast('Tuvale çevrildi: kutuları istediğin gibi taşı, boyutlandır.'); }, '', 'Kutular serbest kalır: taşı, boyutlandır, yazı ekle'))));
+    // Düzene özel ayarlar
+    const ay = [];
+    if (d.id === 'logo') { const z = b.zeminler || (b.zeminler = ['#101820', '#f4f1ec', '#d39aa8']); ay.push(renkAlani('Büyük kutunun zemini', Y + '.zeminler.0', z[0] || '#101820'), renkAlani('Sağ üst kutunun zemini', Y + '.zeminler.1', z[1] || '#f4f1ec'), renkAlani('Sağ alt kutunun zemini', Y + '.zeminler.2', z[2] || '#d39aa8'), h('p', { class: 'hint', text: 'Logoyu koyu, açık ve vurgu zeminde göstermek iyi bir sunum alışkanlığı. Logolar kutuda kırpılmadan ortalanır.' })); }
+    if (d.id === 'telefon') ay.push(renkAlani('Arka plan rengi', Y + '.renk', '#d39aa8'));
+    if (d.id === 'kapak' || d.id === 'acilim') ay.push(renkAlani('Zemin rengi', Y + '.renk', '#e9e2d6'));
+    if (d.id === 'cihaz') ay.push(yaziAlani('Tarayıcı çubuğunda görünen adres', Y + '.url'));
+    if (d.id === 'kaydir') ay.push(yaziAlani('Küçük görselin altındaki not', Y + '.not', true));
+    if (d.id === 'akis') {
+      const k = b.ogeler.filter(o => o && o.src).length;
+      ay.push(yaziAlani('Hesap adı', Y + '.hesap'), yaziAlani('Altındaki yazı', Y + '.hesapAlt'), h('p', { class: 'hint', text: 'Profil resmi ilk gönderiden alınır. En iyi görünüm 3, 6 ya da 9 gönderi.' }));
+      if (k % 3) ay.push(h('p', { class: 'uyari', text: `${k} gönderi var; son satır yarım kalıyor. ${3 - k % 3} gönderi daha ekle ya da ${k % 3} tane çıkar.` }));
+    }
+    if (d.id === 'yazili') ay.push(yaziAlani('Başlık (*yıldız* arası italik)', Y + '.yaziBaslik'), yaziAlani('Yazı', Y + '.yaziMetin', true), seg('Görsel', [['0', 'Solda'], ['1', 'Sağda']], b.ters ? '1' : '0', v => { b.ters = v === '1'; uygula(); }));
+    if (d.id === 'palet') {
+      const r = b.renkler || (b.renkler = PALET0());
+      const liste = h('div', { class: 'palr' });
+      r.forEach((c, i) => {
+        const ci = h('input', { type: 'color', class: 'renk', value: /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : '#888888' });
+        const ad = h('input', { type: 'text', value: c.ad || '', 'aria-label': 'Renk adı' });
+        const hx = h('input', { type: 'text', value: (c.hex || '').toUpperCase(), 'aria-label': 'Renk kodu', class: 'hx' });
+        ci.addEventListener('input', () => { c.hex = ci.value; hx.value = ci.value.toUpperCase(); canliCiz(); });
+        ci.addEventListener('change', () => changed(false));
+        ad.addEventListener('input', () => { c.ad = ad.value; changed(); });
+        hx.addEventListener('input', () => { const v = hx.value.trim(); if (/^#?[0-9a-f]{6}$/i.test(v)) { c.hex = '#' + v.replace('#', '').toLowerCase(); ci.value = c.hex; changed(); } });
+        liste.append(h('div', { class: 'pal' }, ci, ad, hx, h('button', { type: 'button', class: 'b sm ghost', text: '✕', title: 'Rengi sil', onclick: () => { r.splice(i, 1); uygula(); } })));
+      });
+      ay.push(h('div', { class: 'fld' }, h('label', { text: 'Renkler (ilk renk en geniş çizilir)' }), liste), r.length < 6 ? satirB(dug('+ Renk ekle', () => { r.push({ ad: 'Yeni renk', hex: '#888888' }); uygula(); })) : null);
+    }
+    if (ay.length) main.append(grp('Ayarlar', ...ay));
+    // Görseller
+    if (d.n !== -1) {
+      const n = d.n, gor = grp(n > 0 ? `Görseller · ${n} kutu` : 'Görseller');
+      const say = n > 0 ? n : b.ogeler.length;
+      for (let i = 0; i < say; i++) {
+        const o = b.ogeler[i] || bosOge(), ip = d.ip[Math.min(i, d.ip.length - 1)];
+        const yol = `${Y}.ogeler.${i}`;
+        const sec_ = async () => { const [f] = await dosyaSec(); if (!f) return; const p = await addFile(f); if (p) { b.ogeler[i] = { ...(b.ogeler[i] || bosOge()), src: p, alt: (b.ogeler[i] || {}).alt || adOf(f) }; uygula(); } };
+        const takas = j => { if (j < 0 || j >= Math.max(say, b.ogeler.length)) return; while (b.ogeler.length <= Math.max(i, j)) b.ogeler.push(bosOge()); [b.ogeler[i], b.ogeler[j]] = [b.ogeler[j], b.ogeler[i]]; uygula(); };
+        gor.append(h('div', { class: 'yv' + (o.src ? '' : ' bos') },
+          h('button', { type: 'button', class: 'pv', title: o.src ? 'Değiştir' : 'Görsel seç', onclick: sec_ }, o.src ? preview(o.src, true) : h('span', { text: '+' })),
+          h('div', { class: 'yt' }, h('b', { text: n > 0 ? `${i + 1}. ${ip}` : (o.alt || `${ip} ${i + 1}`) }), h('small', { text: o.src ? (o.src.split('/').pop()) : 'boş: önizlemedeki kutuya bırak ya da buraya tıkla' })),
+          h('div', { class: 'yo' },
+            o.src ? dug('Ayarlar', () => { const sp = { tip: 'oge', yol, ad: 'Görsel' }; secAyarla(sp); window.__zaInspect(sp); try { const w = fw(); w.__zaSecimBirak && w.__zaSecimBirak(); } catch (e) {} }, 'ghost') : null,
+            dug('↑', () => takas(i - 1), 'ghost', 'Öne al'), dug('↓', () => takas(i + 1), 'ghost', 'Arkaya al'),
+            o.src || n === 0 ? dug('✕', () => { if (n > 0) b.ogeler[i] = bosOge(); else b.ogeler.splice(i, 1); uygula(); }, 'ghost', n > 0 ? 'Kutuyu boşalt' : 'Kaldır') : null)));
+      }
+      const fazla = n > 0 ? b.ogeler.slice(n).filter(o => o && o.src).length : 0;
+      if (fazla) gor.append(h('p', { class: 'uyari', text: `${fazla} görsel bu düzene sığmadı. Silinmedi; daha çok kutulu bir düzen seçince görünür.` }));
+      gor.append(satirB(dug('+ Görsel / video ekle', async () => {
+        const fs = await dosyaSec(null, true); if (!fs.length) return;
+        const yeni = []; for (const f of fs) { const p = await addFile(f); if (p) yeni.push({ src: p, alt: adOf(f), kapak: '' }); }
+        const t = duzeneKoy(b, yeni); uygula(); if (t) toast(`${t} görsel kutulara sığmadı; saklandı.`);
+      }, 'pink')));
+      main.append(gor);
+    }
+    // Başlık
+    const basVar = !b.baslikGizli;
+    main.append(grp('Bölüm başlığı', seg('', [['1', 'Göster'], ['0', 'Gösterme']], basVar ? '1' : '0', v => { b.baslikGizli = v === '0'; if (v === '1' && !b.baslik1 && !b.baslik2) { b.baslik1 = 'Başlık'; } uygula(); }),
+      basVar ? yaziAlani('Başlık', Y + '.baslik1') : null, basVar ? yaziAlani('İtalik kısım', Y + '.baslik2') : null,
+      d.id !== 'kaydir' ? yaziAlani('Alt not (isteğe bağlı)', Y + '.not') : null));
+    const arr = veri(ustYol(Y)), i = sonNo(Y);
+    main.append(grp('', satirB(
+      dug('↑ Yukarı', () => { const y = tasi(Y, -1); if (y) uygula({ ...s, yol: y }); }),
+      dug('↓ Aşağı', () => { const y = tasi(Y, 1); if (y) uygula({ ...s, yol: y }); }),
+      dug('⧉ Kopyala', () => { arr.splice(i + 1, 0, clone(b)); uygula({ ...s, yol: ustYol(Y) + '.' + (i + 1) }); }),
+      dug('Bölümü sil', () => window.__zaSil(), 'danger'))));
+  }
+
   function bolumView(main, s, o) {
+    if (o.tur === 'duzen') { duzenView(main, s, o); return; }
     main.append(h('div', { class: 'note' }, 'Bu, eski tip otomatik dizilen bir bölüm. ', h('b', { text: 'Serbest sayfaya çevirirsen' }), ' görselleri istediğin gibi taşıyıp boyutlandırabilir, çerçeve ve yazı ekleyebilirsin. Görsellerin silinmez.'));
     main.append(grp('', satirB(dug('Serbest sayfaya çevir', () => { setP(data, s.yol, LIB.sayfayaCevir(o)); uygula({ tip: 'sayfa', yol: s.yol, ad: sayfaAd(s.yol) }); }, 'pink'))));
     const tur = h('select', {}, TUR.map(([v, l]) => h('option', { value: v, text: l })));
@@ -933,6 +1162,23 @@
   }
 
   function ogeView(main, s, o) {
+    const by = ustYol(ustYol(s.yol)), b = veri(by) || {};
+    if (b.tur === 'duzen') {
+      const vid = isVideo(o.src);
+      main.append(grp(o.src ? (vid ? 'Video' : 'Görsel') : 'Boş kutu', medyaSatiri(o, s, null),
+        vid ? h('div', { class: 'fld', style: 'margin-top:10px' }, h('label', { text: 'Video kapağı (yüklenene kadar görünen görsel, isteğe bağlı)' }),
+          satirB(dug(o.kapak ? '↺ Kapağı değiştir' : '+ Kapak seç', async () => { const [f] = await dosyaSec('image/*'); if (!f) return; const p = await addFile(f); if (p) { o.kapak = p; uygula(); } }), o.kapak ? dug('Kaldır', () => { o.kapak = ''; uygula(); }) : null)) : null));
+      if (o.src && b.duzen !== 'logo') main.append(grp('Kutunun içinde',
+        seg('', [['', 'Kutuyu doldursun (kırpar)'], ['1', 'Tamamı görünsün']], o.sigdir ? '1' : '', v => { o.sigdir = !!v; uygula(); }),
+        satirB(dug('✥ Görseli kutuda kaydır', () => { const w = fw(); if (w.__zaKaydir) w.__zaKaydir(s.yol); }), o.konum ? dug('Ortala', () => { o.konum = ''; uygula(); }) : null)));
+      if (o.src) main.append(grp('Açıklama', yaziAlani('Görme engelliler ve Google için kısa açıklama', s.yol + '.alt')));
+      main.append(grp('', satirB(
+        dug('← Bölüme dön', () => { const sp = { tip: 'bolum', yol: by, ad: 'Bölüm ' + (sonNo(by) + 1) }; secAyarla(sp); window.__zaInspect(sp); }),
+        dug('← Öne', () => { const y = tasi(s.yol, -1); if (y) uygula({ ...s, yol: y }); }),
+        dug('Arkaya →', () => { const y = tasi(s.yol, 1); if (y) uygula({ ...s, yol: y }); }),
+        dug('Kutuyu boşalt', () => { const n = (DZ[b.duzen] || {}).n; if (n > 0) { setP(data, s.yol, bosOge()); uygula(); } else { silYol(s.yol); uygula({ tip: 'bolum', yol: by, ad: 'Bölüm' }); } }, 'danger'))));
+      return;
+    }
     main.append(grp(isVideo(o.src) ? 'Video' : 'Görsel', medyaSatiri(o, s, null), yaziAlani('Kısa açıklama (Google ve görme engelliler için)', s.yol + '.alt'),
       seg('Boyut', [['0', 'Normal'], ['1', 'Büyük']], o.buyuk ? '1' : '0', v => { o.buyuk = v === '1'; uygula(); })));
     main.append(grp('', satirB(
@@ -1151,7 +1397,7 @@
     if (key === 'hizmetler') return { ad: 'Yeni hizmet', aciklama: 'Kısa açıklama.' };
     if (key === 'kartlar') return { etiket: 'Yeni', baslik: 'Başlık', metin: 'Açıklama', link: '' };
     if (key === 'bilgiler') return path.startsWith('hakkimda') ? { etiket: 'Başlık', deger: 'Değer', alt: '' } : { etiket: 'Başlık', deger: 'Değer', link: '' };
-    if (key === 'bolumler') return { tur: 'gonderi', baslik1: 'Yeni', baslik2: 'bölüm', url: '', not: '', sutun: '', ogeler: [] };
+    if (key === 'bolumler') return yeniDuzen('buyuk', 'Yeni', 'bölüm');
     if (key === 'ogeler') return { src: '', alt: '', kapak: '', buyuk: false, koyu: false, logo: false };
     return '';
   };

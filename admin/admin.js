@@ -36,6 +36,27 @@
   let data, baseline;
   const pending = {};                 // yol -> Blob (henüz GitHub'a gitmemiş dosyalar)
   window.__ZA_MEDIA__ = {};           // yol -> önizleme adresi
+  // Yüklenen ama henüz yayınlanmamış dosyalar tarayıcıda da saklanır (IndexedDB): sayfa yenilenince ya da sekme kapanınca kaybolmaz
+  const depo = (() => {
+    let db = null;
+    const ac = () => db || (db = new Promise((res, rej) => { const r = indexedDB.open('za-panel', 1); r.onupgradeneeded = () => r.result.createObjectStore('dosyalar'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+    const is = (mod, f) => ac().then(d => new Promise((res, rej) => { const t = d.transaction('dosyalar', mod); const s = t.objectStore('dosyalar'); const r = f(s); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); })).catch(() => null);
+    return {
+      koy: (yol, blob) => is('readwrite', s => s.put(blob, yol)),
+      sil: yol => is('readwrite', s => s.delete(yol)),
+      temizle: () => is('readwrite', s => s.clear()),
+      hepsi: () => ac().then(d => new Promise(res => { const out = []; const t = d.transaction('dosyalar'); const c = t.objectStore('dosyalar').openCursor(); c.onsuccess = () => { const k = c.result; if (k) { out.push([k.key, k.value]); k.continue(); } else res(out); }; c.onerror = () => res(out); })).catch(() => [])
+    };
+  })();
+  // Taslaktaki yollara ait saklı dosyaları geri yükler
+  const dosyalariGeriAl = async taslak => {
+    const say = { n: 0 };
+    for (const [yol, blob] of await depo.hepsi()) {
+      if (!taslak.includes(yol)) continue;
+      pending[yol] = blob; if (!window.__ZA_MEDIA__[yol]) window.__ZA_MEDIA__[yol] = URL.createObjectURL(blob); say.n++;
+    }
+    return say.n;
+  };
   const mediaURL = p => window.__ZA_MEDIA__[p] || (p ? '../' + p : '');
 
   // ---------- Alan tanımları ----------
@@ -426,6 +447,7 @@
     }
     const path = `${vid ? 'video' : 'img'}/yuklenen/${slug(file.name.replace(/\.[^.]+$/, ''))}-${Date.now().toString(36)}.${extn}`;
     pending[path] = blob;
+    depo.koy(path, blob);
     window.__ZA_MEDIA__[path] = URL.createObjectURL(blob);
     updateStatus();
     return path;
@@ -532,7 +554,7 @@
       const when = new Date().toLocaleString('tr-TR');
       const cm = await api('POST', '/git/commits', { message: `Panelden güncelleme · ${when}`, tree: nt.sha, parents: [ref.object.sha] });
       await api('PATCH', `/git/refs/heads/${encodeURIComponent(branch)}`, { sha: cm.sha });
-      files.forEach(([p]) => delete pending[p]);
+      files.forEach(([p]) => { delete pending[p]; depo.sil(p); });
       baseline = JSON.stringify(data);
       store.del('za-taslak');
       say('Yayınlandı ✓ Site 1–2 dakika içinde güncellenir.');
@@ -608,7 +630,7 @@
         h('button', { class: 'b', type: 'button', text: 'Yedekten yükle', onclick: () => fi.click() }), fi,
         h('button', { class: 'b danger', type: 'button', text: 'Değişiklikleri at, sitedekine dön', onclick: () => {
           if (!confirm('Yayınlanmamış bütün değişiklikler silinsin mi?')) return;
-          data = JSON.parse(baseline); Object.keys(pending).forEach(k => delete pending[k]); store.del('za-taslak'); changed(); select(current); toast('Sitedeki hâline dönüldü.');
+          data = JSON.parse(baseline); Object.keys(pending).forEach(k => delete pending[k]); depo.temizle(); store.del('za-taslak'); changed(); select(current); toast('Sitedeki hâline dönüldü.');
         } }))
     ];
   }
@@ -759,6 +781,7 @@
     D_('reels', 'Dikey videolar', 0, 'video', 'Reels ve story videoları yan yana.', ['Dikey video'], R_(4, 1, 10, 28) + R_(17, 1, 10, 28) + R_(30, 1, 10, 28)),
     D_('video', 'Tek video', 1, 'video', 'Tek bir yatay video, geniş ve sesi açılabilir.', ['Yatay video'], R_(0, 3, 44, 25) + '<path d="M19 10l8 5-8 5z" fill="#fff"/>'),
     D_('tam', 'Tam sayfa', 1, 'video', 'Tek büyük görsel ya da video, sayfa genişliğinde.', ['Görsel ya da video'], R_(0, 2, 44, 26)),
+    D_('kitap', 'Sayfası çevrilen kitap', 0, 'yayin', 'Tıklayınca ya da kaydırınca sayfaları çevrilen kitap; istediğin kadar sayfa. Sayfa oranı ve boyutu ayarlanır.', ['Sayfa'], R_(0, 1, 44, 28, 'fill="currentColor" opacity=".25"') + R_(5, 6, 17, 19) + R_(22, 6, 17, 19, 'fill="currentColor" opacity=".7"') + '<path d="M22 6 Q31 9 34 24 L22 25z" fill="currentColor" opacity=".45"/>'),
     D_('kapak', 'Kitap kapağı', 1, 'yayin', 'Kapak, renkli zemin üstünde kitap gibi gölgeli.', ['Kapak (2:3)'], R_(0, 1, 44, 28, 'fill="currentColor" opacity=".25"') + R_(16, 4, 13, 22)),
     D_('acilim', 'Kitap açılımı', 2, 'yayin', 'Açık kitap gibi çift sayfa, ortada cilt gölgesi.', ['Sol sayfa', 'Sağ sayfa'], R_(0, 1, 44, 28, 'fill="currentColor" opacity=".25"') + R_(6, 5, 16, 20) + R_(22, 5, 16, 20, 'fill="currentColor" opacity=".7"')),
     D_('kaydir', 'Kaydırmalı ikili', 2, 'yayin', 'Büyük dik görsel ve aşağıda küçük görsel ile not.', ['Dik görsel', 'Kare görsel'], R_(0, 1, 24, 26) + R_(28, 9, 16, 16)),
@@ -1252,6 +1275,11 @@
     if (d.id === 'logo') { const z = b.zeminler || (b.zeminler = ['#101820', '#f4f1ec', '#d39aa8']); ay.push(renkAlani('Büyük kutunun zemini', Y + '.zeminler.0', z[0] || '#101820'), renkAlani('Sağ üst kutunun zemini', Y + '.zeminler.1', z[1] || '#f4f1ec'), renkAlani('Sağ alt kutunun zemini', Y + '.zeminler.2', z[2] || '#d39aa8')); }
     if (d.id === 'telefon') ay.push(renkAlani('Arka plan rengi', Y + '.renk', '#d39aa8'));
     if (d.id === 'kapak' || d.id === 'acilim') ay.push(renkAlani('Zemin rengi', Y + '.renk', '#e9e2d6'));
+    if (d.id === 'kitap') ay.push(
+      seg('Sayfalar', [['yayilim', 'Her görsel iki sayfaya yayılır'], ['tek', 'Her görsel bir sayfa']], b.mod === 'tek' ? 'tek' : 'yayilim', v => { b.mod = v; uygula(); }),
+      seg('Sayfa oranı', [['', 'Görselden'], ['3/4', '3:4'], ['2/3', '2:3'], ['1/1', 'Kare'], ['4/3', 'Yatay']], b.oran || '', v => { b.oran = v; uygula(); }),
+      seg('Kitap boyutu', [['60', 'Küçük'], ['80', 'Orta'], ['100', 'Büyük']], String([60, 80, 100].includes(+b.boyut) ? +b.boyut : 100), v => { b.boyut = +v; uygula(); }),
+      renkAlani('Zemin rengi', Y + '.renk', '#e9dfd0'));
     if (d.id === 'cihaz') ay.push(yaziAlani('Tarayıcı çubuğunda görünen adres', Y + '.url'));
     if (d.id === 'kaydir') ay.push(yaziAlani('Küçük görselin altındaki not', Y + '.not', true));
     if (d.id === 'akis') {
@@ -1598,8 +1626,8 @@
       if (draft && draft !== baseline) {
         const bn = $('#banner'); bn.hidden = false;
         bn.append('Bu tarayıcıda yayınlanmamış bir taslağın var.',
-          h('button', { class: 'b sm dark', type: 'button', text: 'Taslağa devam et', onclick: () => { data = JSON.parse(draft); sonHal = draft; bn.hidden = true; secAyarla(null); changed(false); reloadPreview(); yenile(true); } }),
-          h('button', { class: 'b sm', type: 'button', text: 'Taslağı sil', onclick: () => { store.del('za-taslak'); bn.hidden = true; } }));
+          h('button', { class: 'b sm dark', type: 'button', text: 'Taslağa devam et', onclick: async () => { const n = await dosyalariGeriAl(draft); data = JSON.parse(draft); sonHal = draft; bn.hidden = true; secAyarla(null); changed(false); updateStatus(); reloadPreview(); yenile(true); if (n) toast(`${n} yüklenmiş dosya geri geldi.`); } }),
+          h('button', { class: 'b sm', type: 'button', text: 'Taslağı sil', onclick: () => { store.del('za-taslak'); depo.temizle(); bn.hidden = true; } }));
       }
       window.__ZA_DRAFT__ = data;
       document.documentElement.style.setProperty('--accent', (data.gorunum && data.gorunum.vurgu) || '#d39aa8');

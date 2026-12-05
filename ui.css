@@ -614,7 +614,7 @@ body[data-stil="endustri"] .block.dz-b{background:none;color:inherit;border-left
 .dz-kapak .sl:not(.bos)::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.18) 2.5%,rgba(0,0,0,.06) 5%,transparent 9%);pointer-events:none}
 .dz-acilim{padding:6% 7%}
 .dz-acilim .kt{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:980px;box-shadow:0 40px 60px -30px rgba(0,0,0,.5);position:relative}
-.dz-acilim .sl{aspect-ratio:2/2.8;border-radius:0}
+.dz-acilim .sl{aspect-ratio:1200/1792;border-radius:0}
 .dz-acilim .sl:first-child{border-radius:6px 0 0 6px}
 .dz-acilim .sl:last-child{border-radius:0 6px 6px 0}
 .dz-acilim .kt::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 44%,rgba(0,0,0,.1) 48%,rgba(0,0,0,.3) 50%,rgba(0,0,0,.1) 52%,transparent 56%)}

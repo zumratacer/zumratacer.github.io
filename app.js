@@ -115,7 +115,7 @@
           ${a.buton2 ? `<a class="btn light" href="hakkimda.html"><span class="dot">✦</span><span${K('anasayfa.buton2')}>${esc(a.buton2)}</span></a>` : ''}
         </div>
       </section>
-      <div class="badge${D.gorunum.rozetGoster === false ? ' hide' : ''}" aria-hidden="true"${EDIT ? ' title="Tıkla: ayarları sağda açılır · sürükle: taşı"' : ''}>
+      <div class="badge${D.gorunum.rozetGoster === false ? ' hide' : ''}" aria-hidden="true"${EDIT ? ' title="Tıkla: ayarlar · sürükle: taşı"' : ''}>
         <svg viewBox="0 0 100 100"><defs><path id="circ" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>
         <text><textPath href="#circ" textLength="234" lengthAdjust="spacingAndGlyphs">${esc(a.rozet)}</textPath></text></svg>
         <span class="star">✦</span>

@@ -102,6 +102,13 @@
   .dz .sl.za-hedef{box-shadow:0 0 0 3px var(--accent);outline:0}
   .dz .sl.za-tut{opacity:.45}
   .dz-yukselen .sl.za-tut{transform:none}
+  .za-sel .za-bar{position:absolute;left:50%;top:-52px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;background:#fff;color:#101820;border-radius:99px;box-shadow:0 8px 24px -6px rgba(16,24,32,.35),0 0 0 1px rgba(16,24,32,.07);pointer-events:auto;white-space:nowrap;font:500 13px Inter,Arial,sans-serif;z-index:3}
+  .za-bar button{border:0;background:none;padding:8px 12px;border-radius:99px;cursor:pointer;font:inherit;color:inherit;line-height:1}
+  .za-bar button:hover{background:#f1efec}
+  .za-bar button.sil{color:#b3352a}
+  .za-bar button.on{background:#101820;color:#fff}
+  .za-bar i{width:1px;align-self:stretch;background:#e7e4e0;margin:4px 2px}
+  .za-sel.za-barli>.ad{display:none}
   `;
   document.head.appendChild(css);
 
@@ -222,7 +229,17 @@
     Object.assign(el.style, { display: 'block', left: scrollX + r.left - pad + 'px', top: scrollY + r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
   };
   function place() {
-    if (secim && secEl && secEl.isConnected) cerceve(box, secim, secim.tip === 'sayfa' ? 6 : 3); else box.style.display = 'none';
+    if (secim && secEl && secEl.isConnected) {
+      cerceve(box, secim, secim.tip === 'sayfa' ? 6 : 3);
+      // düğme şeridi seçilenin üstünde durur; üst kenar ekran dışındaysa görünür alanın tepesine, sığmazsa altına iner
+      const bar = box.querySelector('.za-bar');
+      if (bar) {
+        const r = box.getBoundingClientRect(); let y = -52;
+        if (r.top + y < 8) y = 8 - r.top;
+        if (y > r.height - 50) y = r.height + 10;
+        bar.style.top = y + 'px';
+      }
+    } else box.style.display = 'none';
     if (uzerinde && anahtar(uzerinde) !== anahtar(secim)) { cerceve(hov, uzerinde, 2); hov.querySelector('.ad').textContent = adOf(uzerinde); } else hov.style.display = 'none';
     if (PARCA) PARCA.fitGrid();
   }
@@ -243,6 +260,20 @@
   }
   // panel tarafından: seçimi bırak / yerleri güncelle / sil
   window.__zaSecimBirak = () => sec(null, true);
+  window.__zaSecAnahtar = () => (secim && secEl && secEl.isConnected ? anahtar(secim) : '');
+  // panel bir şeyi kendisi seçtiğinde (ör. yeni bölüm eklenince) çerçeveyi o şeye taşı
+  window.__zaSecYol = s => {
+    if (!s) { sec(null, true); return false; }
+    if (anahtar(secim) === anahtar(s) && secEl && secEl.isConnected) return true;
+    let el = null, h = null;
+    const q = sel => { try { return document.querySelector(sel); } catch (e) { return null; } };
+    if (s.tip === 'sayfa') { el = q(`.pg[data-pg="${s.yol}"]`) || q(`[data-s="${s.yol}"]`); if (el) h = { tip: 'sayfa', yol: s.yol, el }; }
+    else if (s.tip === 'bolum') { el = q(`[data-s="${s.yol}"]`); if (el) h = { tip: 'bolum', yol: s.yol, el }; }
+    else if (s.tip === 'kutu' || s.tip === 'yazi' || s.tip === 'oge') { el = q(`[data-m="${s.yol}"]`); if (el) h = { tip: s.tip, yol: s.yol, sayfa: s.sayfa, el }; }
+    else if (s.tip === 'proje') { el = q(`.pcard[data-p="${s.yol.split('.').pop()}"]`); if (el) h = { tip: 'proje', yol: s.yol, href: el.getAttribute('href'), el }; }
+    if (!h) return false;
+    sec(h, true); return true;
+  };
   window.__zaYerles = () => setTimeout(place, 30);
   on(window, 'resize', place); on(window, 'scroll', place, { passive: true }); on(window, 'load', place);
   new ResizeObserver(() => place()).observe(document.body);
@@ -979,7 +1010,7 @@
   setTimeout(place, 400);
 
   let seen = false; try { seen = !!sessionStorage.getItem('za-ipucu2'); sessionStorage.setItem('za-ipucu2', '1'); } catch (e) {}
-  if (!seen) tip('Bir şeye tıkla: ayarları sağda açılır. Sürükle: taşı. Yazıya tıkla: değiştir.', 5000);
+  if (!seen) tip('Bir şeye tıkla: üstünde düğmeleri çıkar. Sürükle: taşı. Yazıya tıkla: değiştir.', 5000);
   P.__zaFrameReady && P.__zaFrameReady(location.pathname.split('/').pop() + location.search);
   }
 })();

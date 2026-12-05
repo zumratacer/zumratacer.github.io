@@ -407,9 +407,10 @@
           "url": "pmdergi.com.tr",
           "ogeler": [
             {
-              "src": "img/yuklenen/pm-web-masaustu-mx3gls5s.jpg",
+              "src": "img/yuklenen/ekran-goruntusu-2026-12-05-145555-mxacx279.png",
               "alt": "PM Dergi masaüstü ana sayfa",
-              "kapak": ""
+              "kapak": "",
+              "sigdir": false
             },
             {
               "src": "img/yuklenen/pm-web-mobil-ana-sayfa-mx3gls6p.jpg",

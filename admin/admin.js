@@ -3,6 +3,12 @@
    "Yayınla" ile hepsini tek seferde GitHub deposuna kaydeder. */
 (function () {
   'use strict';
+  // Güvenlik: panel başka bir sitenin içine (iframe) gömülemez; gömülürse çalışmaz, kendi sekmesine geçmeye çalışır
+  if (window.top !== window.self) {
+    document.documentElement.style.display = 'none';
+    try { window.top.location = window.location.href; } catch (e) {}
+    return;
+  }
   const $ = (s, r = document) => r.querySelector(s);
   const h = (tag, attrs = {}, ...kids) => {
     const el = document.createElement(tag);
@@ -426,8 +432,42 @@
   }
 
   // ---------- Yayın ayarları ve GitHub ----------
-  const gh = () => { try { return JSON.parse(store.get('za-gh') || '{}'); } catch (e) { return {}; } };
-  const ghSave = o => store.set('za-gh', JSON.stringify(o));
+  // Yayın ayarları: "Bu cihazda hatırla" açıksa tarayıcıda kalıcı (localStorage), kapalıysa sekme kapanınca silinir (sessionStorage)
+  const oturum = {
+    get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+    del(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  };
+  const gh = () => {
+    try {
+      const s = oturum.get('za-gh'); if (s) return JSON.parse(s);
+      const l = store.get('za-gh'); if (l) { const o = JSON.parse(l); if (o.hatirla == null) o.hatirla = true; return o; }
+    } catch (e) {}
+    return {};
+  };
+  const ghSave = o => {
+    const s = JSON.stringify(o);
+    if (o.hatirla) { store.set('za-gh', s); oturum.del('za-gh'); } else { oturum.set('za-gh', s); store.del('za-gh'); }
+  };
+  // Anahtarın bitiş tarihi: GitHub her yanıtta bildirir (okunabiliyorsa saklanır; anahtarın kendisi değil, sadece tarih)
+  const sureYaz = r => {
+    const v = r.headers.get('github-authentication-token-expiration'); if (!v) return;
+    const g = gh(); const t = new Date(v.replace(' UTC', 'Z').replace(' ', 'T').replace(/ ([+-]\d{2})(\d{2})$/, '$1:$2'));
+    const iso = isNaN(t) ? v : t.toISOString(); if (g.sure !== iso) { g.sure = iso; ghSave(g); }
+  };
+  const sureMetni = () => {
+    const s = gh().sure; if (!s) return '';
+    const t = new Date(s); if (isNaN(t)) return 'Anahtarın bitiş tarihi: ' + s;
+    const gun = Math.ceil((t - Date.now()) / 864e5);
+    return `Anahtarın bitiş tarihi: ${t.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}` + (gun < 0 ? ' (süresi dolmuş)' : ` (${gun} gün kaldı)`);
+  };
+  function hataGoster(msg) {
+    const k = $('#hataKutu'); if (!k) return;
+    k.replaceChildren(h('b', { text: 'Yayınlanamadı: ' }), msg + ' ',
+      h('button', { class: 'b sm', type: 'button', text: 'Yayın ayarlarını aç', onclick: () => openDrawer('yayin') }),
+      h('button', { class: 'b sm ghost', type: 'button', text: 'Kapat ✕', onclick: () => { k.hidden = true; } }));
+    k.hidden = false;
+  }
   const repoPath = p => { const pre = (gh().klasor || '').replace(/^\/+|\/+$/g, ''); return pre ? `${pre}/${p}` : p; };
 
   async function api(method, url, body) {
@@ -437,6 +477,7 @@
       method, cache: 'no-store', headers: { Authorization: `Bearer ${g.anahtar}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined
     });
+    try { sureYaz(r); } catch (e) {}
     if (!r.ok) {
       let msg = r.status + ''; try { msg += ' ' + (await r.json()).message; } catch (e) {}
       if (r.status === 401) msg = 'Erişim anahtarı geçersiz ya da süresi dolmuş.';
@@ -496,12 +537,16 @@
       store.del('za-taslak');
       say('Yayınlandı ✓ Site 1–2 dakika içinde güncellenir.');
       updateStatus('Yayınlandı ✓', 'ok');
-      toast('Yayınlandı! Site 1–2 dakika içinde güncellenir.');
+      const hk = $('#hataKutu'); if (hk) hk.hidden = true;
+      const s = gh().sure, gun = s ? Math.ceil((new Date(s) - Date.now()) / 864e5) : null;
+      toast(gun != null && gun <= 14 ? `Yayınlandı! Anahtarın ${gun} gün sonra bitiyor; yenisini oluşturmayı unutma.` : 'Yayınlandı! Site 1–2 dakika içinde güncellenir.');
       setTimeout(updateStatus, 4000);
     } catch (e) {
       updateStatus('Yayınlanamadı', 'dirty');
       if (log) log.textContent += 'Hata: ' + e.message + '\n';
-      toast('Yayınlanamadı: ' + e.message);
+      const m = e && e.message === 'Failed to fetch' ? 'İnternete ya da GitHub\'a ulaşılamadı. Bağlantını kontrol edip tekrar dene; değişikliklerin bu tarayıcıda duruyor.' : e.message;
+      hataGoster(m + ' Değişikliklerin kaybolmadı.');
+      toast('Yayınlanamadı: ' + m);
     } finally { btn.disabled = false; }
   }
 
@@ -526,10 +571,23 @@
       h('div', { class: 'row' }, inp('sahip', 'GitHub kullanıcı adın'), inp('depo', 'Depo (repository) adı')),
       h('div', { class: 'row' }, inp('dal', 'Dal (branch)', 'text', 'main'), inp('klasor', 'Site klasörü (isteğe bağlı)', 'text', '', 'Site dosyaları deponun içinde bir klasördeyse adını yaz; kökteyse boş bırak.')),
       inp('anahtar', 'Erişim anahtarı (token)', 'password', 'github_pat_…'),
+      (() => {
+        const c = h('input', { type: 'checkbox' }); c.checked = !!g.hatirla;
+        c.addEventListener('change', () => { g.hatirla = c.checked; ghSave(g); toast(c.checked ? 'Anahtar bu cihazda hatırlanacak.' : 'Anahtar sadece bu sekme açıkken saklanacak.'); });
+        return h('div', { class: 'fld' }, h('label', { class: 'chk' }, c, 'Bu cihazda hatırla'),
+          h('div', { class: 'hint', text: 'Kendi bilgisayarında işaretli bırakabilirsin. Başka birinin bilgisayarındaysan işaretleme: sekmeyi kapatınca anahtar silinir.' }));
+      })(),
+      (() => {
+        const d = h('input', { type: 'date' }); const s = g.sure ? new Date(g.sure) : null;
+        if (s && !isNaN(s)) d.value = s.toISOString().slice(0, 10);
+        d.addEventListener('change', () => { g.sure = d.value ? new Date(d.value + 'T23:59:00').toISOString() : undefined; ghSave(g); const sb = $('#sureBilgi'); if (sb) sb.textContent = sureMetni() || ''; });
+        return h('div', { class: 'fld' }, h('label', { text: 'Anahtarın bitiş tarihi' }), d,
+          h('div', { class: 'hint', id: 'sureBilgi', text: sureMetni() || 'Anahtarı oluştururken seçtiğin tarih. GitHub bildirirse kendiliğinden dolar; bitmesine 14 gün kala yayınlarken hatırlatırım.' }));
+      })(),
       h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
-        h('button', { class: 'b', type: 'button', text: 'Bağlantıyı test et', onclick: async () => { try { const r = await api('GET', ''); toast(`Bağlandı ✓ ${r.full_name}`); } catch (e) { toast(e.message); } } }),
+        h('button', { class: 'b', type: 'button', text: 'Bağlantıyı test et', onclick: async () => { try { const r = await api('GET', ''); const sb = $('#sureBilgi'); if (sb && sureMetni()) sb.textContent = sureMetni(); toast(`Bağlandı ✓ ${r.full_name}`); } catch (e) { toast(e.message); } } }),
         h('button', { class: 'b pink', type: 'button', text: 'Şimdi yayınla', onclick: publish }),
-        h('button', { class: 'b danger', type: 'button', text: 'Anahtarı bu tarayıcıdan sil', onclick: () => { delete g.anahtar; ghSave(g); select('yayin'); toast('Anahtar silindi.'); } })),
+        h('button', { class: 'b danger', type: 'button', text: 'Anahtarı bu tarayıcıdan sil', onclick: () => { delete g.anahtar; delete g.sure; ghSave(g); store.del('za-gh'); oturum.del('za-gh'); ghSave(g); select('yayin'); toast('Anahtar silindi.'); } })),
       log
     ];
   }

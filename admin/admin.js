@@ -640,8 +640,10 @@
     if (id === 'tasarim') {
       $('#drTitle').textContent = 'Site geneli';
       const s = SECTIONS.find(x => x.id === 'tasarim');
-      main.append(h('div', { class: 'note' }, h('b', { text: 'Nasıl çalışır?' }), h('div', { style: 'margin-top:6px', text: 'Önizlemede bir şeye tıkla (yazı, kart, ışık, buton, sayfa, görsel…): o şeyin ayarları burada açılır. Sürükleyerek taşırsın, pembe çerçevenin tutamaçlarından çekerek boyutlandırırsın. Boş bir yere tıklayınca bu sayfaya, sitenin genel ayarlarına dönersin.' })));
-      s.fields.forEach(f => main.append(field(data, f)));
+      const tum = s.fields.flatMap(g => g.fields || [g]).map(f => ({ ...f, hint: undefined }));
+      const ANA = ['gorunum.vurgu', 'gorunum.zemin', 'gorunum.tema', 'gorunum.yaziTipi'];
+      main.append(h('div', { class: 'group' }, tum.filter(f => ANA.includes(f.k)).map(f => field(data, f))));
+      main.append(daha('site', tum.filter(f => !ANA.includes(f.k)).map(f => field(data, f))));
       return;
     }
     if (id === 'projeler') {
@@ -922,6 +924,14 @@
 
   const grp = (lab, ...k) => h('div', { class: 'group' }, lab ? h('div', { class: 'lab', text: lab }) : null, ...k);
   const satirB = (...k) => h('div', { class: 'btnrow' }, ...k);
+  // Az kullanılan ayarlar kapalı bir "Diğer ayarlar" kutusunda durur; açık/kapalı hâli hatırlanır
+  const dahaAcik = {};
+  const daha = (ad, ...k) => {
+    k = k.flat().filter(Boolean); if (!k.length) return null;
+    const d = h('details', { class: 'daha' }, h('summary', { text: 'Diğer ayarlar' }), h('div', { class: 'daha-b' }, ...k));
+    d.open = !!dahaAcik[ad]; d.addEventListener('toggle', () => { dahaAcik[ad] = d.open; });
+    return d;
+  };
   const dug = (text, fn, cls = '', title) => h('button', { class: 'b sm ' + cls, type: 'button', text, title, onclick: fn });
   const seg = (lab, opts, cur, fn) => h('div', { class: 'fld' }, lab ? h('div', { class: 'lab', text: lab }) : null,
     h('div', { class: 'seg' }, opts.map(([v, l]) => h('button', { type: 'button', class: String(cur) === String(v) ? 'on' : '', text: l, onclick: () => fn(v) }))));
@@ -992,25 +1002,26 @@
     if (s.tip === 'parca') { parcaView(main, s); return; }
     const o = veri(s.yol);
     ({ kutu: kutuView, yazi: yaziView, sayfa: sayfaView, bolum: bolumView, oge: ogeView, liste: listeView, proje: projeView }[s.tip] || (() => {}))(main, s, o);
-    main.append(h('p', { class: 'kisayol', text: 'Kısayollar: Delete = sil · Ctrl+Z = geri al · Ctrl+D = kutuyu kopyala · Oklar = it · Esc = seçimi bırak' }));
   }
-  const kutuIslem = s => grp('', satirB(
-    dug('⧉ Kopyala', () => window.__zaCogalt()),
-    dug('Öne getir', () => { const arr = veri(ustYol(s.yol)); const [x] = arr.splice(sonNo(s.yol), 1); arr.push(x); uygula({ ...s, yol: ustYol(s.yol) + '.' + (arr.length - 1) }); }, '', 'Üst üste binen kutularda en üste al'),
-    dug('Arkaya gönder', () => { const arr = veri(ustYol(s.yol)); const [x] = arr.splice(sonNo(s.yol), 1); arr.unshift(x); uygula({ ...s, yol: ustYol(s.yol) + '.0' }); }),
-    dug('Kutuyu sil', () => window.__zaSil(), 'danger')));
+  const kutuIslem = s => satirB(dug('⧉ Kopyala', () => window.__zaCogalt()), dug('Sil', () => window.__zaSil(), 'danger'));
+  const siraIslem = s => grp('Üst üste binince', satirB(
+    dug('Öne getir', () => { const arr = veri(ustYol(s.yol)); const [x] = arr.splice(sonNo(s.yol), 1); arr.push(x); uygula({ ...s, yol: ustYol(s.yol) + '.' + (arr.length - 1) }); }),
+    dug('Arkaya gönder', () => { const arr = veri(ustYol(s.yol)); const [x] = arr.splice(sonNo(s.yol), 1); arr.unshift(x); uygula({ ...s, yol: ustYol(s.yol) + '.0' }); })));
+  const kapakAlani = o => grp('Video kapağı', satirB(dug(o.kapak ? '↺ Kapağı değiştir' : '+ Kapak seç', async () => { const [f] = await dosyaSec('image/*'); if (!f) return; const p = await addFile(f); if (p) { o.kapak = p; uygula(); } }), o.kapak ? dug('Kaldır', () => { o.kapak = ''; uygula(); }) : null));
+  const sigdirSec = o => seg('', [['', 'Kutuyu doldur'], ['1', 'Tamamı görünsün']], o.sigdir ? '1' : '', v => { o.sigdir = !!v; uygula(); });
+  const konumAlani = s => grp('Görselin kutudaki yeri', aralik('Yakınlaştır', s.yol + '.olcek', 100, 400, 5, '%', 100, 100),
+    satirB(dug('✥ Kaydır', () => { const w = fw(); if (w.__zaKaydir) w.__zaKaydir(s.yol); }), veri(s.yol).konum ? dug('Ortala', () => { veri(s.yol).konum = ''; uygula(); }) : null));
   const medyaSatiri = (o, s, bosYazi) => h('div', { class: 'media' }, h('div', { class: 'pv' }, o.src ? preview(o.src) : h('span', { text: 'boş' })),
     h('div', { class: 'ctl' }, h('div', { class: 'btns' },
-      dug(o.src ? '↺ Değiştir' : '+ Görsel / video seç', async () => { const [f] = await dosyaSec(); if (!f) return; const p = await addFile(f); if (p) { o.src = p; if (!o.alt) o.alt = adOf(f); uygula(); } }, o.src ? '' : 'pink'),
+      dug(o.src ? '↺ Değiştir' : '+ Görsel seç', async () => { const [f] = await dosyaSec(); if (!f) return; const p = await addFile(f); if (p) { o.src = p; if (!o.alt) o.alt = adOf(f); uygula(); } }, o.src ? '' : 'pink'),
       o.src ? dug('Kaldır', () => { o.src = ''; uygula(); }) : bosYazi),
-    h('div', { class: 'hint', text: 'Dosyayı bilgisayarından önizlemedeki kutunun üstüne sürükleyip bırakabilir ya da kutuya çift tıklayabilirsin.' })));
+      o.src ? null : h('div', { class: 'hint', text: 'Ya da dosyayı kutuya sürükle.' })));
 
   function kutuView(main, s, o) {
     const vid = isVideo(o.src);
-    main.append(grp(o.src ? (vid ? 'Video' : 'Görsel') : 'Boş kutu',
+    main.append(grp(null,
       medyaSatiri(o, s, dug('Yazı kutusu yap', () => { setP(data, s.yol, LIB.kutu([o.x, o.y, o.w, o.h, 'yazi'])); uygula({ ...s, tip: 'yazi', ad: 'Yazı kutusu' }); })),
-      vid ? h('div', { class: 'fld', style: 'margin-top:10px' }, h('label', { text: 'Video kapağı (yüklenene kadar görünen görsel, isteğe bağlı)' }),
-        satirB(dug(o.kapak ? '↺ Kapağı değiştir' : '+ Kapak seç', async () => { const [f] = await dosyaSec('image/*'); if (!f) return; const p = await addFile(f); if (p) { o.kapak = p; uygula(); } }), o.kapak ? dug('Kaldır', () => { o.kapak = ''; uygula(); }) : null)) : null));
+      o.src ? sigdirSec(o) : null, kutuIslem(s)));
     // Kırpılma denetimi: görselin oranı kutudan çok farklıysa uyar, tek tıkla kutuyu görsele uydur
     if (o.src && !o.cerceve && !o.sigdir) {
       const yer = h('div');
@@ -1034,97 +1045,97 @@
       };
       setTimeout(bak, 60);
     }
-    main.append(grp('Çerçeve',
-      seg('', [['', 'Yok'], ['telefon', 'Telefon'], ['tarayici', 'Tarayıcı penceresi']], o.cerceve || '', v => { o.cerceve = v; if (v === 'tarayici' && !o.konum) o.konum = '50% 0%'; uygula(); }),
-      seg('Gölge', [['1', 'Var'], ['0', 'Yok']], (o.golge ?? !!o.cerceve) ? '1' : '0', v => { o.golge = v === '1'; uygula(); })));
-    if (o.src) main.append(grp('Kutunun içinde',
-      seg('', [['', 'Kutuyu doldursun (kırpar)'], ['1', 'Tamamı görünsün']], o.sigdir ? '1' : '', v => { o.sigdir = !!v; uygula(); }),
-      aralik('Yakınlaştır', s.yol + '.olcek', 100, 400, 5, '%', 100, 100),
-      satirB(dug('✥ Görseli kutuda kaydır', () => { const w = fw(); if (w.__zaKaydir) w.__zaKaydir(s.yol); }), o.konum ? dug('Ortala', () => { o.konum = ''; uygula(); }) : null)));
-    main.append(grp('Zemin', renkAlani('Kutunun zemin rengi', s.yol + '.zemin', '#ffffff')));
-    if (o.src) main.append(grp('Açıklama', yaziAlani('Görme engelliler ve Google için kısa açıklama', s.yol + '.alt')));
-    main.append(kutuIslem(s));
+    main.append(daha('kutu',
+      grp('Çerçeve',
+        seg('', [['', 'Yok'], ['telefon', 'Telefon'], ['tarayici', 'Tarayıcı']], o.cerceve || '', v => { o.cerceve = v; if (v === 'tarayici' && !o.konum) o.konum = '50% 0%'; uygula(); }),
+        seg('Gölge', [['1', 'Var'], ['0', 'Yok']], (o.golge ?? !!o.cerceve) ? '1' : '0', v => { o.golge = v === '1'; uygula(); })),
+      o.src ? konumAlani(s) : null,
+      vid ? kapakAlani(o) : null,
+      grp('Zemin rengi', renkAlani('', s.yol + '.zemin', '#ffffff')),
+      o.src ? grp('Açıklama (Google için)', yaziAlani('', s.yol + '.alt')) : null,
+      siraIslem(s)));
   }
 
   function yaziView(main, s, o) {
-    main.append(grp('Yazı', yaziAlani('Metin', s.yol + '.metin', true),
-      h('p', { class: 'hint', text: '*Yıldız* arasına aldığın kelime italik olur. Önizlemede kutuya iki kez tıklayıp doğrudan da yazabilirsin.' })));
-    main.append(grp('Biçim',
-      seg('Yazı tipi', [['serif', 'Başlık yazısı (serif)'], ['sans', 'Düz yazı (sans)']], o.font || 'serif', v => { o.font = v; uygula(); }),
-      seg('Duruş', [['0', 'Dik'], ['1', 'İtalik']], o.italik ? '1' : '0', v => { o.italik = v === '1'; uygula(); }),
-      seg('Kalınlık', [['0', 'Normal'], ['1', 'Kalın']], o.kalin ? '1' : '0', v => { o.kalin = v === '1'; uygula(); }),
+    main.append(grp(null, yaziAlani('', s.yol + '.metin', true),
+      seg('', [['serif', 'Başlık yazısı'], ['sans', 'Düz yazı']], o.font || 'serif', v => { o.font = v; uygula(); }),
       aralik('Boyut', s.yol + '.boyut', 8, 200, 1, 'px', 32),
-      seg('Yatay hiza', [['sol', 'Sola'], ['orta', 'Ortaya'], ['sag', 'Sağa']], o.hizala || 'sol', v => { o.hizala = v; uygula(); }),
-      seg('Dikey hiza', [['ust', 'Üste'], ['orta', 'Ortaya'], ['alt', 'Alta']], o.dikey || 'ust', v => { o.dikey = v; uygula(); }),
-      renkAlani('Renk', s.yol + '.renk', '#101820')));
-    main.append(grp('Zemin', renkAlani('Kutunun zemin rengi', s.yol + '.zemin', '#ffffff')));
-    main.append(kutuIslem(s));
+      seg('', [['sol', 'Sola'], ['orta', 'Ortaya'], ['sag', 'Sağa']], o.hizala || 'sol', v => { o.hizala = v; uygula(); }),
+      kutuIslem(s)));
+    main.append(daha('yazi',
+      grp('Biçim',
+        seg('', [['0', 'Dik'], ['1', 'İtalik']], o.italik ? '1' : '0', v => { o.italik = v === '1'; uygula(); }),
+        seg('', [['0', 'Normal'], ['1', 'Kalın']], o.kalin ? '1' : '0', v => { o.kalin = v === '1'; uygula(); }),
+        seg('Dikey hiza', [['ust', 'Üste'], ['orta', 'Ortaya'], ['alt', 'Alta']], o.dikey || 'ust', v => { o.dikey = v; uygula(); })),
+      grp('Renk', renkAlani('Yazı', s.yol + '.renk', '#101820'), renkAlani('Zemin', s.yol + '.zemin', '#ffffff')),
+      siraIslem(s)));
   }
 
   function sayfaView(main, s, b) {
     const arr = veri(ustYol(s.yol)), i = sonNo(s.yol);
     const R = +b.satir || 8, enAlt = Math.max(1, ...(b.ogeler || []).map(k => +k.y + +k.h - 1));
-    main.append(h('p', { class: 'intro', text: 'Sayfayı Illustrator\'daki çalışma yüzeyi (artboard) gibi düşün. Önizlemede sağ kenardaki pembe tutamaçtan çek: sayfa içindekilerle birlikte orantılı büyür / küçülür. Alt kenardan çek: sayfa uzar / kısalır. Boş hücrelerde sürükle: yeni kutu çizersin.' }));
-    main.append(grp('İçerik', satirB(
-      dug('+ Görsel / video', async () => { const fs = await dosyaSec(null, true); if (!fs.length) return; for (const f of fs) { const p = await addFile(f); if (p) LIB.yerlestir(b, LIB.kutu([1, 1, 4, 4], { src: p, alt: adOf(f) })); } uygula(); }, 'pink'),
-      dug('+ Yazı kutusu', () => { LIB.yerlestir(b, LIB.kutu([1, 1, 6, 2, 'yazi'])); const sp = { tip: 'yazi', yol: s.yol + '.ogeler.' + (b.ogeler.length - 1), sayfa: s.yol, ad: 'Yazı kutusu' }; uygula(sp); window.__zaInspect(sp); }),
-      dug('⊞ Şablon uygula', () => sayfaSec(null, null, s.yol)),
-      dug('☆ Şablon olarak kaydet', () => {
+    const kaydetB = dug('☆ Şablon olarak kaydet', () => {
         const ad = prompt('Bu düzeni şablon olarak kaydet. Adı ne olsun?', 'Benim düzenim'); if (!ad) return;
         const k = (b.ogeler || []).map(o => o.tur === 'yazi'
           ? [+o.x, +o.y, +o.w, +o.h, 'yazi', { metin: o.metin, boyut: o.boyut, font: o.font, italik: o.italik, kalin: o.kalin, hizala: o.hizala, dikey: o.dikey }]
           : [+o.x, +o.y, +o.w, +o.h, o.cerceve || '', { sigdir: !!o.sigdir, zemin: o.zemin || '' }]);
         (data.sablonlar = data.sablonlar || []).push({ ad: ad.slice(0, 40), acik: '', oran: b.oran || 'serbest', ar: b.ar, satir: +b.satir || 8, bosluk: b.bosluk, kose: b.kose || '', k });
         changed(false); toast(`"${ad}" kaydedildi. "Bölüm ekle"de Kendi şablonların altında çıkar.`);
-      }, '', 'Kutuların yerleşimini (görseller olmadan) sonra tekrar kullanmak için sakla'))));
+      }, '', 'Kutuların yerleşimini (görseller olmadan) sonra tekrar kullanmak için sakla');
+    main.append(grp(null, satirB(
+      dug('+ Görsel', async () => { const fs = await dosyaSec(null, true); if (!fs.length) return; for (const f of fs) { const p = await addFile(f); if (p) LIB.yerlestir(b, LIB.kutu([1, 1, 4, 4], { src: p, alt: adOf(f) })); } uygula(); }, 'pink'),
+      dug('+ Yazı', () => { LIB.yerlestir(b, LIB.kutu([1, 1, 6, 2, 'yazi'])); const sp = { tip: 'yazi', yol: s.yol + '.ogeler.' + (b.ogeler.length - 1), sayfa: s.yol, ad: 'Yazı kutusu' }; uygula(sp); window.__zaInspect(sp); }),
+      dug('⊞ Şablon', () => sayfaSec(null, null, s.yol), '', 'Başka bir şablon uygula; görseller korunur'))));
     const ust = []; const K_ = b.ogeler || [];
     K_.forEach((a, i) => K_.forEach((c, j) => { if (i < j && +a.x < +c.x + +c.w && +c.x < +a.x + +a.w && +a.y < +c.y + +c.h && +c.y < +a.y + +a.h) ust.push([i, j]); }));
-    if (ust.length) main.append(h('p', { class: 'uyari', text: `${ust.length} yerde kutular üst üste biniyor. İstediğin buysa sorun yok; değilse kutuyu taşı ya da "Öne getir / Arkaya gönder" ile sırasını seç.` }));
+    if (ust.length) main.append(h('p', { class: 'uyari', text: `${ust.length} yerde kutular üst üste biniyor.` }));
     const bos = K_.filter(o => o.tur !== 'yazi' && !o.src).length;
-    if (bos) main.append(h('p', { class: 'uyari', text: `${bos} boş kutu var. Sitede boş görünür; görsel bırak ya da kutuyu sil.` }));
+    if (bos) main.append(h('p', { class: 'uyari', text: `${bos} boş kutu var; sitede boş görünür.` }));
     const oranSel = h('select', {}, [...LIB.ORAN.map(([v, l]) => h('option', { value: v, text: l })), b.oran === 'ozel' ? h('option', { value: 'ozel', text: 'Elle ayarlandı' }) : null]);
     oranSel.value = b.oran || 'serbest';
     oranSel.addEventListener('change', () => { b.oran = oranSel.value; delete b.ar; uygula(); });
-    main.append(grp('Boyut',
-      aralik('Genişlik (içindekiler orantılı)', s.yol + '.genislik', 30, 100, 5, '%', 100),
+    const boyutG = grp('Boyut',
+      aralik('Genişlik', s.yol + '.genislik', 30, 100, 5, '%', 100),
       h('div', { class: 'fld' }, h('label', { text: 'En / boy oranı' }), oranSel),
       h('div', { class: 'fld' }, h('label', { text: `Yükseklik: ${R} satır` }), satirB(
         dug('− Satır', () => { if (R - 1 < enAlt) { toast('En alttaki kutu bu satırda; önce onu yukarı taşı ya da küçült.'); return; } LIB.satirDegis(b, R - 1); uygula(); }),
-        dug('+ Satır', () => { LIB.satirDegis(b, R + 1); uygula(); })))));
+        dug('+ Satır', () => { LIB.satirDegis(b, R + 1); uygula(); }))));
     const basVar = !!(b.baslik1 || b.baslik2) && !b.baslikGizli;
-    const bg = grp('Sayfa başlığı', seg('', [['1', 'Göster'], ['0', 'Gösterme']], basVar ? '1' : '0', v => {
+    const bg = grp('Başlık', seg('', [['1', 'Göster'], ['0', 'Gösterme']], basVar ? '1' : '0', v => {
       if (v === '1') { b.baslikGizli = false; if (!b.baslik1 && !b.baslik2) { b.baslik1 = 'Başlık'; b.baslik2 = 'italik kısım'; } } else b.baslikGizli = true;
       uygula();
     }));
+    let basBicim = null;
     if (basVar) {
+      bg.append(yaziAlani('', s.yol + '.baslik1'), yaziAlani('İtalik kısım', s.yol + '.baslik2'));
       const parca = (n, lab, defIt) => {
         const st = b['bs' + n] || {}, it = st.italik ?? defIt;
         const set = (k, v) => { b['bs' + n] = { ...(b['bs' + n] || {}), [k]: v }; uygula(); };
-        return h('div', { class: 'alt-k' }, yaziAlani(lab, s.yol + '.baslik' + n),
+        return h('div', { class: 'alt-k' }, h('div', { class: 'lab2', text: lab }),
           h('div', { class: 'seg3' },
             seg('', [['serif', 'Serif'], ['sans', 'Sans']], st.font || 'serif', v => set('font', v)),
             seg('', [['0', 'Dik'], ['1', 'İtalik']], it ? '1' : '0', v => set('italik', v === '1')),
             seg('', [['0', 'Normal'], ['1', 'Kalın']], st.kalin ? '1' : '0', v => set('kalin', v === '1'))));
       };
-      bg.append(parca(1, '1. kısım', false), parca(2, '2. kısım', true), aralik('Başlık boyutu', s.yol + '.baslikBoyut', 50, 250, 5, '%', 100));
+      basBicim = grp('Başlığın biçimi', parca(1, '1. kısım', false), parca(2, '2. kısım', true), aralik('Boyut', s.yol + '.baslikBoyut', 50, 250, 5, '%', 100));
     }
     main.append(bg);
-    main.append(grp('Görünüm',
+    const gorunumG = grp('Görünüm',
       seg('Kutular arası boşluk', [['0', 'Yok'], ['6', 'Az'], ['12', 'Orta'], ['24', 'Geniş']], String(b.bosluk ?? 12), v => { b.bosluk = +v; uygula(); }),
       seg('Köşeler', [['', 'Yuvarlak'], ['duz', 'Düz']], b.kose || '', v => { b.kose = v; uygula(); }),
-      renkAlani('Sayfa zemini', s.yol + '.zemin', '#ffffff')));
+      renkAlani('Sayfa zemini', s.yol + '.zemin', '#ffffff'));
     main.append(grp('', satirB(
       dug('↑ Yukarı', () => { const y = tasi(s.yol, -1); if (y) uygula({ ...s, yol: y, ad: sayfaAd(y) }); }),
       dug('↓ Aşağı', () => { const y = tasi(s.yol, 1); if (y) uygula({ ...s, yol: y, ad: sayfaAd(y) }); }),
-      dug('⧉ Sayfayı kopyala', () => { arr.splice(i + 1, 0, clone(b)); const y = ustYol(s.yol) + '.' + (i + 1); uygula({ ...s, yol: y, ad: sayfaAd(y) }); }),
-      dug('Sayfayı sil', () => window.__zaSil(), 'danger'))));
+      dug('⧉ Kopyala', () => { arr.splice(i + 1, 0, clone(b)); const y = ustYol(s.yol) + '.' + (i + 1); uygula({ ...s, yol: y, ad: sayfaAd(y) }); }),
+      dug('Sil', () => window.__zaSil(), 'danger'))));
+    main.append(daha('sayfa', boyutG, gorunumG, basBicim, grp('Şablon', satirB(kaydetB))));
   }
 
   // ---------- Hazır düzenli bölüm ----------
   function duzenView(main, s, b) {
     const d = DZ[b.duzen] || DZ.buyuk, Y = s.yol;
     b.ogeler = b.ogeler || [];
-    main.append(h('p', { class: 'intro', text: `${d.ad}: ${d.acik} Görselleri önizlemedeki kutulara bırakabilir, bir kutuyu tutup diğerinin üstüne sürükleyerek yerlerini değiştirebilirsin.` }));
     // Düzen seçici
     const ds = h('div', { class: 'dzsec' });
     DZ_KAT.forEach(([k, ad]) => {
@@ -1134,19 +1145,22 @@
         bt.innerHTML = dzIkon(x.id) + `<span>${esc(x.ad)}</span>`; ds.append(bt);
       });
     });
-    main.append(grp('Düzen', ds, h('p', { class: 'hint', text: 'Düzen değişince görseller silinmez; sırayla yeni düzenin kutularına geçer.' }),
-      satirB(dug('Tuvale çevir ve kendin düzenle', () => { setP(data, Y, duzenTuval(b)); uygula({ tip: 'sayfa', yol: Y, ad: sayfaAd(Y) }); toast('Tuvale çevrildi: kutuları istediğin gibi taşı, boyutlandır.'); }, '', 'Kutular serbest kalır: taşı, boyutlandır, yazı ekle'))));
+    const ikS = h('span', { class: 'ik' }); ikS.innerHTML = dzIkon(d.id);
+    const dsK = h('details', { class: 'dzac' }, h('summary', {}, ikS, h('b', { text: d.ad }), h('span', { class: 'deg', text: 'Düzeni değiştir' })), ds);
+    dsK.open = !!dahaAcik.duzenSec; dsK.addEventListener('toggle', () => { dahaAcik.duzenSec = dsK.open; });
+    main.append(grp(null, dsK));
+    const tuvalB = satirB(dug('Tuvale çevir', () => { setP(data, Y, duzenTuval(b)); uygula({ tip: 'sayfa', yol: Y, ad: sayfaAd(Y) }); toast('Tuvale çevrildi: kutuları istediğin gibi taşı, boyutlandır.'); }, '', 'Kutular serbest kalır: taşı, boyutlandır, yazı ekle'));
     // Düzene özel ayarlar
     const ay = [];
-    if (d.id === 'logo') { const z = b.zeminler || (b.zeminler = ['#101820', '#f4f1ec', '#d39aa8']); ay.push(renkAlani('Büyük kutunun zemini', Y + '.zeminler.0', z[0] || '#101820'), renkAlani('Sağ üst kutunun zemini', Y + '.zeminler.1', z[1] || '#f4f1ec'), renkAlani('Sağ alt kutunun zemini', Y + '.zeminler.2', z[2] || '#d39aa8'), h('p', { class: 'hint', text: 'Logoyu koyu, açık ve vurgu zeminde göstermek iyi bir sunum alışkanlığı. Logolar kutuda kırpılmadan ortalanır.' })); }
+    if (d.id === 'logo') { const z = b.zeminler || (b.zeminler = ['#101820', '#f4f1ec', '#d39aa8']); ay.push(renkAlani('Büyük kutunun zemini', Y + '.zeminler.0', z[0] || '#101820'), renkAlani('Sağ üst kutunun zemini', Y + '.zeminler.1', z[1] || '#f4f1ec'), renkAlani('Sağ alt kutunun zemini', Y + '.zeminler.2', z[2] || '#d39aa8')); }
     if (d.id === 'telefon') ay.push(renkAlani('Arka plan rengi', Y + '.renk', '#d39aa8'));
     if (d.id === 'kapak' || d.id === 'acilim') ay.push(renkAlani('Zemin rengi', Y + '.renk', '#e9e2d6'));
     if (d.id === 'cihaz') ay.push(yaziAlani('Tarayıcı çubuğunda görünen adres', Y + '.url'));
     if (d.id === 'kaydir') ay.push(yaziAlani('Küçük görselin altındaki not', Y + '.not', true));
     if (d.id === 'akis') {
       const k = b.ogeler.filter(o => o && o.src).length;
-      ay.push(yaziAlani('Hesap adı', Y + '.hesap'), yaziAlani('Altındaki yazı', Y + '.hesapAlt'), h('p', { class: 'hint', text: 'Profil resmi ilk gönderiden alınır. En iyi görünüm 3, 6 ya da 9 gönderi.' }));
-      if (k % 3) ay.push(h('p', { class: 'uyari', text: `${k} gönderi var; son satır yarım kalıyor. ${3 - k % 3} gönderi daha ekle ya da ${k % 3} tane çıkar.` }));
+      ay.push(yaziAlani('Hesap adı', Y + '.hesap'), yaziAlani('Altındaki yazı', Y + '.hesapAlt'));
+      if (k % 3) ay.push(h('p', { class: 'uyari', text: `Son satır yarım: ${3 - k % 3} gönderi daha ekle.` }));
     }
     if (d.id === 'yazili') ay.push(yaziAlani('Başlık (*yıldız* arası italik)', Y + '.yaziBaslik'), yaziAlani('Yazı', Y + '.yaziMetin', true), seg('Görsel', [['0', 'Solda'], ['1', 'Sağda']], b.ters ? '1' : '0', v => { b.ters = v === '1'; uygula(); }));
     if (d.id === 'palet') {
@@ -1167,7 +1181,7 @@
     if (ay.length) main.append(grp('Ayarlar', ...ay));
     // Görseller
     if (d.n !== -1) {
-      const n = d.n, gor = grp(n > 0 ? `Görseller · ${n} kutu` : 'Görseller');
+      const n = d.n, gor = grp('Görseller');
       const say = n > 0 ? n : b.ogeler.length;
       for (let i = 0; i < say; i++) {
         const o = b.ogeler[i] || bosOge(), ip = d.ip[Math.min(i, d.ip.length - 1)];
@@ -1176,15 +1190,15 @@
         const takas = j => { if (j < 0 || j >= Math.max(say, b.ogeler.length)) return; while (b.ogeler.length <= Math.max(i, j)) b.ogeler.push(bosOge()); [b.ogeler[i], b.ogeler[j]] = [b.ogeler[j], b.ogeler[i]]; uygula(); };
         gor.append(h('div', { class: 'yv' + (o.src ? '' : ' bos') },
           h('button', { type: 'button', class: 'pv', title: o.src ? 'Değiştir' : 'Görsel seç', onclick: sec_ }, o.src ? preview(o.src, true) : h('span', { text: '+' })),
-          h('div', { class: 'yt' }, h('b', { text: n > 0 ? `${i + 1}. ${ip}` : (o.alt || `${ip} ${i + 1}`) }), h('small', { text: o.src ? (o.src.split('/').pop()) : 'boş: önizlemedeki kutuya bırak ya da buraya tıkla' })),
+          h('div', { class: 'yt' }, h('b', { text: n > 0 ? `${i + 1}. ${ip}` : (o.alt || `${ip} ${i + 1}`) }), h('small', { text: o.src ? (o.src.split('/').pop()) : 'boş' })),
           h('div', { class: 'yo' },
             o.src ? dug('Ayarlar', () => { const sp = { tip: 'oge', yol, ad: 'Görsel' }; secAyarla(sp); window.__zaInspect(sp); try { const w = fw(); w.__zaSecimBirak && w.__zaSecimBirak(); } catch (e) {} }, 'ghost') : null,
             dug('↑', () => takas(i - 1), 'ghost', 'Öne al'), dug('↓', () => takas(i + 1), 'ghost', 'Arkaya al'),
             o.src || n === 0 ? dug('✕', () => { if (n > 0) b.ogeler[i] = bosOge(); else b.ogeler.splice(i, 1); uygula(); }, 'ghost', n > 0 ? 'Kutuyu boşalt' : 'Kaldır') : null)));
       }
       const fazla = n > 0 ? b.ogeler.slice(n).filter(o => o && o.src).length : 0;
-      if (fazla) gor.append(h('p', { class: 'uyari', text: `${fazla} görsel bu düzene sığmadı. Silinmedi; daha çok kutulu bir düzen seçince görünür.` }));
-      gor.append(satirB(dug('+ Görsel / video ekle', async () => {
+      if (fazla) gor.append(h('p', { class: 'uyari', text: `${fazla} görsel sığmadı (silinmedi).` }));
+      gor.append(satirB(dug('+ Görsel ekle', async () => {
         const fs = await dosyaSec(null, true); if (!fs.length) return;
         const yeni = []; for (const f of fs) { const p = await addFile(f); if (p) yeni.push({ src: p, alt: adOf(f), kapak: '' }); }
         const t = duzeneKoy(b, yeni); uygula(); if (t) toast(`${t} görsel kutulara sığmadı; saklandı.`);
@@ -1193,15 +1207,15 @@
     }
     // Başlık
     const basVar = !b.baslikGizli;
-    main.append(grp('Bölüm başlığı', seg('', [['1', 'Göster'], ['0', 'Gösterme']], basVar ? '1' : '0', v => { b.baslikGizli = v === '0'; if (v === '1' && !b.baslik1 && !b.baslik2) { b.baslik1 = 'Başlık'; } uygula(); }),
-      basVar ? yaziAlani('Başlık', Y + '.baslik1') : null, basVar ? yaziAlani('İtalik kısım', Y + '.baslik2') : null,
-      d.id !== 'kaydir' ? yaziAlani('Alt not (isteğe bağlı)', Y + '.not') : null));
+    main.append(grp('Başlık', seg('', [['1', 'Göster'], ['0', 'Gösterme']], basVar ? '1' : '0', v => { b.baslikGizli = v === '0'; if (v === '1' && !b.baslik1 && !b.baslik2) { b.baslik1 = 'Başlık'; } uygula(); }),
+      basVar ? yaziAlani('', Y + '.baslik1') : null, basVar ? yaziAlani('İtalik kısım', Y + '.baslik2') : null));
     const arr = veri(ustYol(Y)), i = sonNo(Y);
     main.append(grp('', satirB(
       dug('↑ Yukarı', () => { const y = tasi(Y, -1); if (y) uygula({ ...s, yol: y }); }),
       dug('↓ Aşağı', () => { const y = tasi(Y, 1); if (y) uygula({ ...s, yol: y }); }),
       dug('⧉ Kopyala', () => { arr.splice(i + 1, 0, clone(b)); uygula({ ...s, yol: ustYol(Y) + '.' + (i + 1) }); }),
-      dug('Bölümü sil', () => window.__zaSil(), 'danger'))));
+      dug('Sil', () => window.__zaSil(), 'danger'))));
+    main.append(daha('duzen', d.id !== 'kaydir' ? grp('Alt not', yaziAlani('', Y + '.not')) : null, grp('Serbest düzen', tuvalB)));
   }
 
   function bolumView(main, s, o) {
@@ -1223,18 +1237,16 @@
     const by = ustYol(ustYol(s.yol)), b = veri(by) || {};
     if (b.tur === 'duzen') {
       const vid = isVideo(o.src);
-      main.append(grp(o.src ? (vid ? 'Video' : 'Görsel') : 'Boş kutu', medyaSatiri(o, s, null),
-        vid ? h('div', { class: 'fld', style: 'margin-top:10px' }, h('label', { text: 'Video kapağı (yüklenene kadar görünen görsel, isteğe bağlı)' }),
-          satirB(dug(o.kapak ? '↺ Kapağı değiştir' : '+ Kapak seç', async () => { const [f] = await dosyaSec('image/*'); if (!f) return; const p = await addFile(f); if (p) { o.kapak = p; uygula(); } }), o.kapak ? dug('Kaldır', () => { o.kapak = ''; uygula(); }) : null)) : null));
-      if (o.src && b.duzen !== 'logo') main.append(grp('Kutunun içinde',
-        seg('', [['', 'Kutuyu doldursun (kırpar)'], ['1', 'Tamamı görünsün']], o.sigdir ? '1' : '', v => { o.sigdir = !!v; uygula(); }),
-        satirB(dug('✥ Görseli kutuda kaydır', () => { const w = fw(); if (w.__zaKaydir) w.__zaKaydir(s.yol); }), o.konum ? dug('Ortala', () => { o.konum = ''; uygula(); }) : null)));
-      if (o.src) main.append(grp('Açıklama', yaziAlani('Görme engelliler ve Google için kısa açıklama', s.yol + '.alt')));
-      main.append(grp('', satirB(
-        dug('← Bölüme dön', () => { const sp = { tip: 'bolum', yol: by, ad: 'Bölüm ' + (sonNo(by) + 1) }; secAyarla(sp); window.__zaInspect(sp); }),
-        dug('← Öne', () => { const y = tasi(s.yol, -1); if (y) uygula({ ...s, yol: y }); }),
-        dug('Arkaya →', () => { const y = tasi(s.yol, 1); if (y) uygula({ ...s, yol: y }); }),
-        dug('Kutuyu boşalt', () => { const n = (DZ[b.duzen] || {}).n; if (n > 0) { setP(data, s.yol, bosOge()); uygula(); } else { silYol(s.yol); uygula({ tip: 'bolum', yol: by, ad: 'Bölüm' }); } }, 'danger'))));
+      main.append(grp(null, medyaSatiri(o, s, null),
+        o.src && b.duzen !== 'logo' ? sigdirSec(o) : null,
+        satirB(
+          dug('← Bölüm', () => { const sp = { tip: 'bolum', yol: by, ad: 'Bölüm ' + (sonNo(by) + 1) }; secAyarla(sp); window.__zaInspect(sp); }),
+          dug('Boşalt', () => { const n = (DZ[b.duzen] || {}).n; if (n > 0) { setP(data, s.yol, bosOge()); uygula(); } else { silYol(s.yol); uygula({ tip: 'bolum', yol: by, ad: 'Bölüm' }); } }, 'danger'))));
+      main.append(daha('oge',
+        o.src && b.duzen !== 'logo' ? grp('Görselin kutudaki yeri', satirB(dug('✥ Kaydır', () => { const w = fw(); if (w.__zaKaydir) w.__zaKaydir(s.yol); }), o.konum ? dug('Ortala', () => { o.konum = ''; uygula(); }) : null)) : null,
+        vid ? kapakAlani(o) : null,
+        o.src ? grp('Açıklama (Google için)', yaziAlani('', s.yol + '.alt')) : null,
+        grp('Sıra', satirB(dug('← Öne', () => { const y = tasi(s.yol, -1); if (y) uygula({ ...s, yol: y }); }), dug('Arkaya →', () => { const y = tasi(s.yol, 1); if (y) uygula({ ...s, yol: y }); })))));
       return;
     }
     main.append(grp(isVideo(o.src) ? 'Video' : 'Görsel', medyaSatiri(o, s, null), yaziAlani('Kısa açıklama (Google ve görme engelliler için)', s.yol + '.alt'),
@@ -1246,7 +1258,6 @@
   }
 
   function listeView(main, s) {
-    main.append(h('p', { class: 'intro', text: 'Yazısını değiştirmek için önizlemede doğrudan yazıya tıkla.' }));
     const g = grp('Öğe');
     if (s.link) g.append(yaziAlani('Bağlantı (https://…, mailto:… ya da boş)', s.link));
     const yeni = y => ({ ...s, yol: y, link: s.link ? y + s.link.slice(s.yol.length) : '' });
@@ -1281,7 +1292,6 @@
       i.addEventListener('change', () => { setP(data, k, i.checked); liveDesign(); changed(false); if (yenidenCiz) reloadPreview(); });
       return h('div', { class: 'fld' }, h('label', { class: 'chk', for: id }, i, l));
     };
-    main.append(h('p', { class: 'intro', text: 'Önizlemede sürükleyerek taşı' + (s.boyut ? ', köşelerdeki kare tutamaçlardan büyüt / küçült' : '') + '. Burada değiştirdiğin her şey anında görünür.' }));
     const box = grp(s.ad);
     const add = (...el) => box.append(...el);
     const Y = (l, k, cok) => add(yaziAlani(l, k, cok));

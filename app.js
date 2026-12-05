@@ -339,7 +339,7 @@
 
   // ---------- Hazır düzenler: her düzenin kendi yerleşimi var, görseller sırayla yuvalara oturur ----------
   // Sabit yuvalı düzenler (n) ve sınırsız düzenler (0). Telefonda her düzen kendine göre dizilir (ui.css, @container).
-  const DUZEN_N = { tam: 1, logo: 3, video: 1, buyuk: 3, kaydir: 2, yukselen: 3, mozaik: 5, akis: 0, reels: 0, serit: 0, palet: -1, yazili: 1, telefon: 3, cihaz: 2, kapak: 1, acilim: 2 };
+  const DUZEN_N = { kitap: 0, tam: 1, logo: 3, video: 1, buyuk: 3, kaydir: 2, yukselen: 3, mozaik: 5, akis: 0, reels: 0, serit: 0, palet: -1, yazili: 1, telefon: 3, cihaz: 2, kapak: 1, acilim: 2 };
   function duzenHTML(b, n, x, h, note, S, M) {
     const d = DUZEN_N[b.duzen] != null ? b.duzen : 'buyuk', N = DUZEN_N[d];
     const o = b.ogeler || [];
@@ -388,10 +388,22 @@
       case 'telefon': ic = `<div class="dz-telefon" style="--sz:${rk(b.renk, 'var(--accent)')}">${sabit(3, i => `<div class="ph">${yuva(i)}</div>`)}</div>`; break;
       case 'cihaz': ic = `<div class="dz-cihaz"><div class="br"><div class="bar"><i></i><i></i><i></i><span${K(x + '.url')}>${esc(b.url || (EDIT ? 'site.com' : ''))}</span></div>${yuva(0)}</div><div class="ph">${yuva(1)}</div></div>`; break;
       case 'kapak': ic = `<div class="dz-kapak" style="--kz:${rk(b.renk, '#e9e2d6')}">${yuva(0)}</div>`; break;
-      case 'acilim': ic = `<div class="dz-acilim" style="--kz:${rk(b.renk, '#e9e2d6')}"><div class="kt">${sabit(2)}</div></div>`; break;
+      case 'kitap': {
+        // Sayfası çevrilen kitap: "yayilim" = her görsel iki sayfaya yayılır, "tek" = her görsel bir sayfa
+        const g = o.filter(it => it && it.src && !isVideo(it.src)).map(it => ({ s: media(it.src), a: it.alt || '' }));
+        const mod = b.mod === 'tek' ? 'tek' : 'yayilim';
+        const oran = /^\d+(\.\d+)?\/\d+(\.\d+)?$/.test(b.oran || '') ? b.oran : '';
+        const boy = [50, 60, 70, 80, 90, 100].includes(+b.boyut) ? +b.boyut : 100;
+        ic = `<div class="dz-kitap" style="--kz:${rk(b.renk, '#e9dfd0')};--kb:${boy}%" data-mod="${mod}" data-oran="${oran}" data-k="${esc(JSON.stringify(g))}">`
+          + `<div class="kb" tabindex="0" role="group" aria-roledescription="kitap" aria-label="Kitap: sayfayı çevirmek için tıkla, kaydır ya da ok tuşlarını kullan"><div class="ky sol"></div><div class="ky sag"></div></div>`
+          + `<div class="kn"><button type="button" data-d="-1" aria-label="Önceki sayfa">←</button><span class="ks" aria-live="polite"></span><button type="button" data-d="1" aria-label="Sonraki sayfa">→</button></div>`
+          + (EDIT ? `<div class="dz-serit kitap-sr">${hepsi()}</div>` : '') + `</div>`;
+        break;
+      }
+      case 'acilim': ic =`<div class="dz-acilim" style="--kz:${rk(b.renk, '#e9e2d6')}"><div class="kt">${sabit(2)}</div></div>`; break;
     }
     const bas = (b.baslik1 || b.baslik2) && !b.baslikGizli;
-    const zoom = EDIT || ['video', 'reels', 'palet', 'logo'].includes(d) ? '' : ' zoom';
+    const zoom = EDIT || ['video', 'reels', 'palet', 'logo', 'kitap'].includes(d) ? '' : ' zoom';
     return `<section class="block dz-b"${S}>${bas || EDIT ? h : ''}<div class="dz${zoom}" data-dz="${d}"${EDIT ? ` data-dzs="${x}"` : ''}>${ic}</div>${b.not && d !== 'kaydir' ? note : ''}</section>`;
   }
 
@@ -538,10 +550,71 @@
       v.addEventListener('timeupdate', tu);
     });
 
+    // sayfası çevrilen kitaplar
+    $$('.dz-kitap').forEach(kitapKur);
+
     // önizlemede bağlantılar panelin içinde kalsın
     if (parentWin) $$('a[target="_blank"]').forEach(a => a.removeAttribute('target'));
   }
   let bhOnce = false, totopOn = null, lbList = [], lbIdx = 0;
+
+  // ---------- Sayfası çevrilen kitap ----------
+  function kitapKur(el) {
+    let g = []; try { g = JSON.parse(el.dataset.k || '[]'); } catch (e) {}
+    const kb = $('.kb', el), sol = $('.ky.sol', kb), sag = $('.ky.sag', kb), ks = $('.ks', el), [geriB, ileriB] = $$('.kn button', el);
+    if (!g.length) { kb.classList.add('bos'); ks.textContent = EDIT ? 'Aşağıdan sayfa ekle' : ''; geriB.disabled = ileriB.disabled = true; return; }
+    const yay = el.dataset.mod !== 'tek';
+    // her açılım: sol ve sağ sayfa ({s, p: görselin hangi yarısı} ya da boş)
+    const ac = [];
+    if (yay) g.forEach(x => ac.push({ L: { s: x.s, a: x.a, p: '0% 50%' }, R: { s: x.s, a: '', p: '100% 50%' } }));
+    else { ac.push({ L: null, R: g[0] }); for (let i = 1; i < g.length; i += 2) ac.push({ L: g[i], R: g[i + 1] || null }); }
+    // sayfa oranı: ayardan ya da ilk görselden
+    const or = v => kb.style.setProperty('--or', v);
+    if (el.dataset.oran) { const [a, b] = el.dataset.oran.split('/'); or(+a / +b); }
+    else { or(yay ? 1200 / 1792 : 3 / 4); const im = new Image(); im.onload = () => or((yay ? im.naturalWidth / 2 : im.naturalWidth) / im.naturalHeight); im.src = g[0].s; }
+    const sayfa = (x, kap) => {
+      kap.replaceChildren();
+      if (!x) { kap.classList.add('yok'); return; }
+      kap.classList.remove('yok');
+      const im = document.createElement('img'); im.src = x.s; im.alt = x.a || ''; if (x.p) im.style.objectPosition = x.p; im.draggable = false; kap.append(im);
+    };
+    let i = +(el.dataset.i || 0), mesgul = false;
+    if (i >= ac.length) i = ac.length - 1;
+    const yaz = () => {
+      sayfa(ac[i].L, sol); sayfa(ac[i].R, sag);
+      kb.classList.toggle('tekyan', !ac[i].L || !ac[i].R);
+      ks.textContent = `${i + 1} / ${ac.length}`; geriB.disabled = i === 0; ileriB.disabled = i === ac.length - 1;
+      el.dataset.i = i;
+      [ac[i + 1], ac[i - 1]].forEach(a => a && [a.L, a.R].forEach(x => { if (x) new Image().src = x.s; }));
+    };
+    const az = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cevir = d => {
+      const j = i + d; if (mesgul || j < 0 || j >= ac.length) return;
+      if (az) { i = j; yaz(); return; }
+      mesgul = true;
+      const yap = document.createElement('div'); yap.className = 'kl ' + (d > 0 ? 'ileri' : 'geri');
+      const on = document.createElement('div'), arka = document.createElement('div'); on.className = 'on'; arka.className = 'arka';
+      yap.append(on, arka);
+      if (d > 0) { sayfa(ac[i].R, on); sayfa(ac[j].L, arka); sayfa(ac[j].R, sag); }
+      else { sayfa(ac[i].L, on); sayfa(ac[j].R, arka); sayfa(ac[j].L, sol); }
+      kb.append(yap);
+      requestAnimationFrame(() => requestAnimationFrame(() => yap.classList.add('dondu')));
+      let bitti = false;
+      const son = () => { if (bitti) return; bitti = true; i = j; yaz(); yap.remove(); mesgul = false; };
+      yap.addEventListener('transitionend', son); setTimeout(son, 1100);
+    };
+    geriB.onclick = e => { e.stopPropagation(); cevir(-1); };
+    ileriB.onclick = e => { e.stopPropagation(); cevir(1); };
+    kb.onkeydown = e => { if (e.key === 'ArrowRight') { e.preventDefault(); cevir(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); cevir(-1); } };
+    let x0 = null;
+    kb.onpointerdown = e => { x0 = e.clientX; };
+    kb.onpointerup = e => {
+      if (x0 == null) return; const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { cevir(dx < 0 ? 1 : -1); return; }
+      const r = kb.getBoundingClientRect(); cevir(e.clientX > r.left + r.width / 2 ? 1 : -1);
+    };
+    yaz();
+  }
   const sesIsaret = (b, acik) => { b.classList.toggle('acik', acik); b.setAttribute('aria-pressed', acik ? 'true' : 'false'); b.setAttribute('aria-label', acik ? 'Sesi kapat' : 'Sesi aç'); };
   function lbShow(i) {
     const img = $('#lightbox img'); if (!img || !lbList.length) return;

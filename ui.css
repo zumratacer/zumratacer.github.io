@@ -618,8 +618,44 @@ body[data-stil="endustri"] .block.dz-b{background:none;color:inherit;border-left
 .dz-acilim .sl:first-child{border-radius:6px 0 0 6px}
 .dz-acilim .sl:last-child{border-radius:0 6px 6px 0}
 .dz-acilim .kt::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 44%,rgba(0,0,0,.1) 48%,rgba(0,0,0,.3) 50%,rgba(0,0,0,.1) 52%,transparent 56%)}
+/* Sayfası çevrilen kitap */
+.dz-kitap{border-radius:calc(var(--r)*1.4);background:var(--kz);padding:5% 5% 2.4%;display:flex;flex-direction:column;align-items:center;gap:18px}
+.dz-kitap .kb{position:relative;width:var(--kb,100%);max-width:1100px;aspect-ratio:calc(var(--or,.67) * 2);perspective:2600px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 26px 26px rgba(0,0,0,.26)) drop-shadow(0 2px 3px rgba(0,0,0,.12))}
+.dz-kitap .kb:focus-visible{outline:2px solid #101820;outline-offset:8px;border-radius:8px}
+.dz-kitap .kb.bos{background:rgba(0,0,0,.06);border-radius:8px;filter:none}
+.dz-kitap .ky,.dz-kitap .kl{position:absolute;top:0;bottom:0;width:50%}
+.dz-kitap .ky{overflow:hidden;background:#fffdf8}
+.dz-kitap .ky.sol{left:0;border-radius:6px 0 0 6px}
+.dz-kitap .ky.sag{right:0;border-radius:0 6px 6px 0}
+.dz-kitap .ky.yok{background:transparent}
+.dz-kitap img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.dz-kitap .kb::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent 45%,rgba(0,0,0,.07) 48.5%,rgba(0,0,0,.24) 50%,rgba(0,0,0,.07) 51.5%,transparent 55%)}
+.dz-kitap .kb.tekyan::after,.dz-kitap .kb.bos::after{display:none}
+.dz-kitap .kl{z-index:2;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.42,.06,.22,1)}
+.dz-kitap .kl.ileri{left:50%;transform-origin:0 50%}
+.dz-kitap .kl.geri{left:0;transform-origin:100% 50%}
+.dz-kitap .kl.ileri.dondu{transform:rotateY(-180deg)}
+.dz-kitap .kl.geri.dondu{transform:rotateY(180deg)}
+.dz-kitap .kl>div{position:absolute;inset:0;overflow:hidden;background:#fffdf8;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.dz-kitap .kl>.arka{transform:rotateY(180deg)}
+.dz-kitap .kl>div.yok{background:transparent}
+.dz-kitap .kl.ileri>.on{border-radius:0 6px 6px 0}.dz-kitap .kl.ileri>.arka{border-radius:6px 0 0 6px}
+.dz-kitap .kl.geri>.on{border-radius:6px 0 0 6px}.dz-kitap .kl.geri>.arka{border-radius:0 6px 6px 0}
+.dz-kitap .kl>div::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .85s;background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 40%)}
+.dz-kitap .kl.dondu>div::after{opacity:1}
+.dz-kitap .kn{display:flex;align-items:center;gap:16px;color:#5b4a3a;font-size:13px;font-variant-numeric:tabular-nums}
+.dz-kitap .kn button{width:42px;height:42px;border-radius:99px;border:1px solid rgba(60,40,20,.2);background:rgba(255,255,255,.55);color:inherit;font-size:16px;cursor:pointer}
+.dz-kitap .kn button:hover:not(:disabled){background:#fff}
+.dz-kitap .kn button:disabled{opacity:.35;cursor:default}
+.dz-kitap .kn button:focus-visible{outline:2px solid #101820;outline-offset:3px}
+.dz-kitap .ks{min-width:64px;text-align:center}
+.dz-kitap .kitap-sr{width:100%;margin-top:10px}
+.dz-kitap .kitap-sr .sl{width:clamp(120px,14cqw,170px);aspect-ratio:4/3}
+@media (prefers-reduced-motion:reduce){.dz-kitap .kl{transition:none}}
 @container (max-width:640px){
   .dz-tam .sl{aspect-ratio:4/5}
+  .dz-kitap{padding:7% 3% 4%}
+  .dz-kitap .kb{width:100%}
   .dz-logo,.dz-buyuk,.dz-mozaik{grid-template-columns:1fr 1fr;grid-template-rows:auto;aspect-ratio:auto}
   .dz-logo .sl,.dz-buyuk .sl,.dz-mozaik .sl{aspect-ratio:1}
   .dz-logo .sl:first-child,.dz-buyuk .sl:first-child{grid-column:span 2;grid-row:auto;aspect-ratio:4/3}

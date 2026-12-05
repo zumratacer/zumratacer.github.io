@@ -292,6 +292,7 @@
     const t = e.target;
     if (!t.closest || t.closest(UI)) return;
     if (t.isContentEditable || t.closest('[contenteditable="true"]')) return;
+    if (t.closest('.dz-kitap .kn, .dz-kitap .kb')) return; // kitabın sayfaları panelde de çevrilebilsin
     const h = hedefBul(e);
     if (!h) { if (!t.closest('[data-k],a,button,label,.nav')) sec(null); return; }
     const yazida = !!t.closest('[data-k]');
@@ -309,6 +310,7 @@
   }, true);
 
   on(document, 'click', e => {
+    if (e.target.closest && e.target.closest('.dz-kitap .kn, .dz-kitap .kb')) { yut = false; ilkSecim = false; return; }
     if (yut || ilkSecim) { yut = false; ilkSecim = false; e.preventDefault(); e.stopPropagation(); return; }
     const k = e.target.closest('[data-k]');
     if (k) { e.preventDefault(); e.stopPropagation(); startEdit(k); return; }

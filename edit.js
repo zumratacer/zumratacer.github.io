@@ -1,7 +1,7 @@
 /* Zümra Ataçer — sayfa üstünde düzenleme
    Sadece yönetim paneli siteyi açtığında yüklenir. Ziyaretçiler bu dosyayı hiç görmez.
    Mantık: önizlemede bir şeye tıkla = seç (ayarları sağdaki panelde açılır), sürükle = taşı,
-   mavi çerçevenin tutamaçlarından çek = boyutlandır. Yazıya tıkla = yazıyı değiştir. */
+   pembe çerçevenin tutamaçlarından çek = boyutlandır. Yazıya tıkla = yazıyı değiştir. */
 (function () {
   'use strict';
   if (window.__zaEditInit) { window.__zaEditInit(); return; }
@@ -44,23 +44,23 @@
   .za-tip.on{opacity:1}
   body[data-stil] .page-head *{animation:none!important}
   [data-s],[data-m],[data-li],.pcard[data-p]{cursor:pointer}
-  .pg[data-pg]{outline:1px dashed color-mix(in srgb,#2f6fed 35%,transparent);outline-offset:6px;min-height:40px}
+  .pg[data-pg]{outline:1px dashed color-mix(in srgb,#b8607a 35%,transparent);outline-offset:6px;min-height:40px}
   .pg[data-pg]>figure{cursor:move;touch-action:none;user-select:none}
   .pg[data-pg]>figure.yz{cursor:move}
   .pg[data-pg]>figure img,.pg[data-pg]>figure video{pointer-events:none;-webkit-user-drag:none}
   .pg[data-pg]>figure.bosk{background:color-mix(in srgb,var(--accent) 10%,transparent);outline:1.5px dashed color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:-1.5px}
   .za-cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(var(--sr),minmax(0,1fr));gap:inherit;z-index:0;opacity:0;transition:opacity .15s}
   .pg[data-pg]:hover>.za-cells,.pg.za-on>.za-cells,.pg.za-acik>.za-cells{opacity:1}
-  .za-cells i{border:1px dashed color-mix(in srgb,#2f6fed 30%,transparent);border-radius:4px;cursor:crosshair}
-  .za-draw{z-index:4;border:2px solid #2f6fed;background:rgba(47,111,237,.15);border-radius:6px;pointer-events:none}
+  .za-cells i{border:1px dashed color-mix(in srgb,#b8607a 30%,transparent);border-radius:4px;cursor:crosshair}
+  .za-draw{z-index:4;border:2px solid #b8607a;background:rgba(184,96,122,.15);border-radius:6px;pointer-events:none}
   .pg>figure.za-tut{z-index:5;opacity:.9}
   .pg>figure.za-hedef{box-shadow:0 0 0 3px var(--accent)}
   .za-hov,.za-sel{position:absolute;z-index:80;pointer-events:none;border-radius:4px;display:none}
-  .za-hov{border:1.5px solid rgba(47,111,237,.6)}
-  .za-hov .ad{position:absolute;left:-1.5px;top:-21px;background:rgba(47,111,237,.85);color:#fff;font:500 10.5px Inter,Arial,sans-serif;padding:2px 7px;border-radius:5px 5px 5px 0;white-space:nowrap}
-  .za-sel{border:2px solid #2f6fed}
-  .za-sel .ad{position:absolute;left:-2px;top:-24px;background:#2f6fed;color:#fff;font:500 11px Inter,Arial,sans-serif;padding:3px 8px;border-radius:5px 5px 5px 0;white-space:nowrap}
-  .za-sel .tt{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #2f6fed;border-radius:3px;pointer-events:auto;touch-action:none;display:none}
+  .za-hov{border:1.5px solid rgba(184,96,122,.6)}
+  .za-hov .ad{position:absolute;left:-1.5px;top:-21px;background:rgba(184,96,122,.85);color:#fff;font:500 10.5px Inter,Arial,sans-serif;padding:2px 7px;border-radius:5px 5px 5px 0;white-space:nowrap}
+  .za-sel{border:2px solid #b8607a}
+  .za-sel .ad{position:absolute;left:-2px;top:-24px;background:#b8607a;color:#fff;font:500 11px Inter,Arial,sans-serif;padding:3px 8px;border-radius:5px 5px 5px 0;white-space:nowrap}
+  .za-sel .tt{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #b8607a;border-radius:3px;pointer-events:auto;touch-action:none;display:none}
   .za-sel .tt.a{left:-7px;top:-7px;cursor:nwse-resize}.za-sel .tt.b{right:-7px;top:-7px;cursor:nesw-resize}
   .za-sel .tt.c{left:-7px;bottom:-7px;cursor:nesw-resize}.za-sel .tt.d{right:-7px;bottom:-7px;cursor:nwse-resize}
   .za-sel .tt.r{right:-7px;top:calc(50% - 10px);height:20px;width:10px;cursor:ew-resize;border-radius:5px}
@@ -68,25 +68,25 @@
   .za-olcu{position:fixed;z-index:130;background:#101820;color:#fff;font:600 12px Inter,sans-serif;padding:4px 9px;border-radius:99px;pointer-events:none;display:none}
   .za-ins{position:relative;height:34px;display:flex;align-items:center;justify-content:center;margin:2px 0}
   .za-ins::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed transparent;transition:border-color .15s}
-  .za-ins button{position:relative;font:500 12px Inter,Arial,sans-serif;background:#fff;color:#2f6fed;border:1.5px solid #2f6fed;border-radius:99px;padding:4px 12px;cursor:pointer;opacity:.25;transition:opacity .15s,transform .15s}
-  .za-ins:hover::before{border-top-color:#2f6fed}
+  .za-ins button{position:relative;font:500 12px Inter,Arial,sans-serif;background:#fff;color:#b8607a;border:1.5px solid #b8607a;border-radius:99px;padding:4px 12px;cursor:pointer;opacity:.25;transition:opacity .15s,transform .15s}
+  .za-ins:hover::before{border-top-color:#b8607a}
   .za-ins:hover button{opacity:1;transform:scale(1.05)}
   .za-pan{cursor:grab!important;outline:2px solid var(--accent)!important;outline-offset:2px}
   .za-pan.tut{cursor:grabbing!important}
   .za-pan img,.za-pan video{pointer-events:none;transition:none!important;transform:none!important}
   [data-sections]>[data-s]{position:relative}
-  .za-grip{position:absolute;right:0;top:6px;z-index:7;display:flex;align-items:center;gap:5px;font:500 11.5px Inter,Arial,sans-serif;color:#2f6fed;background:#fff;border:1.5px solid #2f6fed;border-radius:99px;padding:4px 10px 4px 8px;cursor:grab;opacity:.35;transition:opacity .15s;touch-action:none;user-select:none}
+  .za-grip{position:absolute;right:0;top:6px;z-index:7;display:flex;align-items:center;gap:5px;font:500 11.5px Inter,Arial,sans-serif;color:#b8607a;background:#fff;border:1.5px solid #b8607a;border-radius:99px;padding:4px 10px 4px 8px;cursor:grab;opacity:.35;transition:opacity .15s;touch-action:none;user-select:none}
   .za-grip b{font-size:14px;line-height:1;letter-spacing:-1px}
   [data-s]:hover>.za-grip,.za-grip:focus-visible{opacity:1}
   [data-s].za-tasinan{opacity:.35}
   .za-sirala,.za-sirala *{cursor:grabbing!important}
-  .za-ins.za-yer::before{border-top:3px solid #2f6fed}
-  .za-ins.za-yer button,.za-add.za-yer{opacity:1;outline:3px solid #2f6fed}
+  .za-ins.za-yer::before{border-top:3px solid #b8607a}
+  .za-ins.za-yer button,.za-add.za-yer{opacity:1;outline:3px solid #b8607a}
   [data-li].za-li-tut{opacity:.4}
-  [data-li].za-li-hedef{outline:2.5px solid #2f6fed;outline-offset:3px;border-radius:6px}
+  [data-li].za-li-hedef{outline:2.5px solid #b8607a;outline-offset:3px;border-radius:6px}
   .za-tasinir{cursor:move}
   .za-tasinir [data-k]{cursor:inherit}
-  .za-g{position:fixed;z-index:90;pointer-events:none;background:#e0478a;display:none}
+  .za-g{position:fixed;z-index:90;pointer-events:none;background:#b8607a;display:none}
   .za-g.x{top:0;bottom:0;width:1px}.za-g.y{left:0;right:0;height:1px}
   .za-grid{position:fixed;z-index:1;pointer-events:none;display:none;
     background:linear-gradient(90deg,transparent calc(50% - .5px),rgba(224,71,138,.55) calc(50% - .5px),rgba(224,71,138,.55) calc(50% + .5px),transparent calc(50% + .5px)),
@@ -97,6 +97,11 @@
   .za-tools select option{color:#101820}
   .za-tools button:hover,.za-tools select:hover{background:rgba(255,255,255,.18)}
   .za-tools button.on{background:var(--accent);color:#101820}
+  .dz [data-m],.dz [data-ek]{cursor:pointer}
+  .dz [data-m] img,.dz [data-m] video{pointer-events:none;-webkit-user-drag:none}
+  .dz .sl.za-hedef{box-shadow:0 0 0 3px var(--accent);outline:0}
+  .dz .sl.za-tut{opacity:.45}
+  .dz-yukselen .sl.za-tut{transform:none}
   `;
   document.head.appendChild(css);
 
@@ -269,6 +274,7 @@
     }
     if (!ayni) { sec(h); if (!yazida) ilkSecim = true; }
     if (h.tip === 'liste') listeBas(e, h);
+    if (h.tip === 'oge' && h.el.closest('.dz[data-dzs]')) dzBas(e, h);
   }, true);
 
   on(document, 'click', e => {
@@ -280,6 +286,8 @@
   }, true);
 
   on(document, 'dblclick', async e => {
+    const ek = e.target.closest && e.target.closest('[data-ek]');
+    if (ek) { e.preventDefault(); const fs = await pickFiles(true); if (fs.length) dzKoy(ek.dataset.ek, null, fs); return; }
     const h = hedefBul(e);
     if (!h) return;
     if (h.tip === 'proje' && h.href) { location.href = h.href; return; }
@@ -546,8 +554,78 @@
       op('set', s, nb);
     });
   });
+  // ---------- Hazır düzenler: dosya bırak, kutular arasında sürükleyip yer değiştir ----------
+  // s: bölüm yolu; i: bırakılan yuva (null = sona / ilk boş yuvalara); fs: dosyalar
+  async function dzKoy(s, i, fs) {
+    const yollar = [];
+    for (const f of fs) { const p = await P.__zaAddFile(f); if (p) yollar.push({ src: p, alt: dosyaAdi(f), kapak: '' }); }
+    if (!yollar.length) return;
+    const nb = JSON.parse(JSON.stringify(get(s) || {})); nb.ogeler = nb.ogeler || [];
+    const dz = $(`.dz[data-dzs="${s}"]`), sinirsiz = !!(dz && dz.querySelector('[data-ek]'));
+    const N = sinirsiz ? Infinity : (dz ? dz.querySelectorAll('[data-m]').length : nb.ogeler.length);
+    if (sinirsiz) {
+      if (i == null) nb.ogeler.push(...yollar);
+      else { const bos = !(nb.ogeler[i] || {}).src; nb.ogeler.splice(i, bos ? 1 : 0, ...yollar); }
+    } else {
+      // önce bırakılan yuva, sonra sıradaki boş yuvalar; yer kalmazsa sona eklenir (düzen değişince görünür)
+      const sira = []; if (i != null) sira.push(i);
+      for (let j = 0; j < N; j++) if (j !== i && !(nb.ogeler[j] || {}).src) sira.push(j);
+      yollar.forEach((o, k) => { const j = sira[k]; if (j == null) nb.ogeler.push(o); else { while (nb.ogeler.length < j) nb.ogeler.push({ src: '', alt: '' }); nb.ogeler[j] = { ...(nb.ogeler[j] || {}), ...o }; } });
+      if (yollar.length > sira.length) tip(`${yollar.length - sira.length} dosya bu düzene sığmadı; silinmedi, başka bir düzen seçince görünür.`, 4000);
+    }
+    op('set', s, nb);
+  }
+  $$('.dz[data-dzs]').forEach(dz => {
+    const s = dz.dataset.dzs;
+    let hedef = null;
+    const isaretle = el => { if (hedef === el) return; if (hedef) hedef.classList.remove('za-hedef'); hedef = el; if (el) el.classList.add('za-hedef'); };
+    on(dz, 'dragover', e => {
+      if (!e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+      isaretle(e.target.closest('figure[data-m], figure[data-ek]'));
+    });
+    on(dz, 'dragleave', e => { if (!dz.contains(e.relatedTarget)) isaretle(null); });
+    on(dz, 'drop', e => {
+      const fs = [...(e.dataTransfer ? e.dataTransfer.files : [])].filter(f => /^(image|video)\//.test(f.type));
+      if (!fs.length) return;
+      e.preventDefault();
+      const fig = e.target.closest('figure[data-m]'); isaretle(null);
+      dzKoy(s, fig ? +fig.dataset.m.split('.').pop() : null, fs);
+    });
+  });
+  // Yuvayı tutup başka bir yuvanın üstüne bırak: ikisi yer değiştirir
+  function dzBas(e, h) {
+    const fig = h.el, dz = fig.closest('.dz[data-dzs]'), s = dz.dataset.dzs, i = +h.yol.split('.').pop();
+    if (!(get(h.yol) || {}).src) return;
+    const sx = e.clientX, sy = e.clientY; let oyna = false, esi = null;
+    const digerleri = [...dz.querySelectorAll('figure[data-m]')].filter(f => f !== fig);
+    surukle = true;
+    const mv = ev => {
+      if (!oyna && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return;
+      if (!oyna) { oyna = true; ilkSecim = false; fig.classList.add('za-tut'); }
+      const yeni = digerleri.find(f => { const r = f.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; }) || null;
+      if (yeni !== esi) { if (esi) esi.classList.remove('za-hedef'); esi = yeni; if (esi) esi.classList.add('za-hedef'); }
+      showOlcu(ev, esi ? 'Bırak: yer değiştirsinler' : 'Başka bir kutunun üstüne bırak');
+    };
+    const up = () => {
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      surukle = null; hideOlcu(); fig.classList.remove('za-tut'); if (esi) esi.classList.remove('za-hedef');
+      if (!oyna) return;
+      yut = true; setTimeout(() => { yut = false; }, 0);
+      if (!esi) return;
+      const j = +esi.dataset.m.split('.').pop(), nb = JSON.parse(JSON.stringify(get(s)));
+      while (nb.ogeler.length <= Math.max(i, j)) nb.ogeler.push({ src: '', alt: '' });
+      [nb.ogeler[i], nb.ogeler[j]] = [nb.ogeler[j], nb.ogeler[i]];
+      const spek = { tip: 'oge', yol: `${s}.ogeler.${j}`, ad: 'Görsel' };
+      P.__zaSecili = spek;
+      op('set', s, nb);
+      P.__zaInspect && P.__zaInspect(spek);
+    };
+    on(window, 'pointermove', mv); on(window, 'pointerup', up); on(window, 'pointercancel', up);
+  }
+
   on(document, 'dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
-  on(document, 'drop', e => { if (!e.target.closest || !e.target.closest('.pg[data-pg]')) e.preventDefault(); });
+  on(document, 'drop', e => { if (!e.target.closest || !e.target.closest('.pg[data-pg], .dz[data-dzs]')) e.preventDefault(); });
 
   // ---------- Sayfalar arasına "+" (Illustrator'da artboard eklemek gibi) ----------
   const secs = $('[data-sections]');

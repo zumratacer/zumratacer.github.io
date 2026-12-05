@@ -271,6 +271,7 @@
       return `<section class="block card kagit"${S}>${h.replace('</div>', nav + '</div>')}<div class="g ${hk ? 'g-hikaye' : 'g-sahne'}${EDIT ? '' : ' zoom'}">${figs}</div>${note}</section>`;
     }
     if (b.tur === 'sayfa') return sayfaHTML(b, n, x, h, note, S, M);
+    if (b.tur === 'duzen') return duzenHTML(b, n, x, h, note, S, M);
     let cls = LAYOUT[b.tur] || 'g-post';
     if (b.tur === 'video' && items.length === 2 && !items.some(o => o.buyuk)) cls += ' g-reels-2';
     const zoom = b.tur !== 'video' && b.tur !== 'logo-varyasyon' && b.tur !== 'sunum' ? ' zoom' : '';
@@ -332,6 +333,64 @@
     }).join('');
     const bas = (b.baslik1 || b.baslik2) && !b.baslikGizli;
     return `<section class="block sayfa-b${b.kose === 'duz' ? ' duz' : ''}"${S}>${bas ? h : ''}<div class="pg${renk(b.zemin) ? ' zem' : ''}" style="${st}"${EDIT ? ` data-pg="${x}"` : ''}>${figs}</div>${b.not ? note : ''}</section>`;
+  }
+
+  // ---------- Hazır düzenler: her düzenin kendi yerleşimi var, görseller sırayla yuvalara oturur ----------
+  // Sabit yuvalı düzenler (n) ve sınırsız düzenler (0). Telefonda her düzen kendine göre dizilir (ui.css, @container).
+  const DUZEN_N = { tam: 1, logo: 3, video: 1, buyuk: 3, kaydir: 2, yukselen: 3, mozaik: 5, akis: 0, reels: 0, serit: 0, palet: -1, yazili: 1, telefon: 3, cihaz: 2, kapak: 1, acilim: 2 };
+  function duzenHTML(b, n, x, h, note, S, M) {
+    const d = DUZEN_N[b.duzen] != null ? b.duzen : 'buyuk', N = DUZEN_N[d];
+    const o = b.ogeler || [];
+    const ilk = n === 1;
+    // tek yuva: görsel / video ya da (panelde) boş kutu
+    const yuva = (i, ek = '', st = '') => {
+      const it = o[i] || {}, src = it.src;
+      const sty = st ? ` style="${st}"` : '';
+      if (!src) return EDIT ? `<figure class="sl bos${ek}"${sty}${M(i)}><span class="bos">Görsel bırak<br>ya da çift tıkla</span></figure>` : `<figure class="sl bos${ek}"${sty} aria-hidden="true"></figure>`;
+      const pos = /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(it.konum || '') ? ` style="object-position:${it.konum}"` : '';
+      const md = isVideo(src)
+        ? `<video src="${esc(media(src))}"${pos}${it.kapak ? ` poster="${esc(media(it.kapak))}"` : ''} muted loop playsinline autoplay preload="metadata" aria-label="${esc(it.alt)}"></video>${EDIT ? '' : SES}`
+        : `<img src="${esc(media(src))}" alt="${esc(it.alt)}"${pos}${ilk && i < 3 ? '' : ' loading="lazy"'}>`;
+      return `<figure class="sl${it.sigdir ? ' c' : ''}${ek}"${sty}${M(i)}>${md}</figure>`;
+    };
+    // sınırsız düzenlerde: dolu öğeler + panelde sona "ekle" kutusu
+    const hepsi = (f = i => yuva(i)) => {
+      const idx = o.map((it, i) => i).filter(i => EDIT || (o[i] && o[i].src));
+      return idx.map(f).join('') + (EDIT ? `<figure class="sl bos ek" data-ek="${x}"><span class="bos">+ Görsel ekle<br>bırak ya da çift tıkla</span></figure>` : '');
+    };
+    const sabit = (k, f = i => yuva(i)) => Array.from({ length: k }, (_, i) => f(i)).join('');
+    const rk = (v, def) => renk(v) || def;
+    let ic = '';
+    switch (d) {
+      case 'tam': ic = `<div class="dz-tam">${yuva(0)}</div>`; break;
+      case 'logo': { const z = b.zeminler || []; ic = `<div class="dz-logo">${sabit(3, i => yuva(i, ' c', `--bz:${rk(z[i], ['#101820', '#f4f1ec', '#d39aa8'][i])}`))}</div>`; break; }
+      case 'video': ic = `<div class="dz-video">${yuva(0)}</div>`; break;
+      case 'buyuk': ic = `<div class="dz-buyuk">${sabit(3)}</div>`; break;
+      case 'kaydir': ic = `<div class="dz-kaydir">${yuva(0)}<div>${yuva(1)}${b.not || EDIT ? `<p class="dz-not"${K(x + '.not')}>${fmt(b.not)}</p>` : ''}</div></div>`; break;
+      case 'yukselen': ic = `<div class="dz-yukselen">${sabit(3)}</div>`; break;
+      case 'mozaik': ic = `<div class="dz-mozaik">${sabit(5)}</div>`; break;
+      case 'akis': {
+        const av = b.avatar || (o.find(it => it && it.src && !isVideo(it.src)) || {}).src;
+        ic = `<div class="dz-akis"><header><span class="av">${av ? `<img src="${esc(media(av))}" alt="" loading="lazy">` : ''}</span><div><b${K(x + '.hesap')}>${esc(b.hesap || (EDIT ? 'hesap adı' : ''))}</b><small${K(x + '.hesapAlt')}>${esc(b.hesapAlt)}</small></div></header><div class="gr">${hepsi()}</div></div>`;
+        break;
+      }
+      case 'reels': { const k = o.filter(it => it && it.src).length + (EDIT ? 1 : 0); ic = `<div class="dz-reels" style="--n:${Math.max(2, Math.min(4, k))}">${hepsi()}</div>`; break; }
+      case 'serit': ic = `<div class="dz-serit" tabindex="0" aria-label="Yana kaydırılabilir görseller">${hepsi()}</div>`; break;
+      case 'palet': {
+        const r = (b.renkler || []).filter(c => renk(c.hex));
+        const ac = hx => { const v = parseInt(hx.slice(1).padEnd(6, hx.slice(-1)), 16); return ((v >> 16 & 255) * 299 + (v >> 8 & 255) * 587 + (v & 255) * 114) / 1000 > 150; };
+        ic = `<div class="dz-palet">${r.map((c, i) => `<div style="background:${c.hex};color:${ac(c.hex) ? '#101820' : '#f4f1ec'};flex:${[2.2, 1.4, 1, 1, .7, .6][i] || .6}"><b>${esc(c.ad)}</b><span>${esc(c.hex.toUpperCase())}</span></div>`).join('')}</div>`;
+        break;
+      }
+      case 'yazili': ic = `<div class="dz-yazili${b.ters ? ' ters' : ''}">${yuva(0)}<div><h3${K(x + '.yaziBaslik')}>${fmt(b.yaziBaslik || (EDIT ? 'Başlık *yaz*' : ''))}</h3><p${K(x + '.yaziMetin')}>${fmt(b.yaziMetin || (EDIT ? 'Kısa bir açıklama yaz.' : ''))}</p></div></div>`; break;
+      case 'telefon': ic = `<div class="dz-telefon" style="--sz:${rk(b.renk, 'var(--accent)')}">${sabit(3, i => `<div class="ph">${yuva(i)}</div>`)}</div>`; break;
+      case 'cihaz': ic = `<div class="dz-cihaz"><div class="br"><div class="bar"><i></i><i></i><i></i><span${K(x + '.url')}>${esc(b.url || (EDIT ? 'site.com' : ''))}</span></div>${yuva(0)}</div><div class="ph">${yuva(1)}</div></div>`; break;
+      case 'kapak': ic = `<div class="dz-kapak" style="--kz:${rk(b.renk, '#e9e2d6')}">${yuva(0)}</div>`; break;
+      case 'acilim': ic = `<div class="dz-acilim" style="--kz:${rk(b.renk, '#e9e2d6')}"><div class="kt">${sabit(2)}</div></div>`; break;
+    }
+    const bas = (b.baslik1 || b.baslik2) && !b.baslikGizli;
+    const zoom = EDIT || ['video', 'reels', 'palet', 'logo'].includes(d) ? '' : ' zoom';
+    return `<section class="block dz-b"${S}>${bas || EDIT ? h : ''}<div class="dz${zoom}" data-dz="${d}"${EDIT ? ` data-dzs="${x}"` : ''}>${ic}</div>${b.not && d !== 'kaydir' ? note : ''}</section>`;
   }
 
   function renderProject() {

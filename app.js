@@ -11,6 +11,8 @@
   const fmt = s => esc(s).replace(/\*(.+?)\*/g, '<i>$1</i>');
   const isVideo = p => /\.(mp4|webm|mov)$/i.test(p || '');
   const ext = u => /^(https?:|mailto:|tel:)/i.test(u || '');
+  // Güvenli bağlantı: yalnızca https/http, mailto, tel ve site içi adresler; javascript: gibi şemalar '#' olur
+  const url = u => { u = String(u || '').trim(); const k = u.replace(/[\s\u0000-\u001f]/g, ''); return /^(https?:|mailto:|tel:)/i.test(k) || !/^[a-z][a-z0-9+.\-]*:/i.test(k) ? u : '#'; };
 
   // Panelden açılan önizlemede taslak veriyi ve henüz yüklenmemiş dosyaları kullan
   let parentWin = null;
@@ -49,7 +51,7 @@
     const ek = (m.ekstra || []).filter(e => e && e.ad && e.link).map(e => ({ h: e.link, ad: e.ad, dis: disLink(e.link) }));
     return [...hazir, ...ek];
   };
-  const linkAttr = l => `href="${esc(l.h)}"${l.dis ? ' target="_blank" rel="noopener"' : ''}`;
+  const linkAttr = l => `href="${esc(url(l.h))}"${l.dis ? ' target="_blank" rel="noopener"' : ''}`;
   function navHTML() {
     const g = D.genel;
     const cur = page === 'proje' ? 'projeler' : page;
@@ -65,8 +67,8 @@
   function footHTML() {
     const g = D.genel;
     const links = menuListe().filter(l => l.k !== page).map(l => `<a ${linkAttr(l)}>${esc(l.ad)}${l.dis ? ' ↗' : ''}</a>`);
-    if (g.instagram) links.push(`<a href="${esc(g.instagram)}" target="_blank" rel="noopener">Instagram ↗</a>`);
-    if (g.behance) links.push(`<a href="${esc(g.behance)}" target="_blank" rel="noopener">Behance ↗</a>`);
+    if (g.instagram) links.push(`<a href="${esc(url(g.instagram))}" target="_blank" rel="noopener">Instagram ↗</a>`);
+    if (g.behance) links.push(`<a href="${esc(url(g.behance))}" target="_blank" rel="noopener">Behance ↗</a>`);
     return `<footer class="foot">
       ${g.musait ? `<span class="avail"${K('genel.musaitMetin')}>${esc(g.musaitMetin)}</span>` : '<span></span>'}
       <nav>${links.join('')}</nav>
@@ -406,7 +408,7 @@
     }
     setMeta(`${p.baslik1} ${p.baslik2} | ${fullName()}`, p.ozet);
     const x = 'projeler.' + pIdx(p);
-    const meta = (p.bilgiler || []).map((m, j) => (m.deger || EDIT) ? `<div${LI(j)}${EDIT ? ` data-link="${x}.bilgiler.${j}.link"` : ''}><dt${K(`${x}.bilgiler.${j}.etiket`)}>${esc(m.etiket)}</dt><dd>${m.link && !EDIT ? `<a href="${esc(m.link)}"${ext(m.link) ? ' target="_blank" rel="noopener"' : ''}>${esc(m.deger)}</a>` : `<span${K(`${x}.bilgiler.${j}.deger`)}>${esc(m.deger)}</span>`}</dd></div>` : '').join('');
+    const meta = (p.bilgiler || []).map((m, j) => (m.deger || EDIT) ? `<div${LI(j)}${EDIT ? ` data-link="${x}.bilgiler.${j}.link"` : ''}><dt${K(`${x}.bilgiler.${j}.etiket`)}>${esc(m.etiket)}</dt><dd>${m.link && !EDIT ? `<a href="${esc(url(m.link))}"${ext(m.link) ? ' target="_blank" rel="noopener"' : ''}>${esc(m.deger)}</a>` : `<span${K(`${x}.bilgiler.${j}.deger`)}>${esc(m.deger)}</span>`}</dd></div>` : '').join('');
     const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
     const link = (q, cls, label) => `<a class="next card ${cls}" href="proje.html?p=${encodeURIComponent(q.kod)}"><span><small>${label}</small><b>${esc(q.baslik1)} ${esc(q.baslik2)}</b></span><span class="arrow">${cls === 'prev' ? '←' : '→'}</span></a>`;
     document.body.innerHTML = `<div class="wrap">${navHTML()}<main id="icerik">
@@ -451,7 +453,7 @@
         const p = `iletisim.kartlar.${i}`;
         const inner = `<small${K(p + '.etiket')}>${esc(k.etiket)}</small><b${K(p + '.baslik')}>${esc(k.baslik)}</b><p${K(p + '.metin')}>${fmt(k.metin)}</p>`;
         if (EDIT) return `<div class="card"${LI(i)} data-link="${p}.link">${inner}</div>`;
-        return k.link ? `<a class="card" href="${esc(k.link)}"${/^https?:/i.test(k.link) ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>` : `<div class="card">${inner}</div>`;
+        return k.link ? `<a class="card" href="${esc(url(k.link))}"${/^https?:/i.test(k.link) ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>` : `<div class="card">${inner}</div>`;
       }).join('')}</div>
       </main>${footHTML()}</div>`;
   }

@@ -399,24 +399,45 @@
           ]
         },
         {
-          "tur": "duzen",
-          "duzen": "cihaz",
+          "tur": "sayfa",
           "baslik1": "Web",
           "baslik2": "arayüzü",
           "not": "",
-          "url": "pmdergi.com.tr",
+          "url": "",
+          "oran": "serbest",
+          "satir": 6,
+          "bosluk": 12,
+          "zemin": "",
+          "kose": "",
+          "genislik": 100,
           "ogeler": [
             {
               "src": "img/yuklenen/ekran-goruntusu-2026-12-05-145555-mxacx279.png",
               "alt": "PM Dergi masaüstü ana sayfa",
               "kapak": "",
-              "sigdir": false
+              "x": 1,
+              "y": 1,
+              "w": 9,
+              "h": 6,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "50% 0%",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/yuklenen/pm-web-mobil-ana-sayfa-mx3gls6p.jpg",
               "alt": "PM Dergi mobil ana sayfa",
               "kapak": "",
-              "sigdir": false
+              "x": 10,
+              "y": 1,
+              "w": 3,
+              "h": 6,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "50% 0%",
+              "olcek": 1,
+              "zemin": ""
             }
           ]
         },

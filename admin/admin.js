@@ -619,14 +619,16 @@
   let current = 'tasarim', projPath = null;
   const AYAR = [
     ['genel', 'Adın ve iletişim bilgilerin', () => SECTIONS.find(s => s.id === 'genel').fields.map(f => field(data, f))],
+    ['tasarim', 'Renkler ve yazı tipi', () => SECTIONS.find(s => s.id === 'tasarim').fields.flatMap(g => g.fields || [g]).map(f => field(data, { ...f, hint: undefined }))],
     ['kategoriler', 'Proje kategorileri', () => [h('p', { class: 'intro', text: 'Projeler sayfasındaki filtre düğmeleri.' }), ...SECTIONS.find(s => s.id === 'kategoriler').fields.map(f => field(data, f))]],
     ['gorunum', 'Google ve paylaşım önizlemesi', () => SECTIONS.find(s => s.id === 'gorunum').fields.map(f => field(data, f))],
     ['yayin', 'Yayın bağlantısı (GitHub)', () => settingsView().slice(1)],
     ['yedek', 'Yedek ve geri alma', () => backupView().slice(1)]
   ];
   function buildSide() { $('#side').style.display = 'none'; }
-  function openDrawer(id) { $('#drawer').classList.add('open'); select(id); setTimeout(fitStage, 260); }
-  function closeDrawer() { $('#drawer').classList.remove('open'); setTimeout(fitStage, 260); }
+  // Projeler ve Ayarlar artık yan panel değil, ortada açılan bir pencere
+  function openDrawer(id) { if (typeof popKapat === 'function') popKapat(); $('#drawer').classList.add('open'); document.body.classList.add('modal'); select(id); }
+  function closeDrawer() { $('#drawer').classList.remove('open'); document.body.classList.remove('modal'); }
   function select(id) {
     if (id === 'projeler' && !projPath) id = 'genel';
     current = id;
@@ -894,21 +896,116 @@
   const veri = yol => getP(data, yol);
   const secimGecerli = () => !secim || secim.tip === 'parca' || veri(secim.yol) != null;
   const anahtar = s => (s ? s.tip + ':' + (s.yol || s.k) : '');
+  // Önizlemede bir şey seçilince yan panel açılmaz: seçilenin üstünde küçük bir düğme şeridi çıkar
   window.__zaInspect = s => {
     const ayni = anahtar(s) === anahtar(secim);
     secim = s || null;
-    const d = $('#drawer');
-    if (!s) { if (d.classList.contains('open') && (current === 'secim' || current === 'tasarim')) select('tasarim'); return; }
-    const m = $('#main'), y = ayni && current === 'secim' ? m.scrollTop : 0;
-    openDrawer('secim'); m.scrollTop = y;
+    if (!ayni) popKapat();
+    barKur();
   };
   function secAyarla(s) { secim = s || null; window.__zaSecili = secim; }
-  // çekmeceyi yeniden çiz (seçim ya da site geneli gösteriliyorsa)
+  // şeridi ve açıksa küçük ayar penceresini güncelle
   function yenile(zorla) {
-    if (!$('#drawer').classList.contains('open')) return;
-    if (!zorla && current !== 'secim' && current !== 'tasarim') return;
-    const m = $('#main'), y = m.scrollTop;
-    select(secim && secimGecerli() ? 'secim' : (current === 'secim' ? 'tasarim' : current)); m.scrollTop = y;
+    if (zorla && $('#drawer').classList.contains('open') && !['secim', 'tasarim'].includes(current)) { const m = $('#main'), y = m.scrollTop; select(current); m.scrollTop = y; }
+    barKur();
+    if (pop && pop.dataset.tur === 'secim') { if (secim && secimGecerli()) { const b = pop.querySelector('.main'), y = b.scrollTop; b.replaceChildren(); secimView(b); b.scrollTop = y; } else popKapat(); }
+  }
+
+  // ---------- Düğme şeridi ve küçük ayar penceresi ----------
+  let pop = null, popKapatT = null;
+  function popKapat() { if (pop) { pop.remove(); pop = null; } }
+  // fd: önizleme içindeki bir öğe; pencere onun altına (sığmazsa üstüne) konur
+  function popAc(baslik, doldur, cip, tur = '') {
+    popKapat();
+    const body = h('div', { class: 'main' });
+    pop = h('div', { class: 'za-pop' }, h('div', { class: 'ph' }, h('b', { text: baslik }), h('button', { class: 'b sm ghost', type: 'button', text: 'Kapat ✕', onclick: popKapat })), body);
+    pop.dataset.tur = tur;
+    document.body.append(pop);
+    doldur(body);
+    const W = Math.min(380, innerWidth - 24); pop.style.width = W + 'px';
+    let x = innerWidth / 2 - W / 2, y = 90;
+    try {
+      const fr = frame.getBoundingClientRect(), sc = fr.width / frame.offsetWidth, r = cip.getBoundingClientRect();
+      x = fr.left + (r.left + r.width / 2) * sc - W / 2; y = fr.top + r.bottom * sc + 10;
+    } catch (e) {}
+    x = Math.max(12, Math.min(innerWidth - W - 12, x));
+    const alt = innerHeight - y - 14;
+    if (alt < 320) { y = 70; pop.style.maxHeight = (innerHeight - 90) + 'px'; } else pop.style.maxHeight = alt + 'px';
+    Object.assign(pop.style, { left: x + 'px', top: y + 'px' });
+  }
+  document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('.za-pick')) popKapat(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') popKapat(); });
+  function dzSecici(b) {
+    const d = DZ[b.duzen] || DZ.buyuk, ds = h('div', { class: 'dzsec' });
+    DZ_KAT.forEach(([k, ad]) => {
+      ds.append(h('div', { class: 'dzkat', text: ad }));
+      DUZEN.filter(x => x.kat === k).forEach(x => {
+        const bt = h('button', { type: 'button', class: 'dzb' + (x.id === d.id ? ' on' : ''), title: x.acik, onclick: () => { if (x.id === d.id) return; duzenDegis(b, x.id); popKapat(); uygula(); toast(x.ad + '. Görsellerin korundu.'); } });
+        bt.innerHTML = dzIkon(x.id) + `<span>${esc(x.ad)}</span>`; ds.append(bt);
+      });
+    });
+    return ds;
+  }
+  function barKur() {
+    let w, doc; try { w = frame.contentWindow; doc = frame.contentDocument; } catch (e) { return; }
+    if (!doc) return;
+    doc.querySelectorAll('.za-bar').forEach(x => x.remove());
+    const box = doc.querySelector('.za-sel'); if (box) box.classList.remove('za-barli');
+    const s = secim;
+    if (!doc.__zaPopDinle) { doc.__zaPopDinle = 1; doc.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('.za-bar'))) popKapat(); }, true); }
+    if (!s || !secimGecerli() || !box) { popKapat(); return; }
+    if (s.tip !== 'parca' && w.__zaSecYol && w.__zaSecAnahtar && w.__zaSecAnahtar() !== anahtar(s)) w.__zaSecYol(s);
+    if (w.__zaSecAnahtar && w.__zaSecAnahtar() !== anahtar(s)) return;
+    const bar = doc.createElement('div'); bar.className = 'za-bar';
+    const B = (t, fn, cls = '', title = '') => {
+      const b = doc.createElement('button'); b.type = 'button'; b.textContent = t; if (cls) b.className = cls; if (title) b.title = title;
+      b.addEventListener('pointerdown', e => e.stopPropagation());
+      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(b); });
+      bar.append(b); return b;
+    };
+    const ara = () => bar.append(doc.createElement('i'));
+    const ayar = (bas = 'Ayarlar') => B('⋯', b => { if (pop && pop.dataset.tur === 'secim') { popKapat(); return; } popAc(s.ad || bas, m => secimView(m), b, 'secim'); }, '', 'Diğer ayarlar');
+    const sil = (t = 'Sil') => B(t, () => { popKapat(); window.__zaSil(); }, 'sil');
+    const gorselSec = async (o, coklu) => { const [f] = await dosyaSec(); if (!f) return; const p = await addFile(f); if (p) { o.src = p; if (!o.alt) o.alt = adOf(f); uygula(); } };
+    const tasiB = (geri, ileri) => { B(geri[0], () => { const y = tasi(s.yol, -1); if (y) uygula({ ...s, yol: y, ad: s.tip === 'sayfa' ? sayfaAd(y) : s.ad }); }, '', geri[1]); B(ileri[0], () => { const y = tasi(s.yol, 1); if (y) uygula({ ...s, yol: y, ad: s.tip === 'sayfa' ? sayfaAd(y) : s.ad }); }, '', ileri[1]); };
+    const o = s.yol ? veri(s.yol) : null;
+    if (s.tip === 'kutu') {
+      B(o.src ? '↺ Değiştir' : '+ Görsel', () => gorselSec(o));
+      if (o.src) B(o.sigdir ? 'Kutuyu doldur' : 'Tamamı görünsün', () => { o.sigdir = !o.sigdir; uygula(); });
+      B('⧉', () => window.__zaCogalt(), '', 'Kopyala'); ara(); ayar(); sil();
+    } else if (s.tip === 'yazi') {
+      B('A−', () => { o.boyut = Math.max(8, (+o.boyut || 32) - 4); uygula(); }, '', 'Küçült');
+      B('A+', () => { o.boyut = Math.min(200, (+o.boyut || 32) + 4); uygula(); }, '', 'Büyüt');
+      const HZ = { sol: 'Sola', orta: 'Ortaya', sag: 'Sağa' }, sira = ['sol', 'orta', 'sag'];
+      B(HZ[o.hizala || 'sol'], () => { o.hizala = sira[(sira.indexOf(o.hizala || 'sol') + 1) % 3]; uygula(); }, '', 'Hizalamayı değiştir');
+      B('İtalik', () => { o.italik = !o.italik; uygula(); }, o.italik ? 'on' : '');
+      ara(); ayar(); sil();
+    } else if (s.tip === 'oge') {
+      const by = ustYol(ustYol(s.yol)), b = veri(by) || {};
+      B(o.src ? '↺ Değiştir' : '+ Görsel', () => gorselSec(o));
+      if (o.src && b.tur === 'duzen' && b.duzen !== 'logo') B(o.sigdir ? 'Kutuyu doldur' : 'Tamamı görünsün', () => { o.sigdir = !o.sigdir; uygula(); });
+      ara(); ayar('Görsel'); if (o.src || b.tur !== 'duzen') sil(b.tur === 'duzen' && (DZ[b.duzen] || {}).n > 0 ? 'Boşalt' : 'Sil');
+    } else if (s.tip === 'bolum') {
+      if (o.tur === 'duzen') {
+        B((DZ[o.duzen] || DZ.buyuk).ad + ' ▾', b => popAc('Düzen', m => m.append(dzSecici(o)), b, 'duzen'), '', 'Düzeni değiştir');
+        if ((DZ[o.duzen] || {}).n !== -1) B('+ Görsel', async () => { const fs = await dosyaSec(null, true); if (!fs.length) return; const yeni = []; for (const f of fs) { const p = await addFile(f); if (p) yeni.push({ src: p, alt: adOf(f), kapak: '' }); } const t = duzeneKoy(o, yeni); uygula(); if (t) toast(`${t} görsel kutulara sığmadı; saklandı.`); });
+      }
+      tasiB(['↑', 'Yukarı taşı'], ['↓', 'Aşağı taşı']); ara(); ayar(); sil();
+    } else if (s.tip === 'sayfa') {
+      B('+ Görsel', async () => { const fs = await dosyaSec(null, true); if (!fs.length) return; for (const f of fs) { const p = await addFile(f); if (p) LIB.yerlestir(o, LIB.kutu([1, 1, 4, 4], { src: p, alt: adOf(f) })); } uygula(); });
+      B('+ Yazı', () => { LIB.yerlestir(o, LIB.kutu([1, 1, 6, 2, 'yazi'])); const sp = { tip: 'yazi', yol: s.yol + '.ogeler.' + (o.ogeler.length - 1), sayfa: s.yol, ad: 'Yazı kutusu' }; uygula(sp); });
+      tasiB(['↑', 'Yukarı taşı'], ['↓', 'Aşağı taşı']); ara(); ayar(); sil();
+    } else if (s.tip === 'proje') {
+      B('Aç', () => showPreview('proje.html?p=' + encodeURIComponent(o.kod)));
+      B(o.gizli ? 'Göster' : 'Gizle', () => { o.gizli = !o.gizli; uygula(); toast(o.gizli ? 'Proje gizlendi; sitede görünmeyecek.' : 'Proje sitede görünecek.'); }, o.gizli ? 'on' : '');
+      tasiB(['←', 'Öne al'], ['→', 'Arkaya al']); ara(); ayar(); sil();
+    } else if (s.tip === 'liste') {
+      tasiB(['↑', 'Önce'], ['↓', 'Sonra']); if (s.link) { ara(); ayar('Bağlantı'); } sil();
+    } else if (s.tip === 'parca') {
+      B((s.ad || 'Ayarlar') + ' · ayarlar', b => { if (pop) { popKapat(); return; } popAc(s.ad || 'Ayarlar', m => secimView(m), b, 'secim'); });
+    } else return;
+    box.append(bar); box.classList.add('za-barli');
+    try { w.__zaYerles && w.__zaYerles(); } catch (e) {}
   }
   // veri değişti: geçmişe yaz, önizlemeyi yerinde yeniden çiz, paneli güncelle
   function uygula(yeniSecim) {
@@ -967,7 +1064,7 @@
   // Delete tuşu ya da "Sil" düğmesi
   window.__zaSil = () => {
     const s = secim; if (!s) return;
-    if (s.tip === 'parca') { toast('Bu parça silinemez. Gizlemek için sağdaki ayarlarına bak.'); return; }
+    if (s.tip === 'parca') { toast('Bu parça silinemez. Gizlemek için üstündeki ayarlar düğmesine bas.'); return; }
     if (s.tip === 'kutu' || s.tip === 'yazi') {
       silYol(s.yol);
       const b = veri(s.sayfa);
@@ -1393,10 +1490,11 @@
   }
   // Sağ panel hep açık durur (Figma'daki özellikler paneli gibi). Projeler / Ayarlar düğmeleri onu geçici olarak o sayfaya çevirir;
   // ikinci tıklama seçili şeyin ya da sitenin genel ayarlarına geri döner.
-  const geriDon = () => select(secim && secimGecerli() ? 'secim' : 'tasarim');
-  $('#projectsBtn').addEventListener('click', () => { const d = $('#drawer'); if (d.classList.contains('open') && (current === 'yonetim' || current === 'projeler')) geriDon(); else { openDrawer('yonetim'); if (!curPage.startsWith('proje')) showPreview('projeler.html'); } });
-  $('#settingsBtn').addEventListener('click', () => { const d = $('#drawer'); if (d.classList.contains('open') && !['tasarim', 'projeler', 'yonetim', 'secim'].includes(current)) geriDon(); else openDrawer('ayarlar'); });
+  $('#projectsBtn').addEventListener('click', () => { const d = $('#drawer'); if (d.classList.contains('open') && (current === 'yonetim' || current === 'projeler')) closeDrawer(); else openDrawer('yonetim'); });
+  $('#settingsBtn').addEventListener('click', () => { const d = $('#drawer'); if (d.classList.contains('open') && !['projeler', 'yonetim'].includes(current)) closeDrawer(); else openDrawer('ayarlar'); });
   $('#drClose').addEventListener('click', closeDrawer);
+  $('#perde').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#drawer').classList.contains('open') && !document.querySelector('.za-pick')) closeDrawer(); });
   $('#undoBtn').addEventListener('click', geriAl);
 
   // ---------- Sahne: sitenin kendisi ----------
@@ -1505,7 +1603,8 @@
       }
       window.__ZA_DRAFT__ = data;
       document.documentElement.style.setProperty('--accent', (data.gorunum && data.gorunum.vurgu) || '#d39aa8');
-      buildSide(); updateStatus(); showPreview('index.html'); openDrawer('tasarim'); fitStage();
+      buildSide(); updateStatus(); showPreview('index.html'); fitStage();
+      setTimeout(() => toast('Değiştirmek istediğin şeye tıkla. Yazılara tıklayıp doğrudan yazabilirsin.'), 900);
     } catch (e) {
       $('#stage').textContent = 'İçerik dosyası (data/site.json) okunamadı. Paneli sitenin içinden açtığından emin ol.';
       updateStatus('Hata', 'dirty');

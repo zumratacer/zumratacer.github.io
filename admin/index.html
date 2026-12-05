@@ -197,6 +197,20 @@
   details.dzac[open]>summary .deg{background:var(--ink);color:var(--surface);border-color:var(--ink)}
   details.dzac .dzsec{padding-bottom:12px}
 
+  /* yan panel yok: Projeler ve Ayarlar ortada bir pencerede açılır */
+  .drawer,.drawer.open{position:fixed;left:50%;top:50%;width:min(580px,94vw);height:min(84vh,800px);border-radius:20px;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);z-index:150;transform:translate(-50%,-47%);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .18s,transform .18s,visibility 0s .18s}
+  .drawer.open{transform:translate(-50%,-50%);opacity:1;pointer-events:auto;visibility:visible;transition:opacity .18s,transform .18s}
+  .dr-head,.dr-tabs,.main{min-width:0}
+  .dr-head{padding:16px 18px 8px}
+  .drawer .main{padding:10px 18px 30px}
+  .perde{position:fixed;inset:0;background:rgba(16,24,32,.42);z-index:140;opacity:0;pointer-events:none;transition:opacity .18s}
+  body.modal .perde{opacity:1;pointer-events:auto}
+  /* seçilenin "⋯" ayarları: küçük, yüzen pencere */
+  .za-pop{position:fixed;z-index:120;background:var(--bg);border-radius:16px;box-shadow:0 24px 60px -16px rgba(16,24,32,.45),0 0 0 1px rgba(16,24,32,.07);display:flex;flex-direction:column;overflow:hidden}
+  .za-pop .ph{display:flex;align-items:center;padding:12px 10px 6px 16px}
+  .za-pop .ph b{font:400 21px/1 var(--serif);margin-right:auto}
+  .za-pop .main{min-width:0;padding:6px 12px 12px;overflow:auto;flex:1}
+  .za-pop .dzsec{margin:0}
   .list>.items>details{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:8px}
   .list summary{display:flex;align-items:center;gap:10px;padding:9px 11px;cursor:pointer;list-style:none;font-weight:500}
   .list summary::-webkit-details-marker{display:none}
@@ -230,12 +244,9 @@
   @media (max-width:1100px){
     .tabs button{padding:6px 9px}
     .top .hide-s{display:none}
-    .drawer.open{position:absolute;right:0;top:0;bottom:0;z-index:10;box-shadow:-20px 0 40px -20px rgba(0,0,0,.3)}
   }
   @media (max-width:720px){
     .top{flex-wrap:wrap}
-    .drawer.open{width:100%}
-    .dr-head,.dr-tabs,.main{min-width:0}
     .row{grid-template-columns:1fr}
   }
 </style>
@@ -263,6 +274,7 @@
   <div class="banner hata" id="hataKutu" role="alert" hidden></div>
   <div class="body">
     <section class="stage full" id="stage" aria-label="Site (düzenlenebilir)"><iframe id="frame" title="Site"></iframe></section>
+    <div class="perde" id="perde"></div>
     <aside class="drawer" id="drawer" aria-label="Ayarlar">
       <div class="dr-head"><b id="drTitle">Ayarlar</b><button class="b sm ghost" id="drClose" type="button">Kapat ✕</button></div>
       <nav class="dr-tabs" id="side"></nav>
@@ -270,6 +282,6 @@
     </aside>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="admin.js?v=20261205c"></script>
+  <script src="admin.js?v=20261205d"></script>
 </body>
 </html>

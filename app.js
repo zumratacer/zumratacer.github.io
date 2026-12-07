@@ -139,6 +139,21 @@
     startRing();
   }
 
+  // Ana sayfa tek ekranlık bir kompozisyon (başlık üstte, isim ve dönen kartlar altta). Kısa ekranlarda
+  // (ör. 1366×768 dizüstü) bu parçalar üst üste biniyordu; orada bütün sahne aynı oranda küçültülür.
+  // Panelde (düzenlerken) uygulanmaz: orada önizleme zaten pencereye göre ölçeklenir.
+  const ANA_H = 940;
+  function anaSigdir() {
+    const f = $('.frame'); if (!f || EDIT) return;
+    const s = innerWidth > 1000 ? Math.min(1, innerHeight / ANA_H) : 1;
+    if (s < 0.999) {
+      f.style.zoom = s; f.style.height = ANA_H + 'px'; f.style.minHeight = '0';
+      f.style.maxWidth = `calc(var(--w,1280px) / ${s.toFixed(4)})`;
+      root.style.setProperty('--fw', Math.min(document.documentElement.clientWidth, fwMax) / s - 80 + 'px');
+    } else if (f.style.zoom) {
+      f.style.zoom = ''; f.style.height = ''; f.style.minHeight = ''; f.style.maxWidth = ''; fitFw();
+    }
+  }
   let ringGen = 0; // panelde sayfa yeniden çizilince eski dönme döngüsü durur
   function startRing() {
     const gen = ++ringGen;
@@ -647,7 +662,7 @@
     ph.style.setProperty('--gly', Math.round(y + cy) + 'px');
     ph.style.setProperty('--glx', Math.round(x + cx) + 'px');
   };
-  addEventListener('resize', () => { fitFw(); glowOrtala(); });
+  addEventListener('resize', () => { fitFw(); glowOrtala(); anaSigdir(); });
   function applyDesign(v) {
     const s = root.style;
     if (v.vurgu) s.setProperty('--accent', v.vurgu);
@@ -725,6 +740,7 @@
     ({ anasayfa: renderHome, projeler: renderProjects, proje: renderProject, hakkimda: renderAbout, iletisim: renderContact }[page] || renderHome)();
     behaviours();
     fitFw(); // içerik gelince kaydırma çubuğu çıkmış olabilir
+    anaSigdir();
     glowOrtala(); if (document.fonts) document.fonts.ready.then(glowOrtala);
     // başlığın açılış animasyonu bitince son yerine göre bir kez daha ortala
     const phEl = $('.page-head'); if (phEl) { phEl.addEventListener('animationend', glowOrtala); setTimeout(glowOrtala, 1600); }

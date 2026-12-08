@@ -214,7 +214,7 @@
   // secim: {tip, yol | k, ...}  tip = parca | kutu | yazi | sayfa | bolum | oge | liste | proje
   const UI = '.za-tools,.za-sel,.za-ins,.za-add,.za-grip,.za-tip,.za-pick,input,select,textarea';
   const anahtar = s => s ? s.tip + ':' + (s.yol || s.k) : '';
-  let secim = null, secEl = null, uzerinde = null, ilkSecim = false, yut = false;
+  let secim = null, secEl = null, uzerinde = null, ilkSecim = false, yut = false, sonDuzen = 0;
   const AD = { kutu: 'Görsel kutusu', yazi: 'Yazı kutusu', sayfa: 'Sayfa', bolum: 'Bölüm', oge: 'Görsel', liste: 'Öğe', proje: 'Proje kartı' };
   const adOf = h => {
     if (h.tip === 'parca') return h.it.label;
@@ -357,17 +357,20 @@
 
   on(document, 'click', e => {
     if (e.target.closest && e.target.closest('.dz-kitap .kn, .dz-kitap .kb')) { yut = false; ilkSecim = false; return; }
-    // üst menüdeki bağlantılar panelde de sayfalar arasında gezdirir (yazıları menünün ayarlarından değişir; sürüklenince gitmez)
+    // üst menü: tek tık yazıyı düzenler, çift tık o sayfaya götürür (aşağıdaki dblclick); yazısız yere tıklanırsa da gider
     const git = e.target.closest('.nav a[href]');
-    if (git && !yut &&!/^(https?:|mailto:|tel:)/i.test(git.getAttribute('href') || '')) { e.preventDefault(); e.stopPropagation(); location.href = git.getAttribute('href'); return; }
+    if (git && !yut && !e.target.closest('[data-k]') && !/^(https?:|mailto:|tel:)/i.test(git.getAttribute('href') || '')) { e.preventDefault(); e.stopPropagation(); location.href = git.getAttribute('href'); return; }
+    if (git && e.target.closest('[data-k]')) { e.preventDefault(); e.stopPropagation(); yut = false; ilkSecim = false; if (!sonDuzen) tip('Yazıyı değiştirmek için yaz · sayfaya gitmek için çift tıkla.', 2200); sonDuzen = Date.now(); startEdit(e.target.closest('[data-k]')); return; }
     if (yut || ilkSecim) { yut = false; ilkSecim = false; e.preventDefault(); e.stopPropagation(); return; }
     const k = e.target.closest('[data-k]');
     if (k) { e.preventDefault(); e.stopPropagation(); startEdit(k); return; }
-    if (e.target.closest('.pcard, .cgrid a, .meta a, .btns a, .cta, .mail, .pnav a, .back')) e.preventDefault();
+    if (e.target.closest('.pcard, .cgrid a, .meta a, .btns a, .cta, .mail, .pnav a, .back, .ed-pk, .ed-sat a, .foot a, .brand')) e.preventDefault();
     if (e.target.closest('[data-m] video')) e.preventDefault();
   }, true);
 
   on(document, 'dblclick', async e => {
+    const nv = e.target.closest && e.target.closest('.nav .pills a[href]');
+    if (nv && !/^(https?:|mailto:|tel:)/i.test(nv.getAttribute('href') || '')) { e.preventDefault(); const el = document.querySelector('[contenteditable="true"]'); if (el) el.blur(); location.href = nv.getAttribute('href'); return; }
     const ek = e.target.closest && e.target.closest('[data-ek]');
     if (ek) { e.preventDefault(); const fs = await pickFiles(true); if (fs.length) dzKoy(ek.dataset.ek, null, fs); return; }
     const h = hedefBul(e);

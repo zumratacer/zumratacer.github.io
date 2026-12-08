@@ -48,18 +48,19 @@
   const menuListe = () => {
     const m = D.menu || {}, gz = m.gizle || {};
     const hazir = NAV.filter(n => !gz[n[2]]).map(([h, t, k]) => ({ h, ad: menuAd(k, t), k }));
-    const ek = (m.ekstra || []).filter(e => e && e.ad && e.link).map(e => ({ h: e.link, ad: e.ad, dis: disLink(e.link) }));
+    const ek = (m.ekstra || []).map((e, i) => ({ e, i })).filter(({ e }) => e && e.ad && e.link).map(({ e, i }) => ({ h: e.link, ad: e.ad, dis: disLink(e.link), ei: i }));
     return [...hazir, ...ek];
   };
   const linkAttr = l => `href="${esc(url(l.h))}"${l.dis ? ' target="_blank" rel="noopener"' : ''}`;
   function navHTML() {
     const g = D.genel;
     const cur = page === 'proje' ? 'projeler' : page;
-    const cta = page === 'iletisim' ? `<a class="cta" href="mailto:${esc(g.eposta)}">E-posta gönder ↗</a>` : `<a class="cta" href="iletisim.html"${K('genel.ctaMetin')}>${esc(g.ctaMetin)}</a>`;
+    const cl = g.ctaLink || 'iletisim.html';
+    const cta = page === 'iletisim' ? `<a class="cta" href="mailto:${esc(g.eposta)}"${K('genel.ctaMetin2')}>${esc(g.ctaMetin2 || 'E-posta gönder ↗')}</a>` : `<a class="cta" href="${esc(url(cl))}"${ext(cl) && !/^mailto:/i.test(cl) ? ' target="_blank" rel="noopener"' : ''}${K('genel.ctaMetin')}>${esc(g.ctaMetin)}</a>`;
     return `<a class="skip" href="#icerik">İçeriğe geç</a>
     <header class="nav">
-      <a class="brand" href="index.html">${esc(g.ad)} ${esc(g.soyad)}<sup>®</sup></a>
-      <nav class="pills" aria-label="Ana menü">${menuListe().map(l => `<a ${linkAttr(l)}${l.k && l.k === cur ? ' class="on" aria-current="page"' : ''}>${l.k ? `<span${K('menu.' + l.k)}>${esc(l.ad)}</span>` : esc(l.ad) + (l.dis ? ' ↗' : '')}</a>`).join('')}</nav>
+      <a class="brand" href="index.html"><span${K('genel.ad')}>${esc(g.ad)}</span> <span${K('genel.soyad')}>${esc(g.soyad)}</span><sup>®</sup></a>
+      <nav class="pills" aria-label="Ana menü">${menuListe().map(l => `<a ${linkAttr(l)}${l.k && l.k === cur ? ' class="on" aria-current="page"' : ''}>${l.k ? `<span${K('menu.' + l.k)}>${esc(l.ad)}</span>` : `<span${K('menu.ekstra.' + l.ei + '.ad')}>${esc(l.ad)}</span>` + (l.dis ? ' ↗' : '')}</a>`).join('')}</nav>
       <div class="nav-r"><button class="tema-btn" type="button" aria-label="Açık / koyu tema">${sun}${moon}</button>${cta}</div>
     </header>`;
   }
@@ -110,16 +111,34 @@
     const list = visibleProjects();
     // başlığın ikinci satırındaki son kelime "işler" gibi üstüne gelinecek kelime olur (noktalama dışarıda kalır)
     const b2 = String(a.baslik2 || ''), m = b2.match(/^(.*?)(\S+?)([.!?…,;:]*)$/s);
-    const h2 = m && list.some(p => p.kapak) && !EDIT
+    const h2 = m && !EDIT
       ? `${fmt(m[1])}<span class="ed-is" tabindex="0" aria-label="${esc(m[2])}: projelerden görseller">${fmt(m[2])}</span>${fmt(m[3])}`
       : fmt(b2);
     const hz = D.hizmetler || [];
-    const serit = hz.map((s, i) => `<span class="${['', 'it', 'sn'][i % 3]}">${esc(s.ad)}</span><i aria-hidden="true">✦</i>`).join('');
-    const kart = (p, i) => `<a class="ed-pk" href="proje.html?p=${encodeURIComponent(p.kod)}">
-        <span class="ed-pimg">${p.kapak ? `<img src="${esc(media(p.kapak))}" alt=""${p.kapakKonum ? ` style="object-position:${esc(p.kapakKonum)}"` : ''} loading="lazy">` : ''}</span>
-        <span class="ed-pad"><small>${String(i + 1).padStart(2, '0')}</small><b>${esc(p.baslik1)} <i>${esc(p.baslik2)}</i></b><span aria-hidden="true">→</span></span></a>`;
-    const sat = (et, deger, link, ek) => `<div class="ed-sat"><small>${esc(et)}</small>${link ? `<a href="${esc(url(link))}"${ext(link) && !/^mailto:/i.test(link) ? ' target="_blank" rel="noopener"' : ''}>${esc(deger)}</a>` : `<span>${esc(deger)}</span>`}${ek || ''}</div>`;
-    const kapaklar = list.filter(p => p.kapak).map(p => `<img src="${esc(media(p.kapak))}" alt=""${p.kapakKonum ? ` style="object-position:${esc(p.kapakKonum)}"` : ''}>`).join('');
+    // kayan şerit: bir düz (beyaz), bir italik gri; tek sayıda hizmette desen ek yerinde bozulmasın diye liste iki kez yazılır
+    const hzS = hz.length % 2 ? [...hz, ...hz] : hz;
+    const serit = hzS.map((s, i) => `<span class="${i % 2 ? 'it' : ''}">${esc(s.ad)}</span><i aria-hidden="true">✦</i>`).join('');
+    // ana sayfadaki sabit yazılar: anasayfa.ed içinde tutulur, panelde tıklayınca değişir
+    const ed = a.ed || {};
+    const T = (k, def) => `<span${K('anasayfa.ed.' + k)}>${esc(ed[k] != null && ed[k] !== '' ? ed[k] : def)}</span>`;
+    // seçili işler: kategori kartları (panelden eklenir / değişir); yoksa kategorilerden ve projelerin kapaklarından türetilir
+    let isler = Array.isArray(a.isler) ? a.isler : (D.kategoriler || []).map(k => {
+      const p = list.find(x => x.kapak && (x.kategoriler || []).includes(k.kod));
+      return { ad: k.ad, src: p ? p.kapak : '', konum: p ? p.kapakKonum || '' : '', link: 'projeler.html?k=' + encodeURIComponent(k.kod) };
+    });
+    if (EDIT && !Array.isArray(a.isler) && parentWin) { try { const pd = parentWin.__ZA_DRAFT__; (pd.anasayfa || (pd.anasayfa = {})).isler = JSON.parse(JSON.stringify(isler)); } catch (e) {} }
+    const kart = (c, i) => `<a class="ed-pk" href="${esc(url(c.link || 'projeler.html'))}"${ext(c.link || '') ? ' target="_blank" rel="noopener"' : ''}${LI(i)}${EDIT ? ` data-link="anasayfa.isler.${i}.link"` : ''}>
+        <span class="ed-pimg"${EDIT ? ` data-m="anasayfa.isler.${i}"` : ''}>${c.src ? `<img src="${esc(media(c.src))}" alt=""${c.konum ? ` style="object-position:${esc(c.konum)}"` : ''} loading="lazy">` : EDIT ? '<span class="ed-bos">Görsel eklemek için çift tıkla</span>' : ''}</span>
+        <span class="ed-pad"><small>${String(i + 1).padStart(2, '0')}</small><b${K(`anasayfa.isler.${i}.ad`)}>${fmt(c.ad)}</b><span aria-hidden="true">→</span></span></a>`;
+    const sat = (k, et, deger, link, ek, dk) => `<div class="ed-sat"><small>${T(k, et)}</small>${EDIT && dk ? `<span${K(dk)}>${esc(deger)}</span>` : link ?`<a href="${esc(url(link))}"${ext(link) && !/^mailto:/i.test(link) ? ' target="_blank" rel="noopener"' : ''}>${esc(deger)}</a>` : `<span>${esc(deger)}</span>`}${ek || ''}</div>`;
+    // "işler" kelimesinin üstünde dönen kapaklar: projelerin ve kategori kartlarının görselleri; hiç görsel yoksa proje adlarıyla kartlar
+    const kimg = (src, konum) => `<img src="${esc(media(src))}" alt=""${konum ? ` style="object-position:${esc(konum)}"` : ''}>`;
+    const goruldu = new Set();
+    let kapaklar = [...list.filter(p => p.kapak).map(p => [p.kapak, p.kapakKonum]), ...isler.filter(c => c.src).map(c => [c.src, c.konum])]
+      .filter(([s]) => !goruldu.has(s) && goruldu.add(s)).map(([s, k]) => kimg(s, k)).join('');
+    if (!kapaklar) kapaklar = (list.length ? list.map(p => `${p.baslik1} ${p.baslik2}`) : isler.map(c => c.ad)).slice(0, 8).map(t => `<span class="ed-kk">${esc(t)}</span>`).join('');
+    const b1L = a.buton1Link || 'projeler.html', b2L = a.buton2Link || 'hakkimda.html';
+    const hedef = l => `href="${esc(url(l))}"${ext(l) && !/^mailto:/i.test(l) ? ' target="_blank" rel="noopener"' : ''}`;
     document.body.innerHTML = `<div class="ed-isik" aria-hidden="true"></div><div class="wrap ed">${navHTML()}
       <main id="icerik">
       <section class="ed-hero">
@@ -132,31 +151,31 @@
         <div class="side right${D.gorunum.yanKartlar === false ? ' hide' : ''}"><div class="tags"${L('anasayfa.sagKart.etiketler')}>${(a.sagKart.etiketler || []).map((t, i) => `<span${LI(i)}${K('anasayfa.sagKart.etiketler.' + i)}>${esc(t)}</span>`).join('')}</div><h3${K('anasayfa.sagKart.baslik')}>${fmt(a.sagKart.baslik)}</h3><p${K('anasayfa.sagKart.metin')}>${fmt(a.sagKart.metin)}</p></div>
         <div class="ed-ic">
           ${g.musait ? `<span class="ed-pill"><span class="avail"${K('genel.musaitMetin')}>${esc(g.musaitMetin)}</span></span>` : ''}
-          <h1><span${K('anasayfa.baslik1')}>${fmt(a.baslik1)}</span><i${EDIT ? K('anasayfa.baslik2') : ''}>${h2}</i></h1>
+          <h1><span${K('anasayfa.baslik1')}>${fmt(a.baslik1)}</span><i${EDIT ? K('anasayfa.baslik2') + ' class="ed-is-ed"' : ''}>${h2}</i></h1>
           <p class="lead"${K('anasayfa.aciklama')}>${fmt(a.aciklama)}</p>
           <div class="btns">
-            <a class="btn pink" href="projeler.html"${K('anasayfa.buton1')}>${esc(a.buton1)}</a>
-            <a class="ed-alti" href="hakkimda.html">${esc(a.buton2 || 'Hakkımda')}</a>
+            <a class="btn pink" ${hedef(b1L)}${K('anasayfa.buton1')}>${esc(a.buton1)}</a>
+            <a class="ed-alti" ${hedef(b2L)}${K('anasayfa.buton2')}>${esc(a.buton2 || 'Hakkımda')}</a>
           </div>
         </div>
         <div class="ed-alt"><span class="l"><span${K('genel.unvan')}>${esc(g.unvan)}</span><br>${esc(g.konum ? g.konum + ', Türkiye' : '')}</span><span class="r"><span${K('anasayfa.sagAlt1')}>${esc(a.sagAlt1)}</span><br><span${K('anasayfa.sagAlt2')}>${esc(a.sagAlt2)}</span></span></div>
         ${hz.length ? `<div class="ed-serit" aria-hidden="true"><div class="track">${serit}${serit}</div></div>` : ''}
       </section>
-      ${list.length ? `<section class="ed-isler" aria-labelledby="ed-isler-b">
-        <div class="ed-bas"><h2 id="ed-isler-b">Seçili <i>işler</i></h2><div class="ed-ok"><button type="button" data-d="-1" aria-label="Önceki işler">←</button><button type="button" data-d="1" aria-label="Sonraki işler">→</button></div></div>
-        <div class="ed-ray" tabindex="0" aria-label="Seçili işler, yana kaydırılabilir">${list.map(kart).join('')}</div>
+      ${isler.length || EDIT ? `<section class="ed-isler" aria-labelledby="ed-isler-b">
+        <div class="ed-bas"><h2 id="ed-isler-b">${T('islerB1', 'Seçili')} <i>${T('islerB2', 'işler')}</i></h2><div class="ed-ok"><button type="button" data-d="-1" aria-label="Önceki">←</button><button type="button" data-d="1" aria-label="Sonraki">→</button></div></div>
+        <div class="ed-ray" tabindex="0" aria-label="Kategoriler, yana kaydırılabilir"${L('anasayfa.isler')}>${isler.map(kart).join('')}</div>
       </section>` : ''}
       ${hz.length ? `<section class="ed-neler">
-        <div><h2>Neler <i>yapıyorum</i></h2><p${K('anasayfa.solKart.metin')}>${fmt(a.solKart.metin)}</p></div>
+        <div><h2>${T('nelerB1', 'Neler')} <i>${T('nelerB2', 'yapıyorum')}</i></h2><p${K('anasayfa.ed.nelerMetin')}>${fmt(ed.nelerMetin || a.solKart.metin)}</p></div>
         <ul${L('hizmetler')}>${hz.map((s, i) => `<li${LI(i)}><small>${String(i + 1).padStart(2, '0')}</small><div><b${K(`hizmetler.${i}.ad`)}>${esc(s.ad)}</b><span${K(`hizmetler.${i}.aciklama`)}>${fmt(s.aciklama)}</span></div></li>`).join('')}</ul>
       </section>` : ''}
       <section class="ed-ilet">
-        <div><p class="kicker">İletişim</p><h2><span${K('iletisim.baslik1')}>${fmt(C.baslik1)}</span> <i${K('iletisim.baslik2')}>${fmt(C.baslik2)}</i></h2><p class="lead"${K('iletisim.aciklama')}>${fmt(C.aciklama)}</p>
+        <div><p class="kicker">${T('iletEtiket', 'İletişim')}</p><h2><span${K('iletisim.baslik1')}>${fmt(C.baslik1)}</span> <i${K('iletisim.baslik2')}>${fmt(C.baslik2)}</i></h2><p class="lead"${K('iletisim.aciklama')}>${fmt(C.aciklama)}</p>
           ${g.musait ? `<p class="ed-dur"><span class="avail">${esc(g.musaitMetin)}</span>${g.konum ? ` · ${esc(g.konum)}, Türkiye` : ''}</p>` : ''}</div>
         <div class="ed-satlar">
-          ${g.eposta ? sat('E-posta', g.eposta, 'mailto:' + g.eposta, `<button class="copy" type="button" data-copy="${esc(g.eposta)}">Adresi kopyala</button>`) : ''}
-          ${g.behance ? sat('Behance', g.behanceAd || g.behance, g.behance, '<span class="ok" aria-hidden="true">↗</span>') : ''}
-          ${g.instagram ? sat('Instagram', g.instagramAd || g.instagram, g.instagram, '<span class="ok" aria-hidden="true">↗</span>') : ''}
+          ${g.eposta ? sat('epostaEt', 'E-posta', g.eposta, 'mailto:' + g.eposta, `<button class="copy" type="button" data-copy="${esc(g.eposta)}">${T('kopyala', 'Adresi kopyala')}</button>`, 'genel.eposta') : ''}
+          ${g.behance ? sat('behanceEt', 'Behance', g.behanceAd || g.behance, g.behance, '<span class="ok" aria-hidden="true">↗</span>', 'genel.behanceAd') : ''}
+          ${g.instagram ? sat('instagramEt', 'Instagram', g.instagramAd || g.instagram, g.instagram, '<span class="ok" aria-hidden="true">↗</span>', 'genel.instagramAd') : ''}
         </div>
       </section>
       </main>
@@ -304,6 +323,10 @@
           if (show) c.classList.toggle('flip', !grid && n++ % 2 === 1);
         });
       });
+      // ana sayfadaki kategori kartından gelindiyse (projeler.html?k=kod) o filtre seçili açılır
+      const k = new URLSearchParams(location.search).get('k');
+      const kb = k && $$('button', filters).find(x => x.dataset.f === k);
+      if (kb) kb.click();
     }
   }
 
@@ -651,10 +674,10 @@
     const ray = $('.ed-ray');
     $$('.ed-ok button').forEach(b => { b.onclick = () => ray && ray.scrollBy({ left: +b.dataset.d * ray.clientWidth * 0.8, behavior: az ? 'auto' : 'smooth' }); });
     // imleci izleyen pembe ışık ve "işler" üstünde dönen proje kapakları
-    const isik = $('.ed-isik'), oz = $('.ed-onizle'), kel = $('.ed-is');
+    const isik = $('.ed-isik'), oz = $('.ed-onizle'), kel = $('.ed-is') || $('.ed-is-ed');
     if (!ince) { if (isik) isik.hidden = true; return; }
     let mx = innerWidth / 2, my = innerHeight / 3, ix = mx, iy = my, ox = mx, oy = my, acik = false, sira = 0, sonDegis = 0;
-    const imgs = oz ? $$('img', oz) : [];
+    const imgs = oz ? [...oz.children] : [];
     const goster = i => imgs.forEach((im, k) => { im.classList.toggle('on', k === i); im.classList.toggle('once', k === (i - 1 + imgs.length) % imgs.length && imgs.length > 1); });
     if (imgs.length) goster(0);
     const ac = v => { acik = v; if (oz) oz.classList.toggle('acik', v); if (kel) kel.classList.toggle('on', v); if (v) sonDegis = 0; };

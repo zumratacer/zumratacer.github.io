@@ -69,25 +69,27 @@
       },
       "butonlar": {
         "x": 0,
-        "y": 22,
+        "y": 38,
         "w": 1520,
         "e": 162
       },
       "isim": {
         "x": 0,
-        "y": -36,
+        "y": -39,
         "w": 1520,
         "e": 339
       },
       "pembe": {
         "x": 0,
-        "y": -25,
+        "y": -23,
         "w": 1520,
-        "e": 620
+        "e": 459
       },
       "kartlar": {
         "x": 0,
-        "y": -8
+        "y": -4,
+        "w": 1520,
+        "e": 1150
       },
       "sol": {
         "x": 1239,
@@ -140,7 +142,7 @@
     "isik": {
       "yog": 70,
       "yum": 30,
-      "boy": 90
+      "boy": 74
     },
     "simetri": "kapali"
   },
@@ -541,375 +543,6 @@
             {
               "src": "video/yuklenen/pm-dergi-reels3-instagram-v25-final-kucu-mxa6gay7.mp4",
               "alt": "",
-              "kapak": ""
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "kod": "saglik-mutfagi",
-      "gizli": false,
-      "stil": "kagit",
-      "baslik1": "Sağlık",
-      "baslik2": "Mutfağı",
-      "kapak": "img/yuklenen/sahne-43-mxah8ej4.jpg",
-      "kapakKonum": "",
-      "ozet": "Çocuklara sağlıklı beslenmeyi ve hareketli oyunları sevdiren resimli bir masal. 8 bölüm ve 43 sahneden oluşan kitabın karakter tasarımını, sahne kurgusunu ve görsel dünyasını oluşturdum.",
-      "kategoriler": [
-        "grafik"
-      ],
-      "etiketler": [
-        "Çocuk Kitabı",
-        "İllüstrasyon",
-        "Karakter Tasarımı",
-        "Storyboard",
-        "Görsel Hikâye Anlatımı"
-      ],
-      "aciklama": "Sağlık Mutfağı; abur cubura düşkün, bilgisayar başından kalkmayan Polen'in Aşçı Abi ve arkadaşları Efe ile Zeynep sayesinde sağlıklı yaşamı keşfetmesini anlatan bir çocuk kitabı. Hikâye bir mutfakta başlıyor, hayal gücüyle uçağa dönüşen bir tezgâhla \"Mamma Mia Adası\"na uzanıyor ve yine mutfakta, dostlukla bitiyor.",
-      "bilgiler": [
-        {
-          "etiket": "Proje",
-          "deger": "Resimli çocuk kitabı görsel tasarımı",
-          "link": ""
-        },
-        {
-          "etiket": "Yaptıklarım",
-          "deger": "karakter ve mekân tasarımı, sahne kurgusu, sunum",
-          "link": ""
-        },
-        {
-          "etiket": "Kapsam",
-          "deger": "8 bölüm, 43 sahne, 4:3 (2400×1792 px)",
-          "link": ""
-        },
-        {
-          "etiket": "Üretim",
-          "deger": "Yapay zekâ destekli (Google Flow)",
-          "link": ""
-        }
-      ],
-      "bolumler": [
-        {
-          "tur": "duzen",
-          "duzen": "tam",
-          "baslik1": "Kitabın",
-          "baslik2": "dünyası",
-          "not": "Amacım 6–9 yaş arası çocukların kendini içinde bulacağı, sıcak ve samimi bir dünya kurmaktı. Yumuşak, hafif üç boyutlu bir boyama dili; krem, domates kırmızısı ve adaçayı yeşili ağırlıklı sıcak bir palet; kenarlarda kâğıda karışan fırça izleri kitabın masalsı havasını taşıyor.",
-          "ogeler": [
-            {
-              "src": "img/yuklenen/sahne-43-mxah8ej4.jpg",
-              "alt": "Polen, Efe, Zeynep ve Aşçı Abi bahçede",
-              "kapak": "",
-              "sigdir": false,
-              "konum": "50% 22%"
-            }
-          ]
-        },
-        {
-          "tur": "duzen",
-          "duzen": "yazili",
-          "baslik1": "Karakterler",
-          "baslik2": "",
-          "baslikGizli": false,
-          "not": "",
-          "yaziBaslik": "Polen",
-          "yaziMetin": "Tombul, neşeli, 7 yaşında. Yaramaz ama asla \"kötü çocuk\" değil. Kızıl kıvırcık saçları, çilleri ve yıldızlı yama elbisesiyle kitabın en renkli karakteri.",
-          "ters": false,
-          "ogeler": [
-            {
-              "src": "img/yuklenen/sahne-11-mxah8bwu.jpg",
-              "alt": "Polen",
-              "kapak": "",
-              "sigdir": false,
-              "konum": ""
-            }
-          ]
-        },
-        {
-          "tur": "duzen",
-          "duzen": "yazili",
-          "baslik1": "",
-          "baslik2": "",
-          "baslikGizli": true,
-          "not": "",
-          "yaziBaslik": "Aşçı *Abi*",
-          "yaziMetin": "Bıyıklı, sevimli İtalyan aşçı. \"Mamma mia!\" der. Her sahnede hikâyeye göre değişen ifadeleriyle kitabın sıcak, komik rehberi.",
-          "ters": true,
-          "ogeler": [
-            {
-              "src": "img/yuklenen/sahne-09-mxah8bqw.jpg",
-              "alt": "Aşçı *Abi*",
-              "kapak": "",
-              "sigdir": false,
-              "konum": ""
-            }
-          ]
-        },
-        {
-          "tur": "duzen",
-          "duzen": "yazili",
-          "baslik1": "",
-          "baslik2": "",
-          "baslikGizli": true,
-          "not": "",
-          "yaziBaslik": "Efe ve *Zeynep*",
-          "yaziMetin": "Pilot gözlüklü, tahta kılıçlı uzay savaşçısı Efe ve planların ustası Zeynep. Oyunu ve hareketi temsil eden ikili.",
-          "ters": false,
-          "ogeler": [
-            {
-              "src": "img/yuklenen/sahne-35-mxah8drc.jpg",
-              "alt": "Efe ve *Zeynep*",
-              "kapak": "",
-              "sigdir": false,
-              "konum": ""
-            }
-          ]
-        },
-        {
-          "tur": "duzen",
-          "duzen": "yazili",
-          "baslik1": "Süreç",
-          "baslik2": "",
-          "baslikGizli": false,
-          "not": "",
-          "yaziBaslik": "Sahneden *sahneye*",
-          "yaziMetin": "Metni sahnelere bölüp her sayfanın vurucu anını belirledim. Her karakter için referans görseller hazırlayıp yaş, oran, kıyafet ve yüz ifadelerinin tüm kitap boyunca tutarlı kalmasını sağladım. Renk, ifade ve kompozisyon tutarlılığı için sahneleri tek tek revize ettim; bütün sahneleri aynı boyut ve kenar diliyle sundum.",
-          "ters": true,
-          "ogeler": [
-            {
-              "src": "img/yuklenen/sahne-28-mxah8d6l.jpg",
-              "alt": "Sahneden *sahneye*",
-              "kapak": "",
-              "sigdir": false,
-              "konum": ""
-            }
-          ]
-        },
-        {
-          "tur": "duzen",
-          "duzen": "kitap",
-          "baslik1": "Kitabı",
-          "baslik2": "çevir",
-          "not": "Hikâyenin geçtiği mutfağı sabit bir plan olarak kurdum. Bakır tavalı duvar, perdeli pencere, bahçeye açılan yarım camlı kapı ve mermer ada sahneden sahneye değişmiyor. Mutfak eşyalarıyla kurulan bir ada tasarladım. Pırasa ağaçları, tencere kapağı dalgalar ve masa örtüsü denizle çocukların oyununu görselleştirdim. Mutfak tezgâhı da kanatları ve tava motorlarıyla bir uçağa dönüşüyor.",
-          "renk": "#E9DFD0",
-          "mod": "yayilim",
-          "oran": "",
-          "boyut": 100,
-          "ogeler": [
-            {
-              "src": "img/yuklenen/sahne-01-mxah8b56.jpg",
-              "alt": "Sahne 01",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-02-mxah8b8j.jpg",
-              "alt": "Sahne 02",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-03-mxah8bd7.jpg",
-              "alt": "Sahne 03",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-04-mxah8bfo.jpg",
-              "alt": "Sahne 04",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-05-mxah8bi1.jpg",
-              "alt": "Sahne 05",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-06-mxah8bkr.jpg",
-              "alt": "Sahne 06",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-07-mxah8bnd.jpg",
-              "alt": "Sahne 07",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-08-mxah8bp8.jpg",
-              "alt": "Sahne 08",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-09-mxah8bqw.jpg",
-              "alt": "Sahne 09",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-10-mxah8bs9.jpg",
-              "alt": "Sahne 10",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-11-mxah8bwu.jpg",
-              "alt": "Sahne 11",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-12-mxah8c29.jpg",
-              "alt": "Sahne 12",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-13-mxah8c4d.jpg",
-              "alt": "Sahne 13",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-14-mxah8c5q.jpg",
-              "alt": "Sahne 14",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-15-mxah8c7d.jpg",
-              "alt": "Sahne 15",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-16-mxah8ca5.jpg",
-              "alt": "Sahne 16",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-17-mxah8cd6.jpg",
-              "alt": "Sahne 17",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-18-mxah8cel.jpg",
-              "alt": "Sahne 18",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-19-mxah8cht.jpg",
-              "alt": "Sahne 19",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-20-mxah8cjr.jpg",
-              "alt": "Sahne 20",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-21-mxah8cnb.jpg",
-              "alt": "Sahne 21",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-22-mxah8cpu.jpg",
-              "alt": "Sahne 22",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-23-mxah8cvb.jpg",
-              "alt": "Sahne 23",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-24-mxah8cz1.jpg",
-              "alt": "Sahne 24",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-25-mxah8d0r.jpg",
-              "alt": "Sahne 25",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-26-mxah8d25.jpg",
-              "alt": "Sahne 26",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-27-mxah8d3m.jpg",
-              "alt": "Sahne 27",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-28-mxah8d6l.jpg",
-              "alt": "Sahne 28",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-29-mxah8d9l.jpg",
-              "alt": "Sahne 29",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-30-mxah8dcq.jpg",
-              "alt": "Sahne 30",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-31-mxah8df0.jpg",
-              "alt": "Sahne 31",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-32-mxah8dhv.jpg",
-              "alt": "Sahne 32",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-33-mxah8dlw.jpg",
-              "alt": "Sahne 33",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-34-mxah8dpf.jpg",
-              "alt": "Sahne 34",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-35-mxah8drc.jpg",
-              "alt": "Sahne 35",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-36-mxah8dv1.jpg",
-              "alt": "Sahne 36",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-37-mxah8dxl.jpg",
-              "alt": "Sahne 37",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-38-mxah8e0l.jpg",
-              "alt": "Sahne 38",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-39-mxah8e3c.jpg",
-              "alt": "Sahne 39",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-40-mxah8e5d.jpg",
-              "alt": "Sahne 40",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-41-mxah8ebd.jpg",
-              "alt": "Sahne 41",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-42-mxah8ef3.jpg",
-              "alt": "Sahne 42",
-              "kapak": ""
-            },
-            {
-              "src": "img/yuklenen/sahne-43-mxah8ej4.jpg",
-              "alt": "Sahne 43",
               "kapak": ""
             }
           ]

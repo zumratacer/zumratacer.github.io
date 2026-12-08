@@ -92,14 +92,14 @@
         "e": 1150
       },
       "sol": {
-        "x": 1239,
+        "x": 1250,
         "y": 61,
         "w": 1520,
         "e": 270,
         "gen": 270
       },
       "sag": {
-        "x": -1268,
+        "x": -1250,
         "y": -60,
         "w": 1520,
         "e": 270,
@@ -215,7 +215,7 @@
   ],
   "projelerSayfasi": {
     "baslik1": "Seçili",
-    "baslik2": "projeler.",
+    "baslik2": "Projeler.",
     "aciklama": "Her biri farklı bir dünya"
   },
   "kategoriler": [

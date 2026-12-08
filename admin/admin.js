@@ -1453,7 +1453,11 @@
     }), h('p', { class: 'hint', text: 'Editoryal: başlığın son kelimesinin üstüne gelince projelerin kapakları dönerek görünür, imleci pembe bir ışık izler; altında işler, hizmetler ve iletişim sıralanır.' }));
     if (s.k === 'baslik') { if (ana) { Y('Başlık', 'anasayfa.baslik1'); Y('İtalik satır', 'anasayfa.baslik2'); } add(R('gorunum.baslikBoyut', 'Başlık büyüklüğü (bütün sayfalarda)', 60, 150, 1, '%', 100)); }
     if (s.k === 'aciklama' && ana) Y('Açıklama', 'anasayfa.aciklama', true);
-    if (s.k === 'butonlar') { Y('Pembe buton', 'anasayfa.buton1'); Y('İkinci buton (boş bırakırsan gizlenir)', 'anasayfa.buton2'); }
+    if (s.k === 'butonlar') {
+      Y('Pembe buton', 'anasayfa.buton1'); Y('Pembe butonun bağlantısı', 'anasayfa.buton1Link');
+      Y('İkinci buton', 'anasayfa.buton2'); Y('İkinci butonun bağlantısı', 'anasayfa.buton2Link');
+      add(h('p', { class: 'hint', text: 'Bağlantı: projeler.html, hakkimda.html, iletisim.html, projeler.html?k=kategori-kodu ya da https://… adresi.' }));
+    }
     if (s.k === 'rozet') { Y('Dönen yazı (sonuna bir boşluk bırak)', 'anasayfa.rozet'); add(R('gorunum.rozetBoyut', 'Büyüklük', 60, 240, 1, 'px', 110)); add(tog('gorunum.rozetGoster', 'Dönen yuvarlak yazıyı göster', true, true)); }
     if (s.k === 'kartlar') {
       add(R('gorunum.yorungeGenislik', 'Halkanın genişliği', 260, 600, 5, 'px', 470, 'Büyütünce kartlar ismin iki yanında daha uzağa açılır.', false));
@@ -1468,9 +1472,9 @@
     if (s.k === 'edAltSol') { Y('Unvan', 'genel.unvan'); Y('Şehir', 'genel.konum'); }
     if (s.k === 'edSerit') add(h('p', { class: 'hint', text: 'Kayan yazılar hizmetlerinden gelir: hizmet eklemek ya da adını değiştirmek için aşağıdaki "Neler yapıyorum" listesine gel. Şeridi yukarı-aşağı sürükleyerek yerini değiştirebilirsin.' }));
     if (s.k === 'altSol') { Y('Yazı', 'genel.musaitMetin'); add(tog('genel.musait', '"Yeni projelere açığım" yazısını göster', false, true)); }
-    if (s.k === 'navButon') Y('Buton yazısı', 'genel.ctaMetin');
+    if (s.k === 'navButon') { Y('Buton yazısı', 'genel.ctaMetin'); Y('Bağlantısı (boşsa İletişim sayfası)', 'genel.ctaLink'); }
     if (s.k === 'navMarka') { Y('Ad', 'genel.ad'); Y('Soyad', 'genel.soyad'); }
-    if (s.k === 'navMenu') { Y('1. düğme', 'menu.anasayfa'); Y('2. düğme', 'menu.projeler'); Y('3. düğme', 'menu.hakkimda'); Y('4. düğme', 'menu.iletisim'); add(h('p', { class: 'hint', text: 'Sayfalar arasında gezmek için menüdeki düğmeye tıkla. Düğme gizlemek ya da eklemek: sol üstteki isme gel → Sitenin genel ayarları → Adın ve iletişim bilgilerin.' })); }
+    if (s.k === 'navMenu') { Y('1. düğme', 'menu.anasayfa'); Y('2. düğme', 'menu.projeler'); Y('3. düğme', 'menu.hakkimda'); Y('4. düğme', 'menu.iletisim'); add(field(data, { k: 'menu.ekstra', l: 'Eklenen düğmeler (yazı ve bağlantı)', t: 'list', title: m => m.ad || 'Yeni düğme', sub: m => m.link || 'bağlantı yok', yeni: () => ({ ad: 'Yeni düğme', link: 'https://' }), fields: [{ k: 'ad', l: 'Yazı', t: 'text' }, { k: 'link', l: 'Bağlantı', t: 'text' }] })); add(h('p', { class: 'hint', text: 'Yazıyı değiştirmek için menüdeki düğmeye tıklayıp yaz; o sayfaya gitmek için çift tıkla. Düğme gizlemek ya da eklemek: sol üstteki isme gel → Sitenin genel ayarları → Adın ve iletişim bilgilerin.' })); }
     main.append(box);
     // sitenin genel ayarları (eskiden "Ayarlar" düğmesindeydi): sol üstteki ismin penceresinde, açılır başlıklar halinde
     if (s.k === 'navMarka') {
@@ -1638,6 +1642,7 @@
     if (/^(etiketler|araclar)$/.test(key)) return 'Yeni';
     if (key === 'paragraflar') return 'Yeni paragraf. Yazmak için tıkla.';
     if (key === 'hizmetler') return { ad: 'Yeni hizmet', aciklama: 'Kısa açıklama.' };
+    if (key === 'isler') return { ad: 'Yeni kategori', src: '', link: 'projeler.html' };
     if (key === 'kartlar') return { etiket: 'Yeni', baslik: 'Başlık', metin: 'Açıklama', link: '' };
     if (key === 'bilgiler') return path.startsWith('hakkimda') ? { etiket: 'Başlık', deger: 'Değer', alt: '' } : { etiket: 'Başlık', deger: 'Değer', link: '' };
     if (key === 'bolumler') return yeniDuzen('buyuk', 'Yeni', 'bölüm');

@@ -144,7 +144,8 @@
       "yum": 30,
       "boy": 74
     },
-    "simetri": "kapali"
+    "simetri": "kapali",
+    "zeminYogunluk": 50
   },
   "anasayfa": {
     "baslik1": "Bakılan değil,",

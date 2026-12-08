@@ -110,7 +110,9 @@
   function kategoriIsler(list) {
     const a = D.anasayfa || {};
     if (Array.isArray(a.isler)) return a.isler;
-    const isler = (D.kategoriler || []).map(k => {
+    // sadece içinde görünür proje olan kategoriler (boş kategoriler kart olarak çıkmaz)
+    const dolu = (D.kategoriler || []).filter(k => list.some(p => (p.kategoriler || []).includes(k.kod)));
+    const isler = dolu.map(k => {
       const p = list.find(x => x.kapak && (x.kategoriler || []).includes(k.kod));
       return { ad: k.ad, src: p ? p.kapak : '', konum: p ? p.kapakKonum || '' : '', link: 'projeler.html?k=' + encodeURIComponent(k.kod) };
     });

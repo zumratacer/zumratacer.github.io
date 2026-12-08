@@ -241,6 +241,85 @@
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw}
   .toast.on{opacity:1;transform:translateX(-50%)}
 
+  /* ---- tasarım programı görünümü (Figma / Illustrator / Canva) ---- */
+  :root{--tool:#1e1e1e;--tool-2:#2c2c2c;--sel:#0d99ff}
+  body{background:#e5e5e5;font-size:12px}
+  .top{background:var(--tool);color:#fff;box-shadow:none;padding:6px 10px;gap:6px;min-height:44px}
+  .top h1{font:600 12.5px/1 var(--sans);letter-spacing:0;display:flex;align-items:center;gap:8px;margin-right:auto}
+  .top h1::before{content:"Z";display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:var(--accent);color:var(--tool);font:400 17px/1 var(--serif)}
+  .top h1 i{font-style:normal;color:#9a9a9a;font-weight:400}
+  .top .ico{width:32px;height:32px;border-radius:6px;border:0;background:transparent;color:#cfcfcf}
+  .top .ico:hover{background:var(--tool-2);color:#fff}
+  .top .ico.on{background:var(--tool-2);color:#fff}
+  .top .b{border:0;border-radius:6px;padding:7px 12px;font-size:12px;background:transparent;color:#e8e8e8}
+  .top .b:hover{background:var(--tool-2)}
+  .top .b:disabled{opacity:.35}
+  .top .b.pink{background:var(--sel);color:#fff}
+  .top .b.pink:hover{filter:brightness(1.08);background:var(--sel)}
+  .top .status{background:transparent;color:#9a9a9a;font-size:11.5px;padding:5px 8px}
+  .top .status.dirty{background:transparent;color:#ffcd6b}
+  .top .status.ok{background:transparent;color:#7fd99a}
+  .top .sp{display:none}
+  /* tuval: noktalı zemin, site bir çalışma yüzeyi (artboard) gibi */
+  .stage{background:#e5e5e5 radial-gradient(circle,rgba(0,0,0,.13) 1px,transparent 1.2px) 0 0/18px 18px}
+  .stage iframe{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 12px 40px -18px rgba(0,0,0,.35)}
+  .artboard-ad{position:absolute;top:9px;font:500 11px/1 var(--sans);color:#7a7a7a;z-index:2;pointer-events:none;white-space:nowrap}
+  .stage.mob .artboard-ad{display:none}
+  /* ayar penceresi: Figma'daki özellikler paneli gibi sıkı ve düzenli */
+  .za-pop{background:#fff;border-radius:12px;box-shadow:0 18px 50px -12px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08)}
+  .za-pop .ph{padding:10px 8px 8px 14px;border-bottom:1px solid #ededed}
+  .za-pop .ph b{font:600 12.5px/1.2 var(--sans)}
+  .za-pop .ph .b{font-size:11.5px;padding:4px 8px}
+  .za-pop .main{padding:0 0 8px}
+  .za-pop .group,.za-pop .daha-b .group{background:none;box-shadow:none;border-radius:0;margin:0;padding:12px 14px 2px;border-bottom:1px solid #ededed}
+  .za-pop .group>.lab{font:600 11.5px/1.2 var(--sans);color:#1e1e1e;margin-bottom:10px}
+  .za-pop .fld{margin-bottom:10px}
+  .za-pop .fld>label,.za-pop .fld>.lab,.za-pop .rng-h label{font-size:11px;font-weight:500;color:#7a7a7a;margin-bottom:4px}
+  .za-pop .fld input[type=text],.za-pop .fld textarea,.za-pop .fld select{border:1px solid transparent;background:#f5f5f5;border-radius:6px;padding:6px 8px;font-size:12px}
+  .za-pop .fld input:hover,.za-pop .fld textarea:hover{border-color:#e3e3e3}
+  .za-pop .fld input:focus,.za-pop .fld textarea:focus,.za-pop .fld select:focus{border-color:var(--sel);box-shadow:none;background:#fff}
+  .za-pop .seg{background:#f5f5f5;border-radius:6px;padding:2px}
+  .za-pop .seg button{border-radius:5px;padding:5px 7px;font-size:11.5px}
+  .za-pop .rng{margin-bottom:10px}
+  .za-pop .rng input[type=range]{accent-color:var(--sel);height:18px}
+  .za-pop .rng-h output{background:#f5f5f5;border-radius:4px;font-size:11px}
+  .za-pop .b{border-radius:6px;font-size:11.5px;padding:6px 10px;border-color:#e3e3e3}
+  .za-pop .b.pink{background:var(--sel);border-color:var(--sel);color:#fff}
+  .za-pop .hint,.za-pop .fld .hint{font-size:11px;color:#8a8a8a}
+  .za-pop details.acc,.za-pop details.daha{background:transparent;box-shadow:none;border:0;border-bottom:1px solid #ededed;border-radius:0;margin:0}
+  .za-pop details.acc>summary,.za-pop details.daha>summary{font:600 11.5px/1.2 var(--sans);color:#1e1e1e;padding:12px 14px}
+  .za-pop details.acc>summary::after,.za-pop details.daha>summary::after{font-size:14px;color:#8a8a8a}
+  .za-pop .acc-b{padding:0 14px 6px}
+  .za-pop .grp-bas{padding:14px 14px 0;margin:0 0 4px;font-size:10.5px;letter-spacing:.02em}
+  .za-pop details.adv{border-top:0;margin:4px 14px 0;padding-top:6px}
+  .za-pop .media .pv{width:64px;height:64px;border-radius:6px}
+  .drawer,.drawer.open{border-radius:12px}
+  .toast{border-radius:8px;background:var(--tool)}
+  /* sekmeler ve Projeler / Ayarlar düğmeleri yok: sayfalar sitenin kendi menüsünden gezilir, ayarlar üstüne gelince çıkar */
+  #pages,#projectsBtn,#settingsBtn{display:none}
+  .za-pop .grp-bas{font:600 10.5px/1.3 var(--sans);color:#8a8a8a}
+  /* koyu önizlemede ayar pencereleri de koyu */
+  body.koyu .za-pop,body.koyu .drawer{background:#2c2c2c;color:#ececec;box-shadow:0 18px 50px -12px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
+  body.koyu .za-pop .ph,body.koyu .za-pop .group,body.koyu .za-pop details.acc,body.koyu .za-pop details.daha{border-color:#3a3a3a}
+  body.koyu .za-pop .group>.lab,body.koyu .za-pop details.acc>summary,body.koyu .za-pop details.daha>summary,body.koyu .drawer .dr-head b{color:#f2f2f2}
+  body.koyu .za-pop .fld>label,body.koyu .za-pop .fld>.lab,body.koyu .za-pop .rng-h label,body.koyu .fld>label,body.koyu .fld>.lab{color:#a8a8a8}
+  body.koyu .za-pop .fld input[type=text],body.koyu .za-pop .fld textarea,body.koyu .za-pop .fld select,body.koyu .drawer .fld input[type=text],body.koyu .drawer .fld textarea,body.koyu .drawer .fld select{background:#383838;color:#f2f2f2;border-color:transparent}
+  body.koyu .za-pop .fld input:focus,body.koyu .za-pop .fld textarea:focus{background:#1e1e1e;border-color:var(--sel)}
+  body.koyu .za-pop .seg,body.koyu .za-pop .rng-h output,body.koyu .seg{background:#383838}
+  body.koyu .za-pop .seg button,body.koyu .seg button{color:#a8a8a8}
+  body.koyu .za-pop .seg button.on,body.koyu .seg button.on{background:#505050;color:#fff;box-shadow:none}
+  body.koyu .za-pop .b,body.koyu .drawer .b{background:#383838;border-color:#454545;color:#ececec}
+  body.koyu .za-pop .b:hover,body.koyu .drawer .b:hover{background:#454545}
+  body.koyu .za-pop .b.ghost{background:transparent;border-color:transparent;color:#a8a8a8}
+  body.koyu .za-pop .b.pink{background:var(--sel);border-color:var(--sel);color:#fff}
+  body.koyu .za-pop .b.danger{color:#ff8a7a}
+  body.koyu .za-pop .hint,body.koyu .za-pop .kisayol,body.koyu .za-pop details.adv>summary{color:#9a9a9a}
+  body.koyu .za-pop .media .pv,body.koyu .dzb{background:#383838;border-color:#454545;color:#bdbdbd}
+  body.koyu .dzb.on{background:#1e3a52;border-color:var(--sel)}
+  body.koyu .dzb.on svg{color:var(--sel)}
+  body.koyu .dzkat{color:#9a9a9a}
+  body.koyu .za-pop input.renk{background:#383838;border-color:#454545}
+  body.koyu .za-pop .note,body.koyu .drawer .note,body.koyu .drawer .group,body.koyu .drawer details.acc{background:#333;color:#ececec;border-color:#3a3a3a}
   @media (max-width:1100px){
     .tabs button{padding:6px 9px}
     .top .hide-s{display:none}
@@ -282,6 +361,6 @@
     </aside>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="admin.js?v=20261205e"></script>
+  <script src="admin.js?v=20261208c"></script>
 </body>
 </html>

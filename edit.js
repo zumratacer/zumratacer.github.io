@@ -109,6 +109,34 @@
   .za-bar button.on{background:#101820;color:#fff}
   .za-bar i{width:1px;align-self:stretch;background:#e7e4e0;margin:4px 2px}
   .za-sel.za-barli>.ad{display:none}
+  /* ---- tasarım programı görünümü (Figma / Illustrator / Canva) ---- */
+  .za-hov,.za-sel{border-radius:0}
+  .za-hov{border:1px solid #0d99ff}
+  .za-hov .ad,.za-sel .ad{left:-1px;top:-20px;background:none;color:#0d99ff;font:500 11px Inter,Arial,sans-serif;padding:0;border-radius:0;text-shadow:0 0 3px rgba(255,255,255,.9)}
+  .za-sel{border:1.5px solid #0d99ff}
+  .za-sel .tt{width:9px;height:9px;border:1.5px solid #0d99ff;border-radius:1px;background:#fff}
+  .za-sel .tt.a{left:-5px;top:-5px}.za-sel .tt.b{right:-5px;top:-5px}.za-sel .tt.c{left:-5px;bottom:-5px}.za-sel .tt.d{right:-5px;bottom:-5px}
+  .za-sel .tt.r{right:-5px;width:8px;height:18px;top:calc(50% - 9px);border-radius:4px}
+  .za-sel .tt.e{bottom:-5px;width:18px;height:8px;left:calc(50% - 9px);border-radius:4px}
+  .za-g{background:#f24822}
+  .za-olcu{background:#0d99ff;border-radius:4px;font:500 11px Inter,sans-serif;padding:3px 6px}
+  .za-sel .za-bar{top:-50px;gap:1px;padding:4px;background:#1e1e1e;color:#fff;border-radius:10px;box-shadow:0 10px 30px -8px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06);font:500 12px Inter,Arial,sans-serif}
+  .za-bar button{padding:7px 10px;border-radius:6px}
+  .za-bar button:hover{background:rgba(255,255,255,.12)}
+  .za-bar button.on{background:#0d99ff;color:#fff}
+  .za-bar button.sil{color:#ff8a7a}
+  .za-bar button.ayar{background:rgba(255,255,255,.1)}
+  .za-bar i{background:rgba(255,255,255,.14);margin:5px 3px}
+  .za-tools{left:50%;transform:translateX(-50%);bottom:16px;border-radius:12px;background:#1e1e1e;padding:4px;gap:2px;font-size:11.5px}
+  .za-tools button,.za-tools select{background:transparent;border-radius:6px;padding:7px 10px}
+  .za-tools button:hover,.za-tools select:hover{background:rgba(255,255,255,.12)}
+  .za-tools button.on{background:#0d99ff;color:#fff}
+  .za-ins button{color:#0d99ff;border:1px solid #0d99ff;border-radius:6px}
+  .za-ins:hover::before,.za-ins.za-yer::before{border-top-color:#0d99ff}
+  .za-add{border:1.5px dashed #0d99ff;background:rgba(13,153,255,.06);color:#0d99ff;border-radius:8px}
+  .za-add:hover{background:rgba(13,153,255,.14)}
+  .za-grip{color:#0d99ff;border:1px solid #0d99ff;border-radius:6px}
+  [data-li].za-li-hedef{outline-color:#0d99ff}
   `;
   document.head.appendChild(css);
 
@@ -252,7 +280,7 @@
       const tt = secim.tip === 'parca' ? (PARCA.boyutlu(secim.k) ? ['a', 'b', 'c', 'd'] : []) : (TUTAMAC[secim.tip] || []);
       box.querySelectorAll('.tt').forEach(t => { t.style.display = tt.some(c => t.classList.contains(c)) ? 'block' : 'none'; });
       if (secim.tip === 'sayfa') secEl.classList.add('za-acik');
-      if (!sessiz && secim.tip === 'parca' && secEl.querySelectorAll('[data-li]').length > 1) tip('İçindeki öğelerin sırasını değiştirmek için birini tutup diğerinin üstüne sürükle.', 3500);
+      if (!sessiz && !sec.hover && secim.tip === 'parca' && secEl.querySelectorAll('[data-li]').length > 1) tip('İçindeki öğelerin sırasını değiştirmek için birini tutup diğerinin üstüne sürükle.', 3500);
     }
     P.__zaSecili = spekOf(secim);
     place();
@@ -278,12 +306,30 @@
   on(window, 'resize', place); on(window, 'scroll', place, { passive: true }); on(window, 'load', place);
   new ResizeObserver(() => place()).observe(document.body);
 
+  // Üstüne gelince seç: kısa bir beklemeden sonra imlecin altındaki şey seçilir ve ayar şeridi çıkar.
+  // İmleç seçilenin üstündeki şeride doğru giderken (seçilenin alanı + üstündeki şerit payı) seçim değişmez;
+  // açık bir ayar penceresi, yazı düzenleme ya da sürükleme sırasında da değişmez.
+  let hovT = 0;
+  const seridAlaninda = e => {
+    if (!secim || !secEl || !secEl.isConnected) return false;
+    const r = rectOf(secim);
+    return e.clientX >= r.left - 12 && e.clientX <= r.right + 12 && e.clientY >= r.top - 64 && e.clientY <= r.bottom + 8;
+  };
   on(document, 'mousemove', e => {
     if (surukle) return;
     const h = hedefBul(e);
     if (anahtar(h) !== anahtar(uzerinde)) { uzerinde = h; place(); }
+    clearTimeout(hovT);
+    if (!h || e.buttons || anahtar(h) === anahtar(secim)) return;
+    if (document.querySelector('[contenteditable="true"]') || (P.__zaPopAcik && P.__zaPopAcik())) return;
+    // seçilenin içindeki bir şeye gelmiyorsa ve imleç şeridin yolundaysa seçimi koru
+    if (seridAlaninda(e) && !(secEl && secEl.contains(h.el) && secEl !== h.el)) return;
+    hovT = setTimeout(() => {
+      if (anahtar(uzerinde) !== anahtar(h) || surukle) return;
+      sec.hover = true; try { sec(h); } finally { sec.hover = false; }
+    }, 260);
   });
-  on(document, 'mouseleave', () => { uzerinde = null; place(); });
+  on(document, 'mouseleave', () => { clearTimeout(hovT); uzerinde = null; place(); });
 
   // ---------- Tıklamalar ----------
   on(document, 'pointerdown', e => {
@@ -311,6 +357,9 @@
 
   on(document, 'click', e => {
     if (e.target.closest && e.target.closest('.dz-kitap .kn, .dz-kitap .kb')) { yut = false; ilkSecim = false; return; }
+    // üst menüdeki bağlantılar panelde de sayfalar arasında gezdirir (yazıları menünün ayarlarından değişir; sürüklenince gitmez)
+    const git = e.target.closest('.nav a[href]');
+    if (git && !yut &&!/^(https?:|mailto:|tel:)/i.test(git.getAttribute('href') || '')) { e.preventDefault(); e.stopPropagation(); location.href = git.getAttribute('href'); return; }
     if (yut || ilkSecim) { yut = false; ilkSecim = false; e.preventDefault(); e.stopPropagation(); return; }
     const k = e.target.closest('[data-k]');
     if (k) { e.preventDefault(); e.stopPropagation(); startEdit(k); return; }

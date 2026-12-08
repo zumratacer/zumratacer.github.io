@@ -105,6 +105,23 @@
   // ---------- Ana sayfa: editoryal düzen ----------
   // Uzun sayfa: büyük başlık (son kelimesinin üstüne gelince proje kapakları dönerek görünür), imleci izleyen
   // pembe ışık, hizmet şeridi, seçili işler, neler yapıyorum ve iletişim. Yan kartlar ve dönen rozet korunur.
+  // Kategori kartları (ana sayfadaki "Seçili işler" ve Projeler sayfası aynı listeyi kullanır: anasayfa.isler).
+  // Liste hiç düzenlenmediyse kategorilerden ve o kategorideki ilk kapaklı projeden türetilir.
+  function kategoriIsler(list) {
+    const a = D.anasayfa || {};
+    if (Array.isArray(a.isler)) return a.isler;
+    const isler = (D.kategoriler || []).map(k => {
+      const p = list.find(x => x.kapak && (x.kategoriler || []).includes(k.kod));
+      return { ad: k.ad, src: p ? p.kapak : '', konum: p ? p.kapakKonum || '' : '', link: 'projeler.html?k=' + encodeURIComponent(k.kod) };
+    });
+    // panelde: türetilen liste taslağa yazılır ki kartlar hemen düzenlenebilsin
+    if (EDIT && parentWin) { try { const pd = parentWin.__ZA_DRAFT__; (pd.anasayfa || (pd.anasayfa = {})).isler = JSON.parse(JSON.stringify(isler)); } catch (e) {} }
+    return isler;
+  }
+  const kategoriKart = (c, i) => `<a class="ed-pk" href="${esc(url(c.link || 'projeler.html'))}"${ext(c.link || '') ? ' target="_blank" rel="noopener"' : ''}${LI(i)}${EDIT ? ` data-link="anasayfa.isler.${i}.link"` : ''}>
+        <span class="ed-pimg"${EDIT ? ` data-m="anasayfa.isler.${i}"` : ''}>${c.src ? `<img src="${esc(media(c.src))}" alt=""${c.konum ? ` style="object-position:${esc(c.konum)}"` : ''} loading="lazy">` : EDIT ? '<span class="ed-bos">Görsel eklemek için çift tıkla</span>' : ''}</span>
+        <span class="ed-pad"><small>${String(i + 1).padStart(2, '0')}</small><b${K(`anasayfa.isler.${i}.ad`)}>${fmt(c.ad)}</b><span aria-hidden="true">→</span></span></a>`;
+
   function renderHomeEd() {
     const a = D.anasayfa, g = D.genel, C = D.iletisim || {};
     setMeta(`${fullName()} | ${g.unvan}`, D.seo.aciklama);
@@ -122,14 +139,8 @@
     const ed = a.ed || {};
     const T = (k, def) => `<span${K('anasayfa.ed.' + k)}>${esc(ed[k] != null && ed[k] !== '' ? ed[k] : def)}</span>`;
     // seçili işler: kategori kartları (panelden eklenir / değişir); yoksa kategorilerden ve projelerin kapaklarından türetilir
-    let isler = Array.isArray(a.isler) ? a.isler : (D.kategoriler || []).map(k => {
-      const p = list.find(x => x.kapak && (x.kategoriler || []).includes(k.kod));
-      return { ad: k.ad, src: p ? p.kapak : '', konum: p ? p.kapakKonum || '' : '', link: 'projeler.html?k=' + encodeURIComponent(k.kod) };
-    });
-    if (EDIT && !Array.isArray(a.isler) && parentWin) { try { const pd = parentWin.__ZA_DRAFT__; (pd.anasayfa || (pd.anasayfa = {})).isler = JSON.parse(JSON.stringify(isler)); } catch (e) {} }
-    const kart = (c, i) => `<a class="ed-pk" href="${esc(url(c.link || 'projeler.html'))}"${ext(c.link || '') ? ' target="_blank" rel="noopener"' : ''}${LI(i)}${EDIT ? ` data-link="anasayfa.isler.${i}.link"` : ''}>
-        <span class="ed-pimg"${EDIT ? ` data-m="anasayfa.isler.${i}"` : ''}>${c.src ? `<img src="${esc(media(c.src))}" alt=""${c.konum ? ` style="object-position:${esc(c.konum)}"` : ''} loading="lazy">` : EDIT ? '<span class="ed-bos">Görsel eklemek için çift tıkla</span>' : ''}</span>
-        <span class="ed-pad"><small>${String(i + 1).padStart(2, '0')}</small><b${K(`anasayfa.isler.${i}.ad`)}>${fmt(c.ad)}</b><span aria-hidden="true">→</span></span></a>`;
+    const isler = kategoriIsler(list);
+    const kart = kategoriKart;
     const sat = (k, et, deger, link, ek, dk) => `<div class="ed-sat"><small>${T(k, et)}</small>${EDIT && dk ? `<span${K(dk)}>${esc(deger)}</span>` : link ?`<a href="${esc(url(link))}"${ext(link) && !/^mailto:/i.test(link) ? ' target="_blank" rel="noopener"' : ''}>${esc(deger)}</a>` : `<span>${esc(deger)}</span>`}${ek || ''}</div>`;
     // "işler" kelimesinin üstünde dönen kapaklar: projelerin ve kategori kartlarının görselleri; hiç görsel yoksa proje adlarıyla kartlar
     const kimg = (src, konum) => `<img src="${esc(media(src))}" alt=""${konum ? ` style="object-position:${esc(konum)}"` : ''}>`;
@@ -302,10 +313,25 @@
           <span class="more">Projeyi incele</span>
         </div></a>`;
     };
+    // projeler.html: kategori kartları (ana sayfadaki "Seçili işler" ile aynı liste);
+    // projeler.html?k=kod: o kategorinin projeleri (filtre düğmeleriyle başka kategoriye geçilebilir)
+    const kq = new URLSearchParams(location.search).get('k');
+    const isler = kategoriIsler(list);
+    if (!kq && (isler.length || EDIT)) {
+      document.body.innerHTML = `<div class="wrap">${navHTML()}<main id="icerik">
+        ${head('Projeler', P.baslik1, P.baslik2, P.aciklama, '', 'projelerSayfasi')}
+        <div class="kgrid"${L('anasayfa.isler')}>${isler.map(kategoriKart).join('')}</div>
+        <p class="kgrid-tum"><a href="projeler.html?k=hepsi">${esc((D.projelerSayfasi || {}).tumMetin || 'Bütün projeleri gör')}</a></p>
+        </main>${footHTML()}</div>`;
+      return;
+    }
+    const kat = D.kategoriler.find(k => k.kod === kq);
+    const gl = kat && !list.some(p => (p.kategoriler || []).includes(kat.kod)) ? [] : list;
     document.body.innerHTML = `<div class="wrap">${navHTML()}<main id="icerik">
-      ${head('Projeler', P.baslik1, P.baslik2, P.aciklama, '', 'projelerSayfasi')}
+      ${head('Projeler', kat ? kat.ad : P.baslik1, kat ? '' : P.baslik2, kat ? '' : P.aciklama, '', kat ? '' : 'projelerSayfasi')}
+      ${isler.length ? '<p class="kgeri"><a href="projeler.html">← Bütün kategoriler</a></p>' : ''}
       ${cats.length > 1 ? `<nav class="filters" id="filters" aria-label="Kategoriler"><button class="on" type="button" data-f="hepsi">Tümü</button>${cats.map(k => `<button type="button" data-f="${esc(k.kod)}"${K('kategoriler.' + D.kategoriler.indexOf(k) + '.ad')}>${esc(k.ad)}</button>`).join('')}</nav>` : ''}
-      <div class="plist${grid ? ' izgara' : ''}">${list.map(card).join('') || '<p class="empty">Henüz proje eklenmedi.</p>'}</div>
+      <div class="plist${grid ? ' izgara' : ''}">${gl.map(card).join('') || `<p class="empty">${kat ? 'Bu kategoride henüz proje yok.' : 'Henüz proje eklenmedi.'}</p>`}</div>
       </main>${footHTML()}</div>`;
 
     const filters = $('#filters');

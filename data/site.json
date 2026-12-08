@@ -169,7 +169,15 @@
       "metin": "Bir tasarımı tamamlayan şey, çoğu zaman en küçük dokunuşlardır."
     },
     "sagAlt1": "İlk eskizden",
-    "sagAlt2": "son kareye."
+    "sagAlt2": "son kareye.",
+    "isler": [
+      {
+        "ad": "Marka kimliği",
+        "src": "img/yuklenen/telefon-mobil-site-mx3i1ag7.jpg",
+        "konum": "",
+        "link": "projeler.html?k=marka"
+      }
+    ]
   },
   "hizmetler": [
     {

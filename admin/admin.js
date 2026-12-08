@@ -1026,6 +1026,8 @@
       B(o.gizli ? 'Göster' : 'Gizle', () => { o.gizli = !o.gizli; uygula(); toast(o.gizli ? 'Proje gizlendi; sitede görünmeyecek.' : 'Proje sitede görünecek.'); }, o.gizli ? 'on' : '');
       tasiB(['←', 'Öne al'], ['→', 'Arkaya al']); ara(); ayar(); sil();
     } else if (s.tip === 'liste') {
+      const lk = s.link ? String(getP(data, s.link) || '') : '';
+      if (lk && !/^(https?:|mailto:|tel:|\/\/)/i.test(lk)) B('Aç', () => showPreview(lk), '', 'Bağlandığı sayfayı aç');
       tasiB(['↑', 'Önce'], ['↓', 'Sonra']); if (s.link) { ara(); ayar('Bağlantı'); } sil();
     } else if (s.tip === 'parca') {
       const b = B('⚙ ' + (s.ad || 'Ayarlar'), b => { if (pop) { popKapat(); return; } popAc(s.ad || 'Ayarlar', m => secimView(m), b, 'secim'); }, 'ayar');

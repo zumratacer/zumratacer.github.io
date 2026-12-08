@@ -814,7 +814,12 @@
       ['.side.left', 'Ses dalgalı kart', 'sol'],
       ['.side.right', 'Etiketli kart', 'sag'],
       ['.foot-l', 'Sol alt yazı', 'altSol'],
-      ['.foot-r', 'Sağ alt yazı', 'altSag']
+      ['.foot-r', 'Sağ alt yazı', 'altSag'],
+      // editoryal ana sayfa (kendi konum anahtarları: yörünge düzenindeki kaydırmalar ona taşınmaz)
+      ['.ed-pill', 'Üstteki etiket', 'edEtiket'],
+      ['.ed-ic h1', 'Başlık', 'edBaslik'],
+      ['.ed-ic .lead', 'Açıklama', 'edAciklama'],
+      ['.ed-ic .btns', 'Butonlar', 'edButonlar']
     ];
     const MOVE_NAV = [['.nav .brand', 'Sol üstteki isim', 'navMarka'], ['.nav .pills', 'Menü', 'navMenu'], ['.nav .nav-r', 'Sağ üst buton', 'navButon']];
     const MOVE_IC = [
@@ -828,7 +833,7 @@
     ];
     const ES = { sol: 'sag', sag: 'sol', altSol: 'altSag', altSag: 'altSol' }; // simetrik eşler
     const ESKI = { isim: [null, 'isimKonum'], kartlar: [null, 'kartKonum'], pembe: [null, 'pembeKonum'], sol: ['solKartX', 'solKartY'], sag: ['sagKartX', 'sagKartY'] };
-    const HOME = !!$('.core');
+    const HOME = !!($('.core') || $('.wrap.ed'));
     const PK = Z.sayfaKodu || '';
     const ISIK_KEY = PK || 'anasayfa';
     if (!(HOME || ($('.page-head') && PK)) || !matchMedia('(min-width:1001px)').matches) return null;
@@ -879,7 +884,7 @@
     // Simetri: gorunum.simetri = kapali | ust | orta | alt (eş kart aynada karşılığına gider, seçilen kenardan hizalanır)
     const simetri = () => G().simetri || 'ust';
     const hizaY = (mr, nt, nb) => { const a = simetri(); return a === 'alt' ? nb - mr.bottom : a === 'orta' ? (nt + nb) / 2 - (mr.top + mr.bottom) / 2 : nt - mr.top; };
-    const frameR = () => $(HOME ? '.frame' : '.wrap').getBoundingClientRect();
+    const frameR = () => ($('.frame') || $('.wrap')).getBoundingClientRect();
     const esle = k => {
       const it = items.find(i => i.k === k), mate = ES[k] && items.find(i => i.k === ES[k]);
       if (!it || !mate || simetri() === 'kapali') return;
@@ -894,6 +899,7 @@
       pembe: { yol: isikYolu, min: 30, max: 260, def: 100, orta: true },
       isim: { yol: () => 'isimBoyut', min: 40, max: 160, def: 76, orta: true },
       baslik: { yol: () => 'baslikBoyut', min: 60, max: 150, def: 100, orta: true },
+      edBaslik: { yol: () => 'baslikBoyut', min: 60, max: 150, def: 100, orta: true },
       rozet: { yol: () => 'rozetBoyut', min: 60, max: 240, def: 110 },
       sol: { gen: 1 }, sag: { gen: -1 }
     };

@@ -439,6 +439,11 @@ body[data-stil="sade"] .reveal .g>figure{transform:none;transition-duration:1.1s
   .side.right{translate:var(--sag-x,0px) var(--sag-y,0px)}
   .foot-l{translate:var(--altSol-x,0px) var(--altSol-y,0px)}
   .foot-r{translate:var(--altSag-x,0px) var(--altSag-y,0px)}
+  .ed-pill{translate:var(--edEtiket-x,0px) var(--edEtiket-y,0px)}
+  .ed-ic h1,.ed-ic .btns{width:max-content;max-width:100%;margin-left:auto;margin-right:auto}
+  .ed-ic h1{translate:var(--edBaslik-x,0px) var(--edBaslik-y,0px)}
+  .ed-ic .lead{translate:var(--edAciklama-x,0px) var(--edAciklama-y,0px)}
+  .ed-ic .btns{translate:var(--edButonlar-x,0px) var(--edButonlar-y,0px)}
 }
 /* ---------- Duyarlı ---------- */
 @media (max-width:1000px){
@@ -698,6 +703,8 @@ body[data-stil="endustri"] .block.dz-b{background:none;color:inherit;border-left
 .ed-sat .ok{color:var(--accent)}
 .ed-sat .copy{padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--ink);font-size:12px;cursor:pointer}
 .ed .foot{margin-top:60px}
+/* yan kartlar dar ekranda başlığın üstüne biner: orada gizlenir */
+@media (max-width:1180px){.wrap.ed .side{display:none}}
 @media (max-width:1000px){
   .ed-hero{min-height:0;padding:50px 0 90px}
   .ed-neler,.ed-ilet{grid-template-columns:1fr;gap:30px}

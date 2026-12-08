@@ -165,7 +165,8 @@
   }
 
   function renderHome() {
-    if ((D.gorunum || {}).anaDuzen === 'editoryal') return renderHomeEd();
+    // varsayılan editoryal düzen; panelden "Yörünge" seçilirse eski tek ekranlık düzen
+    if ((D.gorunum || {}).anaDuzen !== 'yorunge') return renderHomeEd();
     const a = D.anasayfa, g = D.genel;
     setMeta(`${fullName()} | ${g.unvan}`, D.seo.aciklama);
     const wave = [6, 14, 20, 10, 16, 7].map(h => `<i style="height:${h}px"></i>`).join('');
@@ -747,7 +748,7 @@
   // ---------- Tasarım ayarları (panelden) ----------
   const FONTS = { 'Instrument Serif': 'Instrument+Serif', 'Playfair Display': 'Playfair+Display', 'Fraunces': 'Fraunces', 'Cormorant Garamond': 'Cormorant+Garamond', 'DM Serif Display': 'DM+Serif+Display' };
   const num = (x, d) => (x === '' || x == null || isNaN(+x) ? d : +x);
-  const YERLER = ['baslik', 'aciklama', 'butonlar', 'rozet', 'isim', 'kartlar', 'pembe', 'sol', 'sag', 'altSol', 'altSag', 'navMarka', 'navMenu', 'navButon'];
+  const YERLER = ['baslik', 'aciklama', 'butonlar', 'rozet', 'isim', 'kartlar', 'pembe', 'sol', 'sag', 'altSol', 'altSag', 'navMarka', 'navMenu', 'navButon', 'edEtiket', 'edBaslik', 'edAciklama', 'edButonlar'];
   const IC_YERLER = ['geri', 'ust', 'baslik', 'aciklama', 'bilgi', 'filtre', 'pembe'];
   // her iç sayfanın ve her projenin konumları ayrı saklanır
   const SAYFA_KODU = page === 'proje' ? 'proje-' + (new URLSearchParams(location.search).get('p') || '') : page;

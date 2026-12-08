@@ -1419,7 +1419,7 @@
 
   function parcaView(main, s) {
     // editoryal ana sayfanın parçaları kendi konumlarını tutar ama ayarları yörüngedeki karşılıklarıyla aynıdır
-    const ED = { edBaslik: 'baslik', edAciklama: 'aciklama', edButonlar: 'butonlar', edEtiket: 'altSol' };
+    const ED = { edBaslik: 'baslik', edAciklama: 'aciklama', edButonlar: 'butonlar', edEtiket: 'altSol', edAltSag: 'altSag' };
     if (ED[s.k]) s = { ...s, k: ED[s.k] };
     const gv = data.gorunum || (data.gorunum = {});
     const R = (k, l, min, max, step, unit, def, hint, canli = true) => field(data, { k, l, t: 'range', min, max, step, unit, def, hint, canli });
@@ -1465,6 +1465,8 @@
     if (s.k === 'sag') { Y('Başlık', 'anasayfa.sagKart.baslik'); Y('Metin', 'anasayfa.sagKart.metin'); add(field(data, { k: 'anasayfa.sagKart.etiketler', l: 'Etiketler', t: 'strs' })); }
     if (s.k === 'sol' || s.k === 'sag') { add(R(`gorunum.yer.${s.k}.gen`, 'Kartın genişliği', 160, 420, 5, 'px', 210)); add(tog('gorunum.yanKartlar', 'Yandaki iki kartı göster', true, true)); }
     if (s.k === 'altSag') { Y('1. satır', 'anasayfa.sagAlt1'); Y('2. satır', 'anasayfa.sagAlt2'); }
+    if (s.k === 'edAltSol') { Y('Unvan', 'genel.unvan'); Y('Şehir', 'genel.konum'); }
+    if (s.k === 'edSerit') add(h('p', { class: 'hint', text: 'Kayan yazılar hizmetlerinden gelir: hizmet eklemek ya da adını değiştirmek için aşağıdaki "Neler yapıyorum" listesine gel. Şeridi yukarı-aşağı sürükleyerek yerini değiştirebilirsin.' }));
     if (s.k === 'altSol') { Y('Yazı', 'genel.musaitMetin'); add(tog('genel.musait', '"Yeni projelere açığım" yazısını göster', false, true)); }
     if (s.k === 'navButon') Y('Buton yazısı', 'genel.ctaMetin');
     if (s.k === 'navMarka') { Y('Ad', 'genel.ad'); Y('Soyad', 'genel.soyad'); }

@@ -629,17 +629,10 @@ body[data-stil="endustri"] .block.dz-b{background:none;color:inherit;border-left
 /* =========================================================
    ANA SAYFA — EDİTORYAL DÜZEN
    ========================================================= */
-.ed-isik{position:fixed;left:0;top:0;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;pointer-events:none;z-index:0;opacity:0;transition:opacity .6s;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 18%,transparent),color-mix(in srgb,var(--accent) 7%,transparent) 50%,transparent);will-change:transform}
+/* kenarsız, yumuşak ışık: çok duraklı, yavaş sönen geçiş + bulanıklık (çember ya da bant görünmez) */
+.ed-isik{position:fixed;left:0;top:0;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;pointer-events:none;z-index:0;opacity:0;transition:opacity .6s;filter:blur(28px);
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 16%,transparent) 0%,color-mix(in srgb,var(--accent) 12%,transparent) 20%,color-mix(in srgb,var(--accent) 8%,transparent) 40%,color-mix(in srgb,var(--accent) 4.5%,transparent) 60%,color-mix(in srgb,var(--accent) 2%,transparent) 78%,transparent 100%);will-change:transform}
 .ed-isik.var{opacity:.8}
-/* yüzen hizmet etiketleri */
-.ed-cipler{position:absolute;left:0;right:0;top:0;height:min(100svh,940px);pointer-events:none;z-index:2}
-.ed-cip{position:absolute;display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 9px;border-radius:99px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(6px);font-size:12px;color:var(--text-2);white-space:nowrap;
-  translate:calc(var(--px,0px) * var(--z,1)) calc(var(--py,0px) * var(--z,1));animation:edYuz 7s ease-in-out var(--d,0s) infinite alternate;opacity:.85}
-.ed-cip i{font-style:normal;font-size:10px;color:var(--accent)}
-@keyframes edYuz{from{transform:translateY(-6px) rotate(-1.5deg)}to{transform:translateY(8px) rotate(1.5deg)}}
-@media (max-width:1180px){.ed-cipler{display:none}}
-@media (prefers-reduced-motion:reduce){.ed-cip{animation:none}}
 .wrap.ed{position:relative;z-index:1}
 /* başlık + alt yazılar + kayan şerit birlikte ilk ekrana sığar */
 .ed-hero{min-height:calc(100vh - 98px);min-height:calc(max(760px,100svh) - 98px);display:flex;flex-direction:column;padding:0 0 10px}

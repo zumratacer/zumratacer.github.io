@@ -1418,6 +1418,9 @@
   }
 
   function parcaView(main, s) {
+    // editoryal ana sayfanın parçaları kendi konumlarını tutar ama ayarları yörüngedeki karşılıklarıyla aynıdır
+    const ED = { edBaslik: 'baslik', edAciklama: 'aciklama', edButonlar: 'butonlar', edEtiket: 'altSol' };
+    if (ED[s.k]) s = { ...s, k: ED[s.k] };
     const gv = data.gorunum || (data.gorunum = {});
     const R = (k, l, min, max, step, unit, def, hint, canli = true) => field(data, { k, l, t: 'range', min, max, step, unit, def, hint, canli });
     const tog = (k, l, varsayilanAcik, yenidenCiz) => {
@@ -1445,8 +1448,8 @@
       add(tog(`gorunum.isikGizli.${s.sayfa}`, 'Bu sayfada gizle'));
     }
     if (s.k === 'isim') { Y('Ad', 'genel.ad'); Y('Soyad (italik)', 'genel.soyad'); Y('Unvan', 'genel.unvan'); add(R('gorunum.isimBoyut', 'Büyüklük', 40, 160, 1, 'px', 76)); }
-    if (s.k === 'baslik' && ana) add(seg('Ana sayfa düzeni', [['yorunge', 'Yörünge · tek ekran'], ['editoryal', 'Editoryal · uzun sayfa']], gv.anaDuzen === 'editoryal' ? 'editoryal' : 'yorunge', v => {
-      if (v === 'editoryal') gv.anaDuzen = 'editoryal'; else delete gv.anaDuzen; changed(false); reloadPreview();
+    if (s.k === 'baslik' && ana) add(seg('Ana sayfa düzeni', [['yorunge', 'Yörünge · tek ekran'], ['editoryal', 'Editoryal · uzun sayfa']], gv.anaDuzen === 'yorunge' ? 'yorunge' : 'editoryal', v => {
+      if (v === 'yorunge') gv.anaDuzen = 'yorunge'; else delete gv.anaDuzen; changed(false); fitStage(); reloadPreview();
     }), h('p', { class: 'hint', text: 'Editoryal: başlığın son kelimesinin üstüne gelince projelerin kapakları dönerek görünür, imleci pembe bir ışık izler; altında işler, hizmetler ve iletişim sıralanır.' }));
     if (s.k === 'baslik') { if (ana) { Y('Başlık', 'anasayfa.baslik1'); Y('İtalik satır', 'anasayfa.baslik2'); } add(R('gorunum.baslikBoyut', 'Başlık büyüklüğü (bütün sayfalarda)', 60, 150, 1, '%', 100)); }
     if (s.k === 'aciklama' && ana) Y('Açıklama', 'anasayfa.aciklama', true);
@@ -1558,7 +1561,8 @@
     if (desk) {
       // genişlik pencere kadar; yükseklik sahnenin tamamını dolduracak kadar (altta boş gri alan kalmaz)
       // (ana sayfa tek ekranlık bir tasarım: orada gerçek pencere yüksekliği korunur)
-      const W = Math.max(innerWidth, 1024), ana = /^index\.html|^$/.test(curPage);
+      // (editoryal ana sayfa uzun bir sayfa: diğer sayfalar gibi kaydırılır)
+      const W = Math.max(innerWidth, 1024), ana = /^index\.html|^$/.test(curPage) && ((data && data.gorunum) || {}).anaDuzen === 'yorunge';
       const UST = 28, SH = stage.clientHeight - UST, SW = stage.clientWidth - 24; // üstte çerçeve adı, yanlarda tuval payı
       const sc = ana ? Math.min(SW / W, SH / Math.max(innerHeight, 600), 1) : Math.min(SW / W, 1);
       const H = ana ? Math.max(innerHeight, 600) : Math.max(SH / sc, 400);

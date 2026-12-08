@@ -114,6 +114,9 @@
       ? `${fmt(m[1])}<span class="ed-is" tabindex="0" aria-label="${esc(m[2])}: projelerden görseller">${fmt(m[2])}</span>${fmt(m[3])}`
       : fmt(b2);
     const hz = D.hizmetler || [];
+    // başlığın çevresinde yüzen hizmet etiketleri (imleçle hafifçe kayar)
+    const CIP_YER = [[24, 20], [72, 23], [22, 60], [76, 58], [30, 72], [68, 74], [37, 14], [60, 13]];
+    const cipler = hz.length ? `<div class="ed-cipler" aria-hidden="true">${hz.slice(0, 8).map((s, i) => `<span class="ed-cip" style="left:${CIP_YER[i][0]}%;top:${CIP_YER[i][1]}%;--d:${(i * 0.7).toFixed(1)}s;--z:${[0.6, 1, 0.8, 1.2][i % 4]}"><i>${String(i + 1).padStart(2, '0')}</i>${esc(s.ad)}</span>`).join('')}</div>` : '';
     const serit = hz.map((s, i) => `<span class="${['', 'it', 'sn'][i % 3]}">${esc(s.ad)}</span><i aria-hidden="true">✦</i>`).join('');
     const kart = (p, i) => `<a class="ed-pk" href="proje.html?p=${encodeURIComponent(p.kod)}">
         <span class="ed-pimg">${p.kapak ? `<img src="${esc(media(p.kapak))}" alt=""${p.kapakKonum ? ` style="object-position:${esc(p.kapakKonum)}"` : ''} loading="lazy">` : ''}</span>
@@ -139,9 +142,10 @@
             <a class="ed-alti" href="hakkimda.html">${esc(a.buton2 || 'Hakkımda')}</a>
           </div>
         </div>
-        <div class="ed-alt"><span><span${K('genel.unvan')}>${esc(g.unvan)}</span><br>${esc(g.konum ? g.konum + ', Türkiye' : '')}</span><span class="r"><span${K('anasayfa.sagAlt1')}>${esc(a.sagAlt1)}</span><br><span${K('anasayfa.sagAlt2')}>${esc(a.sagAlt2)}</span></span></div>
+        ${cipler}
+        <div class="ed-alt"><span class="l"><span${K('genel.unvan')}>${esc(g.unvan)}</span><br>${esc(g.konum ? g.konum + ', Türkiye' : '')}</span><span class="r"><span${K('anasayfa.sagAlt1')}>${esc(a.sagAlt1)}</span><br><span${K('anasayfa.sagAlt2')}>${esc(a.sagAlt2)}</span></span></div>
+        ${hz.length ? `<div class="ed-serit" aria-hidden="true"><div class="track">${serit}${serit}</div></div>` : ''}
       </section>
-      ${hz.length ? `<div class="ed-serit" aria-hidden="true"><div class="track">${serit}${serit}</div></div>` : ''}
       ${list.length ? `<section class="ed-isler" aria-labelledby="ed-isler-b">
         <div class="ed-bas"><h2 id="ed-isler-b">Seçili <i>işler</i></h2><div class="ed-ok"><button type="button" data-d="-1" aria-label="Önceki işler">←</button><button type="button" data-d="1" aria-label="Sonraki işler">→</button></div></div>
         <div class="ed-ray" tabindex="0" aria-label="Seçili işler, yana kaydırılabilir">${list.map(kart).join('')}</div>
@@ -651,7 +655,7 @@
     const ray = $('.ed-ray');
     $$('.ed-ok button').forEach(b => { b.onclick = () => ray && ray.scrollBy({ left: +b.dataset.d * ray.clientWidth * 0.8, behavior: az ? 'auto' : 'smooth' }); });
     // imleci izleyen pembe ışık ve "işler" üstünde dönen proje kapakları
-    const isik = $('.ed-isik'), oz = $('.ed-onizle'), kel = $('.ed-is');
+    const isik = $('.ed-isik'), oz = $('.ed-onizle'), kel = $('.ed-is'), cip = $('.ed-cipler');
     if (!ince) { if (isik) isik.hidden = true; return; }
     let mx = innerWidth / 2, my = innerHeight / 3, ix = mx, iy = my, ox = mx, oy = my, acik = false, sira = 0, sonDegis = 0;
     const imgs = oz ? $$('img', oz) : [];
@@ -672,6 +676,8 @@
       const k = az ? 1 : 0.12;
       ix += (mx - ix) * k; iy += (my - iy) * k;
       if (isik) isik.style.transform = `translate(${ix}px, ${iy}px)`;
+      // yüzen etiketler imlecin tersine hafifçe kayar (derinlik hissi)
+      if (cip && !az) { cip.style.setProperty('--px', ((innerWidth / 2 - ix) * 0.035).toFixed(1) + 'px'); cip.style.setProperty('--py', ((innerHeight / 2 - iy) * 0.035).toFixed(1) + 'px'); }
       if (oz) {
         ox += (mx - ox) * (az ? 1 : 0.18); oy += (my - oy) * (az ? 1 : 0.18);
         oz.style.transform = `translate(${ox + 28}px, ${oy - 150}px)`;
@@ -748,7 +754,7 @@
   // ---------- Tasarım ayarları (panelden) ----------
   const FONTS = { 'Instrument Serif': 'Instrument+Serif', 'Playfair Display': 'Playfair+Display', 'Fraunces': 'Fraunces', 'Cormorant Garamond': 'Cormorant+Garamond', 'DM Serif Display': 'DM+Serif+Display' };
   const num = (x, d) => (x === '' || x == null || isNaN(+x) ? d : +x);
-  const YERLER = ['baslik', 'aciklama', 'butonlar', 'rozet', 'isim', 'kartlar', 'pembe', 'sol', 'sag', 'altSol', 'altSag', 'navMarka', 'navMenu', 'navButon', 'edEtiket', 'edBaslik', 'edAciklama', 'edButonlar'];
+  const YERLER = ['baslik', 'aciklama', 'butonlar', 'rozet', 'isim', 'kartlar', 'pembe', 'sol', 'sag', 'altSol', 'altSag', 'navMarka', 'navMenu', 'navButon', 'edEtiket', 'edBaslik', 'edAciklama', 'edButonlar', 'edAltSol', 'edAltSag', 'edSerit'];
   const IC_YERLER = ['geri', 'ust', 'baslik', 'aciklama', 'bilgi', 'filtre', 'pembe'];
   // her iç sayfanın ve her projenin konumları ayrı saklanır
   const SAYFA_KODU = page === 'proje' ? 'proje-' + (new URLSearchParams(location.search).get('p') || '') : page;

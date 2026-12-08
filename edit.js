@@ -819,7 +819,10 @@
       ['.ed-pill', 'Üstteki etiket', 'edEtiket'],
       ['.ed-ic h1', 'Başlık', 'edBaslik'],
       ['.ed-ic .lead', 'Açıklama', 'edAciklama'],
-      ['.ed-ic .btns', 'Butonlar', 'edButonlar']
+      ['.ed-ic .btns', 'Butonlar', 'edButonlar'],
+      ['.ed-alt .l', 'Sol alt yazı', 'edAltSol'],
+      ['.ed-alt .r', 'Sağ alt yazı', 'edAltSag'],
+      ['.ed-hero .ed-serit', 'Kayan hizmetler', 'edSerit']
     ];
     const MOVE_NAV = [['.nav .brand', 'Sol üstteki isim', 'navMarka'], ['.nav .pills', 'Menü', 'navMenu'], ['.nav .nav-r', 'Sağ üst buton', 'navButon']];
     const MOVE_IC = [

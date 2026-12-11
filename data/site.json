@@ -19,7 +19,8 @@
     "projeler": "Projeler",
     "hakkimda": "Hakkımda",
     "iletisim": "İletişim",
-    "ekstra": []
+    "ekstra": [],
+    "gizle": {}
   },
   "seo": {
     "siteAdresi": "",
@@ -145,7 +146,10 @@
       "boy": 74
     },
     "simetri": "kapali",
-    "zeminYogunluk": 50
+    "zeminYogunluk": 50,
+    "bolum": {
+      "isler": false
+    }
   },
   "anasayfa": {
     "baslik1": "Bakılan değil,",
@@ -242,6 +246,10 @@
     {
       "kod": "foto",
       "ad": "Fotoğraf"
+    },
+    {
+      "kod": "logo",
+      "ad": "Logo"
     }
   ],
   "projeler": [
@@ -256,7 +264,12 @@
       "ozet": "Play Medya için PM Dergi: logo, görsel kimlik, web arayüzü, uygulama ikonu, Instagram gönderileri ve tanıtım videoları.",
       "aciklama": "PM Dergi’nin logosunu ve görsel kimliğini tasarladım; web sitesinin arayüzünü, uygulama ikonunu, Instagram röportaj gönderilerini ve tanıtım videolarını hazırladım.",
       "kategoriler": [
-        "marka"
+        "marka",
+        "grafik",
+        "sosyal",
+        "video",
+        "web",
+        "logo"
       ],
       "etiketler": [
         "Logo",

@@ -320,6 +320,43 @@
   body.koyu .dzkat{color:#9a9a9a}
   body.koyu .za-pop input.renk{background:#383838;border-color:#454545}
   body.koyu .za-pop .note,body.koyu .drawer .note,body.koyu .drawer .group,body.koyu .drawer details.acc{background:#333;color:#ececec;border-color:#3a3a3a}
+  /* sağda sabit ayar paneli: bir şeye tıklayınca onun ayarları, boşta sitenin ayarları */
+  .za-pop.yan{position:relative;left:auto!important;top:auto!important;width:300px!important;max-height:none!important;height:100%;flex:none;border-radius:0;box-shadow:-1px 0 0 rgba(0,0,0,.1);z-index:3}
+  .za-pop.yan .ph{gap:6px;min-height:42px;justify-content:flex-start}
+  .za-pop.yan [hidden]{display:none!important}
+  .za-pop.yan .ph b{font-size:12.5px}
+  .za-pop.yan .main{overflow:auto}
+  .yan .acc-b>.fld:first-child,.yan .acc-b>.rng:first-child{margin-top:2px}
+  .yan .alt-b{font:600 10.5px/1.3 var(--sans);color:#8a8a8a;margin:12px 0 8px;text-transform:none}
+  .pliste{display:grid;gap:4px;margin-bottom:10px}
+  .prow{display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center;padding:5px 6px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+  .prow:hover{background:#f3f3f3}
+  .prow.on{border-color:var(--sel);background:color-mix(in srgb,var(--sel) 8%,transparent)}
+  .prow img,.prow .th{width:34px;height:34px;border-radius:6px;object-fit:cover;background:#ececec;display:block}
+  .prow .ad{font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prow .ad i{font-style:italic;font-weight:400}
+  .prow small{font-size:10.5px;color:#8a8a8a}
+  .cip-l{display:flex;flex-wrap:wrap;gap:6px}
+  .cip{border:1px solid #dcdcdc;background:#fff;border-radius:99px;padding:5px 11px;font-size:12px;cursor:pointer;color:#3a3a3a}
+  .cip:hover{border-color:#b5b5b5}
+  .cip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .cip.on::before{content:"✓ "}
+  .cip.oneri{border-style:dashed;color:#8a8a8a}
+  .cip-yeni{border:1px dashed #cfcfcf;border-radius:99px;padding:5px 11px;font-size:12px;background:transparent;outline:none;width:130px}
+  .cip-yeni:focus{border-color:var(--sel);border-style:solid}
+  .mrow{display:grid;grid-template-columns:1fr 1fr 26px;gap:6px;margin-bottom:6px}
+  .mrow input,.mrow select{width:100%;border:1px solid transparent;background:#f5f5f5;border-radius:6px;padding:6px 8px;font-size:12px;outline:none}
+  .mrow input:focus{border-color:var(--sel);background:#fff}
+  .mrow .x{border:0;background:none;cursor:pointer;color:#b2392b;font-size:14px}
+  body.koyu .prow:hover{background:#383838}
+  body.koyu .prow img,body.koyu .prow .th{background:#383838}
+  body.koyu .cip{background:#383838;border-color:#4a4a4a;color:#e6e6e6}
+  body.koyu .cip.on{background:#f2f2f2;color:#1e1e1e;border-color:#f2f2f2}
+  body.koyu .cip-yeni{border-color:#555;color:#eee}
+  body.koyu .mrow input,body.koyu .mrow select{background:#383838;color:#f2f2f2}
+  body.koyu .za-pop.yan{box-shadow:-1px 0 0 rgba(255,255,255,.08)}
+  .stage.duz{background:#e5e5e5}
+  @media (max-width:900px){.za-pop.yan{width:260px!important}}
   @media (max-width:1100px){
     .tabs button{padding:6px 9px}
     .top .hide-s{display:none}
@@ -353,6 +390,10 @@
   <div class="banner hata" id="hataKutu" role="alert" hidden></div>
   <div class="body">
     <section class="stage full" id="stage" aria-label="Site (düzenlenebilir)"><iframe id="frame" title="Site"></iframe></section>
+    <aside class="za-pop yan" id="yan" aria-label="Ayarlar">
+      <div class="ph"><button class="b sm ghost" id="yanGeri" type="button" hidden title="Site ayarlarına dön">←</button><b id="yanBas">Site ayarları</b></div>
+      <div class="main" id="yanMain"></div>
+    </aside>
     <div class="perde" id="perde"></div>
     <aside class="drawer" id="drawer" aria-label="Ayarlar">
       <div class="dr-head"><b id="drTitle">Ayarlar</b><button class="b sm ghost" id="drClose" type="button">Kapat ✕</button></div>
@@ -361,6 +402,6 @@
     </aside>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="admin.js?v=20261208h"></script>
+  <script src="admin.js?v=20261211a"></script>
 </body>
 </html>

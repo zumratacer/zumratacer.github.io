@@ -221,6 +221,7 @@
     $('#undoBtn').disabled = !gecmis.length;
     updateStatus(); reloadPreview();
     if ($('#drawer').classList.contains('open')) yenile(true);
+    if (!pop) yanVarsayilan(); else yenile();
     toast('Geri alındı.');
   }
   window.__zaUndo = geriAl;
@@ -325,13 +326,34 @@
         return h('div', { class: 'fld' }, h('div', { class: 'lab', text: f.l }), box, hint);
       }
       case 'cats': {
+        // Behance'teki gibi: alanlar düğme düğme seçilir; listede yoksa yazıp Enter'a basınca yeni kategori olur
         const arr = get() || [];
         if (!get()) setP(obj, f.k, arr);
-        return h('div', { class: 'fld' }, h('div', { class: 'lab', text: f.l }), h('div', { class: 'cats' }, data.kategoriler.map(k => {
-          const i = h('input', { type: 'checkbox' }); i.checked = arr.includes(k.kod);
-          i.addEventListener('change', () => { const j = arr.indexOf(k.kod); if (i.checked && j < 0) arr.push(k.kod); if (!i.checked && j >= 0) arr.splice(j, 1); set(arr); });
-          return h('label', { class: 'chk' }, i, k.ad);
-        })), hint);
+        const ONERI = ['Logo', 'Marka kimliği', 'Görsel tasarım', 'Sosyal medya', 'Ambalaj', 'İllüstrasyon', 'Tipografi', 'Afiş', 'Kitap tasarımı', 'Web', 'UI/UX', 'Fotoğraf', 'Video', 'Hareketli grafik'];
+        const kutu = h('div', { class: 'cip-l' });
+        const ekle = ad => {
+          ad = String(ad || '').trim(); if (!ad) return;
+          const kats = data.kategoriler || (data.kategoriler = []);
+          let k = kats.find(x => x.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'));
+          if (!k) { let kod = slug(ad); if (kod === 'dosya') kod = 'kategori'; while (kats.some(x => x.kod === kod)) kod += '-2'; k = { kod, ad }; kats.push(k); }
+          if (!arr.includes(k.kod)) arr.push(k.kod);
+          set(arr); ciz();
+        };
+        const ciz = () => {
+          kutu.replaceChildren();
+          (data.kategoriler || []).forEach(k => {
+            const on = arr.includes(k.kod);
+            kutu.append(h('button', { type: 'button', class: 'cip' + (on ? ' on' : ''), text: k.ad, onclick: () => { const j = arr.indexOf(k.kod); if (j < 0) arr.push(k.kod); else arr.splice(j, 1); set(arr); ciz(); } }));
+          });
+          ONERI.filter(a => !(data.kategoriler || []).some(k => k.ad.toLocaleLowerCase('tr') === a.toLocaleLowerCase('tr')))
+            .forEach(a => kutu.append(h('button', { type: 'button', class: 'cip oneri', text: '+ ' + a, title: 'Yeni kategori olarak ekle ve seç', onclick: () => ekle(a) })));
+          const inp = h('input', { type: 'text', class: 'cip-yeni', placeholder: '+ Başka alan yaz' });
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ekle(inp.value); } });
+          kutu.append(inp);
+        };
+        ciz();
+        return h('div', { class: 'fld' }, h('div', { class: 'lab', text: f.l }), kutu,
+          hint || h('div', { class: 'hint', text: 'Seçtiklerin Projeler sayfasında filtre olur. Kesikli olanlar öneri: tıklayınca eklenir.' }));
       }
       case 'media': return mediaField(obj, f, set, get, hint);
       case 'list': return listField(obj, f, get, set);
@@ -649,7 +671,7 @@
   ];
   function buildSide() { $('#side').style.display = 'none'; }
   // Projeler ve Ayarlar artık yan panel değil, ortada açılan bir pencere
-  function openDrawer(id) { if (typeof popKapat === 'function') popKapat(); $('#drawer').classList.add('open'); document.body.classList.add('modal'); select(id); }
+  function openDrawer(id) { $('#drawer').classList.add('open'); document.body.classList.add('modal'); select(id); }
   function closeDrawer() { $('#drawer').classList.remove('open'); document.body.classList.remove('modal'); }
   function select(id) {
     if (id === 'projeler' && !projPath) id = 'genel';
@@ -923,8 +945,9 @@
   window.__zaInspect = s => {
     const ayni = anahtar(s) === anahtar(secim);
     secim = s || null;
-    if (!ayni) popKapat();
     barKur();
+    if (secim && secimGecerli()) { if (!ayni || !pop) popAc(secim.ad || 'Seçili', m => secimView(m), null, 'secim'); }
+    else if (pop) popKapat();
   };
   function secAyarla(s) { secim = s || null; window.__zaSecili = secim; }
   // şeridi ve açıksa küçük ayar penceresini güncelle
@@ -935,36 +958,163 @@
   }
 
   // ---------- Düğme şeridi ve küçük ayar penceresi ----------
-  let pop = null, popKapatT = null;
-  function popKapat() { if (pop) { pop.remove(); pop = null; } }
-  window.__zaPopAcik = () => !!pop; // açıkken imleç başka şeyin üstüne gelse de seçim değişmez
-  // fd: önizleme içindeki bir öğe; pencere onun altına (sığmazsa üstüne) konur
+  // Ayarlar sağdaki sabit panelde açılır: bir şeye tıklayınca onun ayarları, hiçbir şey seçili değilken sitenin ayarları.
+  let pop = null;
+  const yanEl = $('#yan'), yanMain = $('#yanMain'), yanBas = $('#yanBas'), yanGeri = $('#yanGeri');
+  function popKapat() { pop = null; yanVarsayilan(); }
+  window.__zaPopAcik = () => false; // seçim yalnızca tıklayınca değişir
   function popAc(baslik, doldur, cip, tur = '') {
-    popKapat();
-    const body = h('div', { class: 'main' });
-    pop = h('div', { class: 'za-pop' }, h('div', { class: 'ph' }, h('b', { text: baslik }), h('button', { class: 'b sm ghost', type: 'button', text: 'Kapat ✕', onclick: popKapat })), body);
-    pop.dataset.tur = tur;
-    document.body.append(pop);
-    doldur(body);
-    const W = Math.min(380, innerWidth - 24); pop.style.width = W + 'px';
-    let x = innerWidth / 2 - W / 2, y = 90;
-    try {
-      const fr = frame.getBoundingClientRect(), sc = fr.width / frame.offsetWidth, r = cip.getBoundingClientRect();
-      x = fr.left + (r.left + r.width / 2) * sc - W / 2; y = fr.top + r.bottom * sc + 10;
-    } catch (e) {}
-    x = Math.max(12, Math.min(innerWidth - W - 12, x));
-    const alt = innerHeight - y - 14;
-    if (alt < 320) { y = 70; pop.style.maxHeight = (innerHeight - 90) + 'px'; } else pop.style.maxHeight = alt + 'px';
-    Object.assign(pop.style, { left: x + 'px', top: y + 'px' });
+    pop = yanEl; pop.dataset.tur = tur;
+    yanBas.textContent = baslik; yanGeri.hidden = false;
+    yanMain.replaceChildren(); yanMain.scrollTop = 0;
+    doldur(yanMain);
   }
-  document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('.za-pick')) popKapat(); }, true);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') popKapat(); });
+  yanGeri.addEventListener('click', () => { const w = fw(); try { w.__zaSecimBirak && w.__zaSecimBirak(); } catch (e) {} secAyarla(null); barKur(); popKapat(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop && !e.target.closest('input,textarea,select')) yanGeri.click(); });
+
+  // ---------- Site ayarları (sağ panel, hiçbir şey seçili değilken) ----------
+  const accAcik = { projeler: true, bu: true };
+  const A = (id, ad, icerik) => {
+    const b = h('div', { class: 'acc-b' });
+    const d = h('details', { class: 'acc' }, h('summary', { text: ad }), b);
+    const doldur = () => { if (b.childElementCount) return; [].concat(icerik()).flat().filter(Boolean).forEach(x => b.append(x)); };
+    d.open = !!accAcik[id]; if (d.open) doldur();
+    d.addEventListener('toggle', () => { accAcik[id] = d.open; if (d.open) doldur(); });
+    return d;
+  };
+  const altB = t => h('div', { class: 'alt-b', text: t });
+  const G = () => data.gorunum || (data.gorunum = {});
+  // aç/kapa: değeri false olunca kapalı sayılır (varsayılan açık)
+  const ac = (k, l, yenidenCiz = true) => {
+    const id = 't' + Math.random().toString(36).slice(2, 8), i = h('input', { type: 'checkbox', id });
+    i.checked = getP(data, k) !== false;
+    i.addEventListener('change', () => { setP(data, k, i.checked ? true : false); liveDesign(); changed(false); if (yenidenCiz) reloadPreview(); });
+    return h('div', { class: 'fld' }, h('label', { class: 'chk', for: id }, i, l));
+  };
+  const tasarimAlani = k => { const f = SECTIONS.find(s => s.id === 'tasarim').fields.flatMap(g => g.fields || [g]).find(x => x.k === k); return f ? field(data, { ...f, hint: undefined }) : null; };
+  const segG = (lab, k, opts, def) => seg(lab, opts, String(getP(data, k) ?? def), v => { setP(data, k, v); liveDesign(); changed(false); reloadPreview(); });
+  const renkG = (lab, k, def) => field(data, { k, l: lab, t: 'renk', def });
+  const SAYFALAR = [['index.html', 'Ana sayfa'], ['projeler.html', 'Projeler'], ['hakkimda.html', 'Hakkımda'], ['iletisim.html', 'İletişim']];
+  const baglantiSec = (deger, fn) => {
+    const s = h('select', {}); s.append(new Option('Sayfa seç…', ''));
+    SAYFALAR.forEach(([v, l]) => s.append(new Option(l, v, false, v === deger)));
+    data.projeler.forEach(p => { const v = 'proje.html?p=' + p.kod; s.append(new Option('Proje: ' + p.baslik1 + ' ' + p.baslik2, v, false, v === deger)); });
+    (data.kategoriler || []).forEach(k => { const v = 'projeler.html?k=' + k.kod; s.append(new Option('Kategori: ' + k.ad, v, false, v === deger)); });
+    s.addEventListener('change', () => s.value && fn(s.value));
+    return s;
+  };
+
+  function butonAyarlari() {
+    return [
+      renkG('Buton rengi', 'gorunum.buton.renk', (data.gorunum && data.gorunum.vurgu) || '#d39aa8'),
+      renkG('Buton yazısı', 'gorunum.buton.yazi', '#101820'),
+      field(data, { k: 'gorunum.buton.kose', l: 'Köşe', t: 'range', min: 0, max: 40, step: 1, unit: 'px', def: 40 }),
+      segG('Üstüne gelince', 'gorunum.buton.efekt', [['kalk', 'Kalksın'], ['buyu', 'Büyüsün'], ['parla', 'Parlasın'], ['yok', 'Hiçbiri']], 'kalk')
+    ];
+  }
+  function projelerListesi() {
+    const kod = (curPage.match(/[?&]p=([^&]+)/) || [])[1];
+    const w = h('div', { class: 'pliste' });
+    data.projeler.forEach(p => {
+      const row = h('div', { class: 'prow' + (kod && decodeURIComponent(kod) === p.kod ? ' on' : ''), title: 'Projeyi aç' },
+        p.kapak ? h('img', { src: mediaURL(p.kapak), alt: '' }) : h('span', { class: 'th' }),
+        h('span', { class: 'ad' }, document.createTextNode(p.baslik1 + ' '), h('i', { text: p.baslik2 })),
+        h('small', { text: p.gizli ? 'gizli' : '' }));
+      row.addEventListener('click', () => showPreview('proje.html?p=' + encodeURIComponent(p.kod)));
+      w.append(row);
+    });
+    return [w, satirB(dug('+ Yeni proje', () => window.__zaOp('newProject'), 'pink'), dug('Sırala, gizle, kopyala', () => openDrawer('yonetim')))];
+  }
+  function buProje(p, i) {
+    const s = { tip: 'proje', yol: 'projeler.' + i, ad: p.baslik1 + ' ' + p.baslik2 };
+    return [
+      h('div', { class: 'row' }, field(p, { k: 'baslik1', l: 'Proje adı', t: 'text' }), field(p, { k: 'baslik2', l: 'İtalik kısım', t: 'text' })),
+      field(p, { k: 'kategoriler', l: 'Alanlar (kategoriler)', t: 'cats' }),
+      seg('Sitede', [['0', 'Görünsün'], ['1', 'Gizli']], p.gizli ? '1' : '0', v => { p.gizli = v === '1'; uygula(); }),
+      field(p, PROJE.find(f => f.k === 'stil')),
+      field(p, { k: 'kapak', l: 'Kapak görseli', t: 'media', accept: 'image/*' }),
+      field(p, { k: 'ozet', l: 'Kart metni', t: 'area' }),
+      field(p, { k: 'aciklama', l: 'Proje sayfasındaki açıklama', t: 'area' }),
+      field(p, { k: 'etiketler', l: 'Etiketler', t: 'strs' }),
+      satirB(dug('⧉ Kopyala', () => { const n = clone(p); n.kod = p.kod + '-kopya-' + Date.now().toString(36).slice(-3); n.gizli = true; data.projeler.splice(i + 1, 0, n); uygula(); toast('Proje kopyalandı (gizli).'); }),
+        dug('Sil', () => { if (confirm(`"${p.baslik1} ${p.baslik2}" projesi silinsin mi?`)) { data.projeler.splice(i, 1); changed(false); showPreview('projeler.html'); } }, 'danger'))
+    ];
+  }
+  function menuAlani() {
+    const m = data.menu || (data.menu = {}), gz = m.gizle || (m.gizle = {});
+    const sabit = [['anasayfa', 'Ana Sayfa'], ['projeler', 'Projeler'], ['hakkimda', 'Hakkımda'], ['iletisim', 'İletişim']].map(([k, d]) => {
+      const i = h('input', { type: 'text', value: m[k] || d }); i.addEventListener('input', () => { m[k] = i.value; changed(); });
+      const c = h('input', { type: 'checkbox', title: 'Menüde göster' }); c.checked = !gz[k]; c.addEventListener('change', () => { gz[k] = !c.checked; changed(false); reloadPreview(); });
+      return h('div', { class: 'mrow', style: 'grid-template-columns:1fr 26px' }, i, h('label', { class: 'chk', title: 'Menüde göster' }, c));
+    });
+    const ek = h('div');
+    const ciz = () => {
+      ek.replaceChildren();
+      (m.ekstra || []).forEach((e, j) => {
+        const ad = h('input', { type: 'text', value: e.ad || '', placeholder: 'Düğme yazısı' }); ad.addEventListener('input', () => { e.ad = ad.value; changed(); });
+        const ln = h('input', { type: 'text', value: e.link || '', placeholder: 'Bağlantı' }); ln.addEventListener('input', () => { e.link = ln.value; changed(); });
+        const sec = baglantiSec(e.link, v => { e.link = v; ln.value = v; changed(); });
+        ek.append(h('div', { class: 'mrow' }, ad, ln, h('button', { class: 'x', type: 'button', text: '✕', title: 'Kaldır', onclick: () => { m.ekstra.splice(j, 1); changed(); ciz(); } })),
+          h('div', { class: 'mrow', style: 'grid-template-columns:1fr' }, sec));
+      });
+    };
+    ciz();
+    return [altB('Düğmeler · kutucuk: menüde görünsün'), ...sabit, altB('Eklenen düğmeler'), ek,
+      satirB(dug('+ Düğme ekle', () => { (m.ekstra || (m.ekstra = [])).push({ ad: 'Yeni düğme', link: 'projeler.html' }); changed(); ciz(); }))];
+  }
+  function yanVarsayilan() {
+    if (!yanMain) return;
+    pop = null; yanGeri.hidden = true; yanBas.textContent = 'Site ayarları'; delete yanEl.dataset.tur;
+    const y = yanMain.scrollTop; yanMain.replaceChildren();
+    const kod = (curPage.match(/[?&]p=([^&]+)/) || [])[1], pi = kod ? data.projeler.findIndex(p => p.kod === decodeURIComponent(kod)) : -1;
+    const ana = /^index\.html|^$/.test(curPage);
+    const ipucu = h('p', { class: 'hint', style: 'padding:10px 14px 4px;margin:0', text: 'Sayfada bir şeye tıkla: ayarları burada açılır. Sürükleyerek taşıyabilirsin.' });
+    yanMain.append(ipucu);
+    if (pi >= 0) yanMain.append(A('bu', 'Bu proje', () => buProje(data.projeler[pi], pi)));
+    yanMain.append(
+      A('projeler', 'Projeler', projelerListesi),
+      A('anasayfa', 'Ana sayfa bölümleri', () => [
+        ac('gorunum.bolum.isler', 'Seçili işler (kategori kartları)'),
+        ac('gorunum.bolum.neler', 'Neler yapıyorum'),
+        ac('gorunum.bolum.ilet', 'İletişim'),
+        ac('gorunum.bolum.serit', 'Kayan yazı şeridi'),
+        ac('gorunum.yanKartlar', 'Yandaki iki kart'),
+        ac('gorunum.rozetGoster', 'Dönen yuvarlak yazı'),
+        ana ? null : satirB(dug('Ana sayfaya git', () => showPreview('index.html')))
+      ]),
+      A('menu', 'Üst menü', menuAlani),
+      A('renk', 'Renkler ve arka plan', () => [
+        tasarimAlani('gorunum.vurgu'),
+        segG('Arka plan', 'gorunum.zemin', [['sade', 'Düz'], ['sis', 'Sis'], ['kareli', 'Kareli']], 'sade'),
+        tasarimAlani('gorunum.zeminYogunluk'),
+        segG('Tema', 'gorunum.tema', [['sistem', 'Cihaza göre'], ['acik', 'Açık'], ['koyu', 'Koyu']], 'sistem')
+      ]),
+      A('yazi', 'Yazı', () => [tasarimAlani('gorunum.yaziTipi'), tasarimAlani('gorunum.baslikBoyut')]),
+      A('buton', 'Butonlar', butonAyarlari),
+      A('efekt', 'Efektler', () => [
+        ac('gorunum.efekt.imlec', 'İmleci izleyen pembe ışık'),
+        ac('gorunum.efekt.kapaklar', '"İşler" kelimesinde dönen proje kapakları'),
+        ac('gorunum.efekt.giris', 'Kaydırınca beliren bölümler'),
+        field(data, { k: 'gorunum.efekt.seritHiz', l: 'Kayan şeridin hızı', t: 'range', min: 0, max: 200, step: 10, unit: '%', def: 100 }),
+        tasarimAlani('gorunum.koseler'), tasarimAlani('gorunum.golge')
+      ]),
+      A('sayfa', 'Sayfa ve projeler', () => [tasarimAlani('gorunum.sayfaGenisligi'), tasarimAlani('gorunum.projeDuzeni'),
+        altB('Kategoriler'), ...SECTIONS.find(s => s.id === 'kategoriler').fields.map(f => field(data, f))]),
+      ...AYAR.filter(([id]) => ['genel', 'gorunum', 'yayin', 'yedek'].includes(id)).map(([id, l, body]) => A(id, l, body)),
+      A('panel', 'Panel görünümü', () => {
+        const i = h('input', { type: 'checkbox', id: 'zaKare' }); i.checked = store.get('za-duz') !== '1';
+        i.addEventListener('change', () => { store.set('za-duz', i.checked ? '0' : '1'); stage.classList.toggle('duz', !i.checked); });
+        return h('div', { class: 'fld' }, h('label', { class: 'chk', for: 'zaKare' }, i, 'Panelin arkasındaki noktalı zemin'));
+      })
+    );
+    yanMain.scrollTop = y;
+  }
   function dzSecici(b) {
     const d = DZ[b.duzen] || DZ.buyuk, ds = h('div', { class: 'dzsec' });
     DZ_KAT.forEach(([k, ad]) => {
       ds.append(h('div', { class: 'dzkat', text: ad }));
       DUZEN.filter(x => x.kat === k).forEach(x => {
-        const bt = h('button', { type: 'button', class: 'dzb' + (x.id === d.id ? ' on' : ''), title: x.acik, onclick: () => { if (x.id === d.id) return; duzenDegis(b, x.id); popKapat(); uygula(); toast(x.ad + '. Görsellerin korundu.'); } });
+        const bt = h('button', { type: 'button', class: 'dzb' + (x.id === d.id ? ' on' : ''), title: x.acik, onclick: () => { if (x.id === d.id) return; duzenDegis(b, x.id); uygula(); if (secim) popAc(secim.ad || 'Bölüm', m => secimView(m), null, 'secim'); toast(x.ad + '. Görsellerin korundu.'); } });
         bt.innerHTML = dzIkon(x.id) + `<span>${esc(x.ad)}</span>`; ds.append(bt);
       });
     });
@@ -976,8 +1126,7 @@
     doc.querySelectorAll('.za-bar').forEach(x => x.remove());
     const box = doc.querySelector('.za-sel'); if (box) box.classList.remove('za-barli');
     const s = secim;
-    if (!doc.__zaPopDinle) { doc.__zaPopDinle = 1; doc.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('.za-bar'))) popKapat(); }, true); }
-    if (!s || !secimGecerli() || !box) { popKapat(); return; }
+    if (!s || !secimGecerli() || !box) return;
     if (s.tip !== 'parca' && w.__zaSecYol && w.__zaSecAnahtar && w.__zaSecAnahtar() !== anahtar(s)) w.__zaSecYol(s);
     if (w.__zaSecAnahtar && w.__zaSecAnahtar() !== anahtar(s)) return;
     const bar = doc.createElement('div'); bar.className = 'za-bar';
@@ -989,9 +1138,9 @@
     };
     const ara = () => bar.append(doc.createElement('i'));
     // ayar düğmesi: tıklayınca ya da imleç üstünde kısa bir süre durunca ayar penceresi açılır
-    const ustundeAc = (b, ac) => { let t = 0; b.addEventListener('pointerenter', () => { t = setTimeout(() => { if (!pop || pop.dataset.tur !== 'secim') ac(); }, 350); }); b.addEventListener('pointerleave', () => clearTimeout(t)); return b; };
-    const ayar = (bas = 'Ayarlar') => { const ac = b => popAc(s.ad || bas, m => secimView(m), b, 'secim'); const b = B('⚙ Ayarlar', b => { if (pop && pop.dataset.tur === 'secim') { popKapat(); return; } ac(b); }, 'ayar', 'Ayarlar'); return ustundeAc(b, () => ac(b)); };
-    const sil = (t = 'Sil') => B(t, () => { popKapat(); window.__zaSil(); }, 'sil');
+    const ustundeAc = b => b;
+    const ayar = (bas = 'Ayarlar') => B('⚙ Ayarlar', () => popAc(s.ad || bas, m => secimView(m), null, 'secim'), 'ayar', 'Ayarlar sağdaki panelde');
+    const sil = (t = 'Sil') => B(t, () => { window.__zaSil(); }, 'sil');
     const gorselSec = async (o, coklu) => { const [f] = await dosyaSec(); if (!f) return; const p = await addFile(f); if (p) { o.src = p; if (!o.alt) o.alt = adOf(f); uygula(); } };
     const tasiB = (geri, ileri) => { B(geri[0], () => { const y = tasi(s.yol, -1); if (y) uygula({ ...s, yol: y, ad: s.tip === 'sayfa' ? sayfaAd(y) : s.ad }); }, '', geri[1]); B(ileri[0], () => { const y = tasi(s.yol, 1); if (y) uygula({ ...s, yol: y, ad: s.tip === 'sayfa' ? sayfaAd(y) : s.ad }); }, '', ileri[1]); };
     const o = s.yol ? veri(s.yol) : null;
@@ -1030,8 +1179,7 @@
       if (lk && !/^(https?:|mailto:|tel:|\/\/)/i.test(lk)) B('Aç', () => showPreview(lk), '', 'Bağlandığı sayfayı aç');
       tasiB(['↑', 'Önce'], ['↓', 'Sonra']); if (s.link) { ara(); ayar('Bağlantı'); } sil();
     } else if (s.tip === 'parca') {
-      const b = B('⚙ ' + (s.ad || 'Ayarlar'), b => { if (pop) { popKapat(); return; } popAc(s.ad || 'Ayarlar', m => secimView(m), b, 'secim'); }, 'ayar');
-      ustundeAc(b, () => popAc(s.ad || 'Ayarlar', m => secimView(m), b, 'secim'));
+      B('⚙ ' + (s.ad || 'Ayarlar'), () => popAc(s.ad || 'Ayarlar', m => secimView(m), null, 'secim'), 'ayar');
     } else return;
     box.append(bar); box.classList.add('za-barli');
     try { w.__zaYerles && w.__zaYerles(); } catch (e) {}
@@ -1476,7 +1624,8 @@
     if (s.k === 'altSol') { Y('Yazı', 'genel.musaitMetin'); add(tog('genel.musait', '"Yeni projelere açığım" yazısını göster', false, true)); }
     if (s.k === 'navButon') { Y('Buton yazısı', 'genel.ctaMetin'); Y('Bağlantısı (boşsa İletişim sayfası)', 'genel.ctaLink'); }
     if (s.k === 'navMarka') { Y('Ad', 'genel.ad'); Y('Soyad', 'genel.soyad'); }
-    if (s.k === 'navMenu') { Y('1. düğme', 'menu.anasayfa'); Y('2. düğme', 'menu.projeler'); Y('3. düğme', 'menu.hakkimda'); Y('4. düğme', 'menu.iletisim'); add(field(data, { k: 'menu.ekstra', l: 'Eklenen düğmeler (yazı ve bağlantı)', t: 'list', title: m => m.ad || 'Yeni düğme', sub: m => m.link || 'bağlantı yok', yeni: () => ({ ad: 'Yeni düğme', link: 'https://' }), fields: [{ k: 'ad', l: 'Yazı', t: 'text' }, { k: 'link', l: 'Bağlantı', t: 'text' }] })); add(h('p', { class: 'hint', text: 'Yazıyı değiştirmek için menüdeki düğmeye tıklayıp yaz; o sayfaya gitmek için çift tıkla. Düğme gizlemek ya da eklemek: sol üstteki isme gel → Sitenin genel ayarları → Adın ve iletişim bilgilerin.' })); }
+    if (s.k === 'butonlar' || s.k === 'navButon') add(h('div', { class: 'alt-b', text: 'Bütün butonların görünüşü' }), ...butonAyarlari());
+    if (s.k === 'navMenu') { add(...menuAlani()); add(h('p', { class: 'hint', text: 'Menüdeki yazıya tıklayıp doğrudan da yazabilirsin; o sayfaya gitmek için çift tıkla.' })); }
     main.append(box);
     // sitenin genel ayarları (eskiden "Ayarlar" düğmesindeydi): sol üstteki ismin penceresinde, açılır başlıklar halinde
     if (s.k === 'navMarka') {
@@ -1587,7 +1736,7 @@
   }
   new ResizeObserver(fitStage).observe(stage);
   // Önizleme sayfası her açılışta tarayıcı önbelleğini atlar (yeni yüklenen tasarım hemen görünsün)
-  function showPreview(page) { curPage = page; frame.src = '../' + page + (page.includes('?') ? '&' : '?') + '_t=' + Date.now(); markTab(); }
+  function showPreview(page) { curPage = page; frame.src = '../' + page + (page.includes('?') ? '&' : '?') + '_t=' + Date.now(); markTab(); secAyarla(null); yanVarsayilan(); }
   function markTab() {
     const base = curPage.split('?')[0];
     const key = base === 'proje.html' ? 'projeler.html' : base;
@@ -1687,7 +1836,7 @@
       }
       window.__ZA_DRAFT__ = data;
       document.documentElement.style.setProperty('--accent', (data.gorunum && data.gorunum.vurgu) || '#d39aa8');
-      buildSide(); updateStatus(); showPreview('index.html'); fitStage();
+      buildSide(); updateStatus(); stage.classList.toggle('duz', store.get('za-duz') === '1'); showPreview('index.html'); fitStage();
       setTimeout(() => toast('Değiştirmek istediğin şeye tıkla. Yazılara tıklayıp doğrudan yazabilirsin.'), 900);
     } catch (e) {
       $('#stage').textContent = 'İçerik dosyası (data/site.json) okunamadı. Paneli sitenin içinden açtığından emin ol.';

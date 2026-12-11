@@ -312,7 +312,7 @@
           <span class="num">${String(i + 1).padStart(2, '0')}</span>
           <h2><span${K(x + '.baslik1')}>${esc(p.baslik1)}</span> <i${K(x + '.baslik2')}>${esc(p.baslik2)}</i></h2>
           <p${K(x + '.ozet')}>${fmt(p.ozet)}</p>
-          <div class="tags"${L(x + '.etiketler')}>${(p.etiketler || []).map((t, j) => `<span${LI(j)}${K(x + '.etiketler.' + j)}>${esc(t)}</span>`).join('')}</div>
+          <div class="tags">${(p.kategoriler || []).map(k => (D.kategoriler.find(c => c.kod === k) || {}).ad).filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</div>
           <span class="more">Projeyi incele</span>
         </div></a>`;
     };

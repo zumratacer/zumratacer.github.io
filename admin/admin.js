@@ -98,7 +98,6 @@
     { k: 'kategoriler', l: 'Kategoriler (filtrede görünür)', t: 'cats' },
     { k: 'aciklama', l: 'Proje sayfasındaki açıklama', t: 'area' },
     { adv: 'Etiketler, bilgi kutuları ve gelişmiş ayarlar', fields: [
-      { k: 'etiketler', l: 'Etiketler', t: 'strs' },
       { k: 'bilgiler', l: 'Bilgi kutuları (Müşteri, Yaptıklarım, Canlı site…)', t: 'list', title: m => `${m.etiket}: ${m.deger}`,
         yeni: () => ({ etiket: '', deger: '', link: '' }),
         fields: [{ row: [{ k: 'etiket', l: 'Etiket', t: 'text' }, { k: 'deger', l: 'Değer', t: 'text' }] }, { k: 'link', l: 'Bağlantı (isteğe bağlı)', t: 'text' }] },
@@ -146,7 +145,7 @@
     { id: 'projeler', l: 'Projeler', pv: 'projeler.html', intro: 'Projeleri ekle, sırala, gizle. Her proje kendi sayfasına sahip olur; bölümlere görsel ve video ekleyebilirsin.', fields: [
       { group: 'Projeler sayfasının başı', fields: [{ row: [{ k: 'projelerSayfasi.baslik1', l: 'Başlık', t: 'text' }, { k: 'projelerSayfasi.baslik2', l: 'İtalik kısım', t: 'text' }] }, { k: 'projelerSayfasi.aciklama', l: 'Açıklama', t: 'area' }] },
       { k: 'projeler', l: 'Projeler', t: 'list', project: true, title: p => `${p.baslik1} ${p.baslik2}`, badge: p => p.gizli ? 'gizli' : '', thumb: p => p.kapak,
-        yeni: () => ({ kod: 'yeni-proje-' + Date.now().toString(36).slice(-4), gizli: true, baslik1: 'Yeni', baslik2: 'proje', kapak: '', kapakKonum: '', ozet: '', kategoriler: [], etiketler: [], aciklama: '', bilgiler: [{ etiket: 'Müşteri', deger: '', link: '' }, { etiket: 'Yaptıklarım', deger: '', link: '' }], bolumler: [] }),
+        yeni: () => ({ kod: 'yeni-proje-' + Date.now().toString(36).slice(-4), gizli: true, baslik1: 'Yeni', baslik2: 'proje', kapak: '', kapakKonum: '', ozet: '', kategoriler: [], aciklama: '', bilgiler: [{ etiket: 'Müşteri', deger: '', link: '' }, { etiket: 'Yaptıklarım', deger: '', link: '' }], bolumler: [] }),
         fields: PROJE }
     ] },
     { id: 'kategoriler', l: 'Kategoriler', pv: 'projeler.html', intro: 'Projeler sayfasındaki filtre düğmeleri. Hiçbir projede kullanılmayan kategori sitede görünmez.', fields: [
@@ -353,7 +352,7 @@
         };
         ciz();
         return h('div', { class: 'fld' }, h('div', { class: 'lab', text: f.l }), kutu,
-          hint || h('div', { class: 'hint', text: 'Seçtiklerin Projeler sayfasında filtre olur. Kesikli olanlar öneri: tıklayınca eklenir.' }));
+          hint || h('div', { class: 'hint', text: 'Seçtiklerin proje kartında etiket olarak görünür ve Projeler sayfasında filtre olur. Kesikli olanlar öneri: tıklayınca eklenir.' }));
       }
       case 'media': return mediaField(obj, f, set, get, hint);
       case 'list': return listField(obj, f, get, set);
@@ -927,7 +926,7 @@
     PROJE_SABLON.forEach(([ad, acik, bolumler]) => {
       const c = kart(`<div class="yigin dzy">${bolumler.slice(0, 4).map(x => (x[2] === 'tuval' ? LIB.sketch({ oran: '16:9', satir: 7, k: [] }) : dzIkon(x[2]))).join('')}</div>`, ad, acik + ' ' + bolumler.map(x => `${x[0]} ${x[1]}`.trim()).filter(Boolean).join(', '), () => {
         m.close();
-        const n = { kod: 'yeni-proje-' + Date.now().toString(36).slice(-4), gizli: true, stil: 'klasik', baslik1: 'Yeni', baslik2: 'proje', kapak: '', kapakKonum: '', ozet: 'Kart üzerindeki kısa açıklama.', kategoriler: [], etiketler: ['Etiket'], aciklama: 'Projeyi anlatan birkaç cümle.', bilgiler: [{ etiket: 'Müşteri', deger: 'Müşteri adı', link: '' }, { etiket: 'Yaptıklarım', deger: 'Logo, sosyal medya…', link: '' }], bolumler: bolumler.map(projeBolumu) };
+        const n = { kod: 'yeni-proje-' + Date.now().toString(36).slice(-4), gizli: true, stil: 'klasik', baslik1: 'Yeni', baslik2: 'proje', kapak: '', kapakKonum: '', ozet: 'Kart üzerindeki kısa açıklama.', kategoriler: [], aciklama: 'Projeyi anlatan birkaç cümle.', bilgiler: [{ etiket: 'Müşteri', deger: 'Müşteri adı', link: '' }, { etiket: 'Yaptıklarım', deger: 'Logo, sosyal medya…', link: '' }], bolumler: bolumler.map(projeBolumu) };
         data.projeler.push(n); secAyarla(null); changed(false); window.__ZA_DRAFT__ = data; showPreview('proje.html?p=' + n.kod);
         toast('Yeni proje eklendi (gizli). Hazır olunca proje kartından "Görünsün" de.');
         if (current === 'yonetim' && $('#drawer').classList.contains('open')) select('yonetim');
@@ -1029,13 +1028,12 @@
     const s = { tip: 'proje', yol: 'projeler.' + i, ad: p.baslik1 + ' ' + p.baslik2 };
     return [
       h('div', { class: 'row' }, field(p, { k: 'baslik1', l: 'Proje adı', t: 'text' }), field(p, { k: 'baslik2', l: 'İtalik kısım', t: 'text' })),
-      field(p, { k: 'kategoriler', l: 'Alanlar (kategoriler)', t: 'cats' }),
+      field(p, { k: 'kategoriler', l: 'Kategoriler', t: 'cats' }),
       seg('Sitede', [['0', 'Görünsün'], ['1', 'Gizli']], p.gizli ? '1' : '0', v => { p.gizli = v === '1'; uygula(); }),
       field(p, PROJE.find(f => f.k === 'stil')),
       field(p, { k: 'kapak', l: 'Kapak görseli', t: 'media', accept: 'image/*' }),
       field(p, { k: 'ozet', l: 'Kart metni', t: 'area' }),
       field(p, { k: 'aciklama', l: 'Proje sayfasındaki açıklama', t: 'area' }),
-      field(p, { k: 'etiketler', l: 'Etiketler', t: 'strs' }),
       satirB(dug('⧉ Kopyala', () => { const n = clone(p); n.kod = p.kod + '-kopya-' + Date.now().toString(36).slice(-3); n.gizli = true; data.projeler.splice(i + 1, 0, n); uygula(); toast('Proje kopyalandı (gizli).'); }),
         dug('Sil', () => { if (confirm(`"${p.baslik1} ${p.baslik2}" projesi silinsin mi?`)) { data.projeler.splice(i, 1); changed(false); showPreview('projeler.html'); } }, 'danger'))
     ];
@@ -1563,7 +1561,7 @@
     const acc = (ad, alanlar) => h('details', { class: 'acc' }, h('summary', { text: ad }), h('div', { class: 'acc-b' }, alanlar));
     const P_ = PROJE.filter(f => f.k !== 'bolumler' && f.k !== 'gizli');
     const kat = P_.filter(f => /kategori|etiket|stil/.test(f.k || '')), diger = P_.filter(f => !kat.includes(f));
-    if (kat.length) main.append(acc('Kategori ve etiketler', kat.map(f => field(p, f))));
+    if (kat.length) main.append(acc('Kategoriler', kat.map(f => field(p, f))));
     if (diger.length) main.append(acc('Proje bilgileri', diger.map(f => field(p, f))));
   }
 

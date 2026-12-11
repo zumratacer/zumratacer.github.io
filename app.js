@@ -130,7 +130,8 @@
     const list = visibleProjects();
     // başlığın ikinci satırındaki son kelime "işler" gibi üstüne gelinecek kelime olur (noktalama dışarıda kalır)
     const b2 = String(a.baslik2 || ''), m = b2.match(/^(.*?)(\S+?)([.!?…,;:]*)$/s);
-    const h2 = m && !EDIT
+    const bg = D.gorunum.bolum || {}, ef = D.gorunum.efekt || {}, kapakEf = ef.kapaklar !== false;
+    const h2 = m && !EDIT && kapakEf
       ? `${fmt(m[1])}<span class="ed-is" tabindex="0" aria-label="${esc(m[2])}: projelerden görseller">${fmt(m[2])}</span>${fmt(m[3])}`
       : fmt(b2);
     const hz = D.hizmetler || [];
@@ -164,7 +165,7 @@
         <div class="side right${D.gorunum.yanKartlar === false ? ' hide' : ''}"><div class="tags"${L('anasayfa.sagKart.etiketler')}>${(a.sagKart.etiketler || []).map((t, i) => `<span${LI(i)}${K('anasayfa.sagKart.etiketler.' + i)}>${esc(t)}</span>`).join('')}</div><h3${K('anasayfa.sagKart.baslik')}>${fmt(a.sagKart.baslik)}</h3><p${K('anasayfa.sagKart.metin')}>${fmt(a.sagKart.metin)}</p></div>
         <div class="ed-ic">
           ${g.musait ? `<span class="ed-pill"><span class="avail"${K('genel.musaitMetin')}>${esc(g.musaitMetin)}</span></span>` : ''}
-          <h1><span${K('anasayfa.baslik1')}>${fmt(a.baslik1)}</span><i${EDIT ? K('anasayfa.baslik2') + ' class="ed-is-ed"' : ''}>${h2}</i></h1>
+          <h1><span${K('anasayfa.baslik1')}>${fmt(a.baslik1)}</span><i${EDIT ? K('anasayfa.baslik2') + (kapakEf ? ' class="ed-is-ed"' : '') : ''}>${h2}</i></h1>
           <p class="lead"${K('anasayfa.aciklama')}>${fmt(a.aciklama)}</p>
           <div class="btns">
             <a class="btn pink" ${hedef(b1L)}${K('anasayfa.buton1')}>${esc(a.buton1)}</a>
@@ -172,17 +173,17 @@
           </div>
         </div>
         <div class="ed-alt"><span class="l"><span${K('genel.unvan')}>${esc(g.unvan)}</span><br>${esc(g.konum ? g.konum + ', Türkiye' : '')}</span><span class="r"><span${K('anasayfa.sagAlt1')}>${esc(a.sagAlt1)}</span><br><span${K('anasayfa.sagAlt2')}>${esc(a.sagAlt2)}</span></span></div>
-        ${hz.length ? `<div class="ed-serit" aria-hidden="true"><div class="track">${serit}${serit}</div></div>` : ''}
+        ${hz.length && bg.serit !== false ? `<div class="ed-serit" aria-hidden="true"><div class="track">${serit}${serit}</div></div>` : ''}
       </section>
-      ${isler.length || EDIT ? `<section class="ed-isler" aria-labelledby="ed-isler-b">
+      ${bg.isler !== false && (isler.length || EDIT) ? `<section class="ed-isler" aria-labelledby="ed-isler-b">
         <div class="ed-bas"><h2 id="ed-isler-b">${T('islerB1', 'Seçili')} <i>${T('islerB2', 'işler')}</i></h2><div class="ed-ok"><button type="button" data-d="-1" aria-label="Önceki">←</button><button type="button" data-d="1" aria-label="Sonraki">→</button></div></div>
         <div class="ed-ray" tabindex="0" aria-label="Kategoriler, yana kaydırılabilir"${L('anasayfa.isler')}>${isler.map(kart).join('')}</div>
       </section>` : ''}
-      ${hz.length ? `<section class="ed-neler">
+      ${hz.length && bg.neler !== false ? `<section class="ed-neler">
         <div><h2>${T('nelerB1', 'Neler')} <i>${T('nelerB2', 'yapıyorum')}</i></h2><p${K('anasayfa.ed.nelerMetin')}>${fmt(ed.nelerMetin || a.solKart.metin)}</p></div>
         <ul${L('hizmetler')}>${hz.map((s, i) => `<li${LI(i)}><small>${String(i + 1).padStart(2, '0')}</small><div><b${K(`hizmetler.${i}.ad`)}>${esc(s.ad)}</b><span${K(`hizmetler.${i}.aciklama`)}>${fmt(s.aciklama)}</span></div></li>`).join('')}</ul>
       </section>` : ''}
-      <section class="ed-ilet">
+      ${bg.ilet === false ? '' : `<section class="ed-ilet">
         <div><p class="kicker">${T('iletEtiket', 'İletişim')}</p><h2><span${K('iletisim.baslik1')}>${fmt(C.baslik1)}</span> <i${K('iletisim.baslik2')}>${fmt(C.baslik2)}</i></h2><p class="lead"${K('iletisim.aciklama')}>${fmt(C.aciklama)}</p>
           ${g.musait ? `<p class="ed-dur"><span class="avail">${esc(g.musaitMetin)}</span>${g.konum ? ` · ${esc(g.konum)}, Türkiye` : ''}</p>` : ''}</div>
         <div class="ed-satlar">
@@ -190,10 +191,10 @@
           ${g.behance ? sat('behanceEt', 'Behance', g.behanceAd || g.behance, g.behance, '<span class="ok" aria-hidden="true">↗</span>', 'genel.behanceAd') : ''}
           ${g.instagram ? sat('instagramEt', 'Instagram', g.instagramAd || g.instagram, g.instagram, '<span class="ok" aria-hidden="true">↗</span>', 'genel.instagramAd') : ''}
         </div>
-      </section>
+      </section>`}
       </main>
       ${footHTML()}</div>
-      ${kapaklar ? `<div class="ed-onizle" aria-hidden="true">${kapaklar}</div>` : ''}`;
+      ${kapaklar && kapakEf ? `<div class="ed-onizle" aria-hidden="true">${kapaklar}</div>` : ''}`;
   }
 
   function renderHome() {
@@ -869,6 +870,19 @@
     if (renk(isk.renk)) s.setProperty('--gr', isk.renk); else s.removeProperty('--gr');
     if ((v.isikGizli || {})[SAYFA_KODU]) root.dataset.isikYok = '1'; else delete root.dataset.isikYok;
     s.setProperty('--glowic', v.isikIc === false ? 'none' : 'block');
+    // butonlar: renk, yazı rengi, köşe ve üstüne gelince efekt
+    const bt = v.buton || {};
+    if (renk(bt.renk)) s.setProperty('--btn', bt.renk); else s.removeProperty('--btn');
+    if (renk(bt.yazi)) s.setProperty('--btn-ink', bt.yazi); else s.removeProperty('--btn-ink');
+    if (bt.kose != null && bt.kose !== '') s.setProperty('--btn-r', num(bt.kose, 40) + 'px'); else s.removeProperty('--btn-r');
+    root.dataset.btnEfekt = bt.efekt || 'kalk';
+    // genel efektler
+    const ef = v.efekt || {};
+    if (ef.imlec === false) root.dataset.imlecYok = '1'; else delete root.dataset.imlecYok;
+    if (ef.giris === false) root.dataset.girisYok = '1'; else delete root.dataset.girisYok;
+    const hiz = num(ef.seritHiz, 100);
+    s.setProperty('--serit-sure', hiz > 0 ? (46 * 100 / hiz).toFixed(1) + 's' : '46s');
+    s.setProperty('--serit-oyna', hiz > 0 ? 'running' : 'paused');
     const f = v.yaziTipi && FONTS[v.yaziTipi];
     if (f && v.yaziTipi !== 'Instrument Serif') {
       const href = `https://fonts.googleapis.com/css2?family=${f}:ital@0;1&display=swap`;

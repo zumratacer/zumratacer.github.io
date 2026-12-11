@@ -60,19 +60,27 @@ img{display:block;max-width:100%}
 .pills a{padding:7px 14px;border-radius:99px;font-size:13px;color:var(--text-2);white-space:nowrap;transition:background .2s}
 .pills a.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .pills a:hover{background:var(--surface)}
-.cta{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:var(--accent);color:#101820;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap;box-shadow:0 8px 22px -12px color-mix(in srgb,var(--accent) 80%,transparent);transition:background .2s}
-.cta:hover{background:color-mix(in srgb,var(--accent) 88%,#fff)}
+.cta{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:var(--btn,var(--accent));color:var(--btn-ink,#101820);border-radius:var(--btn-r,99px);font-size:13px;font-weight:500;white-space:nowrap;box-shadow:0 8px 22px -12px color-mix(in srgb,var(--accent) 80%,transparent);transition:background .2s,transform .2s,box-shadow .2s}
+.cta:hover{background:color-mix(in srgb,var(--btn,var(--accent)) 88%,#fff)}
 
 /* ---------- Ortak parçalar ---------- */
 h1{font:400 calc(clamp(46px,6.6vw,92px)*var(--hs,1))/.98 var(--serif);letter-spacing:-.02em}
 h1 i{display:block}
 .page-head h1 i{display:inline;margin-left:.2em}
 .lead{max-width:46ch;color:var(--muted);font-size:15.5px}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:99px;font-size:14px;font-weight:500;transition:transform .2s}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:var(--btn-r,99px);font-size:14px;font-weight:500;transition:transform .2s,box-shadow .2s,background .2s}
 .btn:hover{transform:translateY(-1px)}
 .btn.dark{background:var(--ink);color:var(--on-ink)}
-.btn.pink{background:var(--accent);color:#101820;box-shadow:0 10px 26px -12px color-mix(in srgb,var(--accent) 80%,transparent)}
-.btn.pink:hover{background:color-mix(in srgb,var(--accent) 88%,#fff)}
+.btn.pink{background:var(--btn,var(--accent));color:var(--btn-ink,#101820);box-shadow:0 10px 26px -12px color-mix(in srgb,var(--btn,var(--accent)) 80%,transparent)}
+.btn.pink:hover{background:color-mix(in srgb,var(--btn,var(--accent)) 88%,#fff)}
+/* butonların üstüne gelince efekti (panel: Site ayarları, Butonlar) */
+[data-btn-efekt="yok"] .btn:hover{transform:none}
+[data-btn-efekt="buyu"] .btn:hover,[data-btn-efekt="buyu"] .cta:hover{transform:scale(1.05)}
+[data-btn-efekt="parla"] .btn:hover{transform:none}
+[data-btn-efekt="parla"] .btn.pink:hover,[data-btn-efekt="parla"] .cta:hover{box-shadow:0 0 0 5px color-mix(in srgb,var(--btn,var(--accent)) 28%,transparent),0 12px 30px -10px color-mix(in srgb,var(--btn,var(--accent)) 90%,transparent)}
+/* genel efektler kapatılabilir */
+[data-imlec-yok] .ed-isik{display:none}
+[data-giris-yok] .reveal,[data-giris-yok] .reveal .g>figure{opacity:1!important;transform:none!important;transition:none!important}
 .btn.light{background:var(--surface);border:1px solid var(--line)}
 .btn .dot{width:20px;height:20px;border-radius:50%;background:var(--rose);display:grid;place-items:center;color:var(--ink);font-size:8px}
 .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose-ink);font-weight:500;margin-bottom:18px}
@@ -670,7 +678,7 @@ body[data-stil="endustri"] .block.dz-b{background:none;color:inherit;border-left
 .ed-pimg .ed-bos{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:inherit}
 /* hizmet şeridi */
 .ed-serit{overflow:hidden;padding:18px 0 46px;border-bottom:1px solid var(--line);-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.ed-serit .track{display:flex;align-items:center;gap:26px;width:max-content;animation:akis 46s linear infinite;font:400 clamp(26px,2.6vw,36px)/1.1 var(--serif);white-space:nowrap}
+.ed-serit .track{display:flex;align-items:center;gap:26px;width:max-content;animation:akis var(--serit-sure,46s) linear infinite;animation-play-state:var(--serit-oyna,running);font:400 clamp(26px,2.6vw,36px)/1.1 var(--serif);white-space:nowrap}
 .ed-serit .it{font-style:italic;color:var(--muted)}
 .ed-serit i{font-style:normal;font-size:12px;color:var(--accent)}
 /* seçili işler */

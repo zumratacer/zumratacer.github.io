@@ -29,6 +29,7 @@
   const css = document.createElement('style'); css.dataset.za = '1';
   css.textContent = `
   [data-k]{outline:1.5px dashed transparent;outline-offset:3px;border-radius:4px;cursor:text;transition:outline-color .15s}
+  .btn[data-k],.cta [data-k],.cta[data-k]{border-radius:var(--btn-r,99px)}
   [data-k]:hover{outline-color:color-mix(in srgb,var(--accent) 80%,transparent)}
   [data-k]:empty::before{content:"Yazmak için tıkla";opacity:.4;font-style:italic}
   [data-k][contenteditable="true"]{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);cursor:text}
@@ -319,15 +320,8 @@
     if (surukle) return;
     const h = hedefBul(e);
     if (anahtar(h) !== anahtar(uzerinde)) { uzerinde = h; place(); }
+    // seçim artık yalnızca tıklayınca değişir (ayarlar sağdaki panelde açılır); üstüne gelince sadece çerçeve görünür
     clearTimeout(hovT);
-    if (!h || e.buttons || anahtar(h) === anahtar(secim)) return;
-    if (document.querySelector('[contenteditable="true"]') || (P.__zaPopAcik && P.__zaPopAcik())) return;
-    // seçilenin içindeki bir şeye gelmiyorsa ve imleç şeridin yolundaysa seçimi koru
-    if (seridAlaninda(e) && !(secEl && secEl.contains(h.el) && secEl !== h.el)) return;
-    hovT = setTimeout(() => {
-      if (anahtar(uzerinde) !== anahtar(h) || surukle) return;
-      sec.hover = true; try { sec(h); } finally { sec.hover = false; }
-    }, 260);
   });
   on(document, 'mouseleave', () => { clearTimeout(hovT); uzerinde = null; place(); });
 

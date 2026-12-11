@@ -556,7 +556,7 @@
     },
     {
       "kod": "ozupak",
-      "stil": "endustri",
+      "stil": "dergi",
       "gizli": false,
       "baslik1": "Özüpak",
       "baslik2": "Mühendislik",
@@ -590,150 +590,274 @@
       ],
       "bolumler": [
         {
-          "tur": "logo",
+          "tur": "sayfa",
           "baslik1": "Logo",
-          "baslik2": "",
-          "url": "",
+          "baslik2": "tasarımı",
           "not": "",
+          "url": "",
+          "oran": "serbest",
+          "satir": 6,
+          "bosluk": 12,
+          "zemin": "",
+          "kose": "",
+          "genislik": 100,
           "ogeler": [
-            {
-              "src": "img/ozupak/logo.jpg",
-              "alt": "Özüpak Mühendislik logosu",
-              "kapak": "",
-              "buyuk": false,
-              "koyu": false,
-              "logo": true
-            },
             {
               "src": "img/ozupak/kimlik-kartvizit.jpg",
               "alt": "Özüpak kartvizit tasarımı",
               "kapak": "",
-              "buyuk": false,
-              "koyu": false,
-              "logo": false
+              "x": 10,
+              "y": 1,
+              "w": 3,
+              "h": 3,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/ozupak/logo.jpg",
+              "alt": "Özüpak Mühendislik logosu",
+              "kapak": "",
+              "x": 1,
+              "y": 1,
+              "w": 9,
+              "h": 6,
+              "cerceve": "",
+              "sigdir": true,
+              "konum": "",
+              "olcek": 1,
+              "zemin": "#FFFFFF"
+            },
+            {
+              "src": "img/ozupak/kimlik-baret.jpg",
+              "alt": "Özüpak logolu baret",
+              "kapak": "",
+              "x": 10,
+              "y": 4,
+              "w": 3,
+              "h": 3,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             }
           ]
         },
         {
-          "tur": "kare",
+          "tur": "duzen",
+          "duzen": "palet",
+          "baslik1": "Renk",
+          "baslik2": "paleti",
+          "not": "",
+          "renkler": [
+            {
+              "ad": "Hardal sarısı",
+              "hex": "#D1A944"
+            },
+            {
+              "ad": "Antrasit",
+              "hex": "#3A3A40"
+            },
+            {
+              "ad": "Beyaz",
+              "hex": "#FFFFFF"
+            }
+          ],
+          "ogeler": []
+        },
+        {
+          "tur": "sayfa",
           "baslik1": "Kurumsal",
           "baslik2": "kimlik",
-          "url": "",
           "not": "",
+          "url": "",
+          "oran": "ozel",
+          "satir": 14,
+          "bosluk": 12,
+          "zemin": "",
+          "kose": "",
+          "genislik": 100,
           "ogeler": [
             {
               "src": "img/ozupak/kimlik-yelek.jpg",
               "alt": "Özüpak logolu reflektörlü iş yeleği",
               "kapak": "",
-              "buyuk": true,
-              "koyu": false,
-              "logo": false
+              "x": 1,
+              "y": 1,
+              "w": 7,
+              "h": 6,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
-              "src": "img/ozupak/kimlik-yaka-karti.jpg",
+              "src": "img/yuklenen/psd-3-mxj9v0c5.png",
               "alt": "Özüpak yaka kartı",
               "kapak": "",
-              "buyuk": false,
-              "koyu": false,
-              "logo": false
+              "x": 6,
+              "y": 11,
+              "w": 3,
+              "h": 4,
+              "cerceve": "",
+              "sigdir": true,
+              "konum": "",
+              "olcek": 1,
+              "zemin": "#ffffff"
             },
             {
               "src": "img/ozupak/kimlik-anahtarlik.jpg",
               "alt": "Özüpak anahtarlıklar",
               "kapak": "",
-              "buyuk": false,
-              "koyu": false,
-              "logo": false
+              "x": 8,
+              "y": 4,
+              "w": 5,
+              "h": 3,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/chatgpt-image-24-eyl-2026-23-03-30-topaz-mxj9up62.jpg",
+              "alt": "ChatGPT Image 24 Eyl 2026 23 03 30 Topaz Gigapixel 2x scale",
+              "kapak": "",
+              "x": 8,
+              "y": 1,
+              "w": 5,
+              "h": 3,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/3-mxj9vtrb.png",
+              "alt": "3",
+              "kapak": "",
+              "x": 1,
+              "y": 7,
+              "w": 5,
+              "h": 4,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": "#ffffff"
+            },
+            {
+              "src": "img/yuklenen/el-1-mxj9weep.jpg",
+              "alt": "EL 1",
+              "kapak": "",
+              "x": 9,
+              "y": 11,
+              "w": 4,
+              "h": 4,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/01-construction-helmet-mockup-mxj9y19v.jpg",
+              "alt": "01. Construction Helmet Mockup",
+              "kapak": "",
+              "x": 6,
+              "y": 7,
+              "w": 7,
+              "h": 4,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
+            },
+            {
+              "src": "img/yuklenen/01-construction-business-card-mockup-mxj9ye4b.jpg",
+              "alt": "01. Construction Business Card Mockup",
+              "kapak": "",
+              "x": 1,
+              "y": 11,
+              "w": 5,
+              "h": 4,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             }
-          ]
+          ],
+          "ar": 0.8586
         },
         {
-          "tur": "gonderi",
-          "baslik1": "Sosyal",
-          "baslik2": "medya",
-          "url": "",
+          "tur": "duzen",
+          "duzen": "akis",
+          "baslik1": "Instagram",
+          "baslik2": "gönderileri",
           "not": "",
+          "hesap": "Özüpak Mühendislik",
+          "hesapAlt": "Sosyal medya",
           "ogeler": [
             {
               "src": "img/ozupak/post-01.jpg",
               "alt": "Özüpak gönderisi: güvenli yapıların ilk adımı",
-              "kapak": "",
-              "buyuk": false,
-              "koyu": false,
-              "logo": false
-            },
-            {
-              "src": "img/ozupak/post-02.jpg",
-              "alt": "Özüpak gönderisi: proje tamamlandı",
-              "kapak": "",
-              "buyuk": false,
-              "koyu": false,
-              "logo": false
-            },
-            {
-              "src": "img/ozupak/post-03.jpg",
-              "alt": "Özüpak gönderisi: gücümüz sahada",
-              "kapak": "",
-              "buyuk": false,
-              "koyu": false,
-              "logo": false
+              "kapak": ""
             },
             {
               "src": "img/ozupak/post-04.jpg",
               "alt": "Özüpak gönderisi: sağlam adımlarla",
-              "kapak": "",
-              "buyuk": false,
-              "koyu": false,
-              "logo": false
+              "kapak": ""
+            },
+            {
+              "src": "img/ozupak/post-03.jpg",
+              "alt": "Özüpak gönderisi: gücümüz sahada",
+              "kapak": ""
+            },
+            {
+              "src": "img/ozupak/post-02.jpg",
+              "alt": "Özüpak gönderisi: proje tamamlandı",
+              "kapak": ""
             },
             {
               "src": "img/ozupak/post-05.jpg",
               "alt": "Özüpak gönderisi: her projeye uygun ekipman",
-              "kapak": "",
-              "buyuk": false,
-              "koyu": false,
-              "logo": false
+              "kapak": ""
             },
             {
               "src": "img/ozupak/post-06.jpg",
               "alt": "Özüpak gönderisi: önce ve sonra",
-              "kapak": "",
-              "buyuk": false,
-              "koyu": false,
-              "logo": false
+              "kapak": ""
             }
           ]
         },
         {
-          "tur": "video",
+          "tur": "duzen",
+          "duzen": "reels",
           "baslik1": "Reels",
           "baslik2": "ve video",
-          "url": "",
           "not": "",
           "ogeler": [
             {
               "src": "video/ozupak-reels-1.mp4",
               "alt": "Özüpak reels videosu 1",
-              "kapak": "video/ozupak-reels-1.jpg",
-              "buyuk": false,
-              "koyu": false,
-              "logo": false
-            },
-            {
-              "src": "video/ozupak-reels-2.mp4",
-              "alt": "Özüpak reels videosu 2",
-              "kapak": "video/ozupak-reels-2.jpg",
-              "buyuk": false,
-              "koyu": false,
-              "logo": false
+              "kapak": "video/ozupak-reels-1.jpg"
             },
             {
               "src": "video/ozupak-reels-3.mp4",
               "alt": "Özüpak reels videosu 3",
-              "kapak": "video/ozupak-reels-3.jpg",
-              "buyuk": false,
-              "koyu": false,
-              "logo": false
+              "kapak": "video/ozupak-reels-3.jpg"
+            },
+            {
+              "src": "video/ozupak-reels-2.mp4",
+              "alt": "Özüpak reels videosu 2",
+              "kapak": "video/ozupak-reels-2.jpg"
             }
           ]
         }

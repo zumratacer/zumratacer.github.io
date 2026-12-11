@@ -553,6 +553,191 @@
           ]
         }
       ]
+    },
+    {
+      "kod": "ozupak",
+      "stil": "endustri",
+      "gizli": false,
+      "baslik1": "Özüpak",
+      "baslik2": "Mühendislik",
+      "kapak": "img/ozupak/kimlik-baret.jpg",
+      "kapakKonum": "",
+      "ozet": "İnşaat ve hafriyat alanında çalışan bir firma için logodan reels videolarına kadar bütün görsel dil.",
+      "kategoriler": [
+        "marka",
+        "grafik",
+        "sosyal",
+        "video"
+      ],
+      "etiketler": [
+        "Logo",
+        "Marka kimliği",
+        "Sosyal medya",
+        "Video"
+      ],
+      "aciklama": "İnşaat ve hafriyat alanında çalışan bir mühendislik firması. Logodan iş kıyafetine, sosyal medya gönderilerinden reels videolarına kadar markanın bütün görsel dilini tek elden kurdum.",
+      "bilgiler": [
+        {
+          "etiket": "Müşteri",
+          "deger": "Özüpak Mühendislik",
+          "link": ""
+        },
+        {
+          "etiket": "Yaptıklarım",
+          "deger": "Logo, kurumsal kimlik, sosyal medya, fotoğraf ve video",
+          "link": ""
+        }
+      ],
+      "bolumler": [
+        {
+          "tur": "logo",
+          "baslik1": "Logo",
+          "baslik2": "",
+          "url": "",
+          "not": "",
+          "ogeler": [
+            {
+              "src": "img/ozupak/logo.jpg",
+              "alt": "Özüpak Mühendislik logosu",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": true
+            },
+            {
+              "src": "img/ozupak/kimlik-kartvizit.jpg",
+              "alt": "Özüpak kartvizit tasarımı",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            }
+          ]
+        },
+        {
+          "tur": "kare",
+          "baslik1": "Kurumsal",
+          "baslik2": "kimlik",
+          "url": "",
+          "not": "",
+          "ogeler": [
+            {
+              "src": "img/ozupak/kimlik-yelek.jpg",
+              "alt": "Özüpak logolu reflektörlü iş yeleği",
+              "kapak": "",
+              "buyuk": true,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/kimlik-yaka-karti.jpg",
+              "alt": "Özüpak yaka kartı",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/kimlik-anahtarlik.jpg",
+              "alt": "Özüpak anahtarlıklar",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            }
+          ]
+        },
+        {
+          "tur": "gonderi",
+          "baslik1": "Sosyal",
+          "baslik2": "medya",
+          "url": "",
+          "not": "",
+          "ogeler": [
+            {
+              "src": "img/ozupak/post-01.jpg",
+              "alt": "Özüpak gönderisi: güvenli yapıların ilk adımı",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/post-02.jpg",
+              "alt": "Özüpak gönderisi: proje tamamlandı",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/post-03.jpg",
+              "alt": "Özüpak gönderisi: gücümüz sahada",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/post-04.jpg",
+              "alt": "Özüpak gönderisi: sağlam adımlarla",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/post-05.jpg",
+              "alt": "Özüpak gönderisi: her projeye uygun ekipman",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "img/ozupak/post-06.jpg",
+              "alt": "Özüpak gönderisi: önce ve sonra",
+              "kapak": "",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            }
+          ]
+        },
+        {
+          "tur": "video",
+          "baslik1": "Reels",
+          "baslik2": "ve video",
+          "url": "",
+          "not": "",
+          "ogeler": [
+            {
+              "src": "video/ozupak-reels-1.mp4",
+              "alt": "Özüpak reels videosu 1",
+              "kapak": "video/ozupak-reels-1.jpg",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "video/ozupak-reels-2.mp4",
+              "alt": "Özüpak reels videosu 2",
+              "kapak": "video/ozupak-reels-2.jpg",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            },
+            {
+              "src": "video/ozupak-reels-3.mp4",
+              "alt": "Özüpak reels videosu 3",
+              "kapak": "video/ozupak-reels-3.jpg",
+              "buyuk": false,
+              "koyu": false,
+              "logo": false
+            }
+          ]
+        }
+      ]
     }
   ],
   "hakkimda": {

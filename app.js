@@ -316,25 +316,11 @@
           <span class="more">Projeyi incele</span>
         </div></a>`;
     };
-    // projeler.html: kategori kartları (ana sayfadaki "Seçili işler" ile aynı liste);
-    // projeler.html?k=kod: o kategorinin projeleri (filtre düğmeleriyle başka kategoriye geçilebilir)
-    const kq = new URLSearchParams(location.search).get('k');
-    const isler = kategoriIsler(list);
-    if (!kq && (isler.length || EDIT)) {
-      document.body.innerHTML = `<div class="wrap">${navHTML()}<main id="icerik">
-        ${head('Projeler', P.baslik1, P.baslik2, P.aciklama, '', 'projelerSayfasi')}
-        <div class="kgrid"${L('anasayfa.isler')}>${isler.map(kategoriKart).join('')}</div>
-        <p class="kgrid-tum"><a href="projeler.html?k=hepsi">${esc((D.projelerSayfasi || {}).tumMetin || 'Bütün projeleri gör')}</a></p>
-        </main>${footHTML()}</div>`;
-      return;
-    }
-    const kat = D.kategoriler.find(k => k.kod === kq);
-    const gl = kat && !list.some(p => (p.kategoriler || []).includes(kat.kod)) ? [] : list;
+    // projeler.html: bütün projeler, üstte kategori filtreleri; projeler.html?k=kod o filtre seçili açılır
     document.body.innerHTML = `<div class="wrap">${navHTML()}<main id="icerik">
-      ${head('Projeler', kat ? kat.ad : P.baslik1, kat ? '' : P.baslik2, kat ? '' : P.aciklama, '', kat ? '' : 'projelerSayfasi')}
-      ${isler.length ? '<p class="kgeri"><a href="projeler.html">← Bütün kategoriler</a></p>' : ''}
+      ${head('Projeler', P.baslik1, P.baslik2, P.aciklama, '', 'projelerSayfasi')}
       ${cats.length > 1 ? `<nav class="filters" id="filters" aria-label="Kategoriler"><button class="on" type="button" data-f="hepsi">Tümü</button>${cats.map(k => `<button type="button" data-f="${esc(k.kod)}"${K('kategoriler.' + D.kategoriler.indexOf(k) + '.ad')}>${esc(k.ad)}</button>`).join('')}</nav>` : ''}
-      <div class="plist${grid ? ' izgara' : ''}">${gl.map(card).join('') || `<p class="empty">${kat ? 'Bu kategoride henüz proje yok.' : 'Henüz proje eklenmedi.'}</p>`}</div>
+      <div class="plist${grid ? ' izgara' : ''}">${list.map(card).join('') || '<p class="empty">Henüz proje eklenmedi.</p>'}</div>
       </main>${footHTML()}</div>`;
 
     const filters = $('#filters');

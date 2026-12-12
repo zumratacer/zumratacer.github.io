@@ -486,58 +486,143 @@
           ]
         },
         {
-          "tur": "duzen",
-          "duzen": "akis",
+          "tur": "sayfa",
           "baslik1": "Instagram",
           "baslik2": "gönderileri",
           "not": "",
-          "hesap": "PM Dergi",
-          "hesapAlt": "Röportaj serisi",
+          "url": "",
+          "oran": "serbest",
+          "satir": 15,
+          "bosluk": 12,
+          "zemin": "",
+          "kose": "",
+          "genislik": 100,
           "ogeler": [
             {
               "src": "img/yuklenen/pm-post-bircag-kilic-1-mx3glrol.jpg",
               "alt": "Röportaj gönderisi, bircag kilic, 1. kart",
-              "kapak": ""
+              "kapak": "",
+              "x": 1,
+              "y": 6,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/yuklenen/pm-post-bircag-kilic-2-mx3glrp9.jpg",
               "alt": "Röportaj gönderisi, bircag kilic, 2. kart",
-              "kapak": ""
+              "kapak": "",
+              "x": 5,
+              "y": 6,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/yuklenen/pm-post-bircag-kilic-3-mx3glrrg.jpg",
               "alt": "Röportaj gönderisi, bircag kilic, 3. kart",
-              "kapak": ""
+              "kapak": "",
+              "x": 9,
+              "y": 6,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/yuklenen/pm-post-didem-sezer-1-mx3glrt6.jpg",
               "alt": "Röportaj gönderisi, didem sezer, 1. kart",
-              "kapak": ""
+              "kapak": "",
+              "x": 1,
+              "y": 1,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/yuklenen/pm-post-didem-sezer-2-mx3glrub.jpg",
               "alt": "Röportaj gönderisi, didem sezer, 2. kart",
-              "kapak": ""
+              "kapak": "",
+              "x": 5,
+              "y": 1,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/yuklenen/pm-post-didem-sezer-3-mx3glrve.jpg",
               "alt": "Röportaj gönderisi, didem sezer, 3. kart",
-              "kapak": ""
+              "kapak": "",
+              "x": 9,
+              "y": 1,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/yuklenen/pm-post-hande-safak-cepni-1-mx3glrx3.jpg",
               "alt": "Röportaj gönderisi, hande safak cepni, 1. kart",
-              "kapak": ""
+              "kapak": "",
+              "x": 1,
+              "y": 11,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/yuklenen/pm-post-hande-safak-cepni-2-mx3glrxq.jpg",
               "alt": "Röportaj gönderisi, hande safak cepni, 2. kart",
-              "kapak": ""
+              "kapak": "",
+              "x": 5,
+              "y": 11,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/yuklenen/pm-post-hande-safak-cepni-3-mx3glryh.jpg",
               "alt": "Röportaj gönderisi, hande safak cepni, 3. kart",
-              "kapak": ""
+              "kapak": "",
+              "x": 9,
+              "y": 11,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             }
           ]
         },

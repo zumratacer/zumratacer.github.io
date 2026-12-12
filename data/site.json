@@ -810,43 +810,101 @@
           "ar": 0.8586
         },
         {
-          "tur": "duzen",
-          "duzen": "akis",
+          "tur": "sayfa",
           "baslik1": "Instagram",
           "baslik2": "gönderileri",
           "not": "",
-          "hesap": "Özüpak Mühendislik",
-          "hesapAlt": "Sosyal medya",
+          "url": "",
+          "oran": "serbest",
+          "satir": 10,
+          "bosluk": 12,
+          "zemin": "",
+          "kose": "",
+          "genislik": 100,
           "ogeler": [
             {
               "src": "img/ozupak/post-01.jpg",
               "alt": "Özüpak gönderisi: güvenli yapıların ilk adımı",
-              "kapak": ""
+              "kapak": "",
+              "x": 1,
+              "y": 1,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/ozupak/post-04.jpg",
               "alt": "Özüpak gönderisi: sağlam adımlarla",
-              "kapak": ""
+              "kapak": "",
+              "x": 5,
+              "y": 1,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/ozupak/post-03.jpg",
               "alt": "Özüpak gönderisi: gücümüz sahada",
-              "kapak": ""
+              "kapak": "",
+              "x": 9,
+              "y": 1,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/ozupak/post-02.jpg",
               "alt": "Özüpak gönderisi: proje tamamlandı",
-              "kapak": ""
+              "kapak": "",
+              "x": 1,
+              "y": 6,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/ozupak/post-05.jpg",
               "alt": "Özüpak gönderisi: her projeye uygun ekipman",
-              "kapak": ""
+              "kapak": "",
+              "x": 5,
+              "y": 6,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             },
             {
               "src": "img/ozupak/post-06.jpg",
               "alt": "Özüpak gönderisi: önce ve sonra",
-              "kapak": ""
+              "kapak": "",
+              "x": 9,
+              "y": 6,
+              "w": 4,
+              "h": 5,
+              "cerceve": "",
+              "sigdir": false,
+              "konum": "",
+              "olcek": 1,
+              "zemin": ""
             }
           ]
         },
